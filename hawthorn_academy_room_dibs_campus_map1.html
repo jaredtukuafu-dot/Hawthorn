@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hawthorn Academy — Classroom Dibs & Campus Map</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Interactive SVG Room Styles */
+    .map-room {
+      cursor: pointer;
+      transition: opacity 0.18s ease, filter 0.18s ease;
+    }
+    .map-room:hover .room-box {
+      filter: brightness(0.95);
+    }
+    .map-room.selected .room-box {
+      stroke: #1d4ed8 !important;
+      stroke-width: 3.5px !important;
+      filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.35));
+    }
+    .map-room.dimmed {
+      opacity: 0.34;
+    }
+    .map-room.dimmed:hover {
+      opacity: 0.78;
+    }
+    .map-room.origin-room .room-box {
+      stroke: #7c3aed !important;
+      stroke-width: 3.5px !important;
+      stroke-dasharray: 5 3;
+    }
+    .pulse-ring {
+      animation: pulseGlow 2.2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.96; }
+      50% { opacity: 0.65; }
+    }
+
+    /* Subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =================================================================== -->
+  <!-- STAFF PASSCODE GATE (No Hint, No Reset Option)                      -->
+  <!-- =================================================================== -->
+  <div id="passcode-overlay" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full p-6 sm:p-8 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center font-extrabold text-xl shadow-lg mb-4">
+        HA
+      </div>
+      <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Hawthorn Academy Staff Access</h1>
+      <p class="text-sm text-slate-500 mt-1.5 mb-6">Enter the staff passcode to access the Classroom Dibs &amp; Campus Map.</p>
+
+      <form id="passcode-form" class="space-y-3" onsubmit="handlePasscodeSubmit(event)">
+        <input
+          type="password"
+          id="passcode-input"
+          autocomplete="off"
+          placeholder="Enter staff passcode"
+          class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3.5 text-center text-base font-bold tracking-widest text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          required
+        />
+        <p id="passcode-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl py-2 px-3">
+          Incorrect passcode. Please try again.
+        </p>
+        <button
+          type="submit"
+          class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition"
+        >
+          Unlock Campus Map
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- TOP NAVIGATION & SCHEDULE CONTROL BAR                               -->
+  <!-- =================================================================== -->
+  <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-3 flex flex-col gap-2.5">
+      <!-- Row 1: Brand + Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-extrabold text-base shadow-inner shrink-0">
+            HA
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white">Hawthorn Academy — Classroom Dibs</h1>
+              <span id="live-sync-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                Connecting...
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">West Jordan Middle School • Live Multi-Staff Room Availability &amp; Calendar Invites</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button type="button" onclick="openDailySummaryModal()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <span>All Dibs (<span id="total-dibs-count">0</span>)</span>
+          </button>
+
+          <button type="button" onclick="openEmailDirectoryModal()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition" title="Host Teacher Emails">
+            <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            <span class="hidden sm:inline">Host Emails</span>
+          </button>
+
+          <button type="button" onclick="copyShareLink()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white flex items-center gap-1.5 shadow transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            <span class="hidden sm:inline">Share</span>
+          </button>
+
+          <button type="button" onclick="lockApp()" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-900/60 border border-slate-700 text-slate-300 hover:text-rose-200 transition" title="Lock Screen">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Date Navigation, A/B Day, Period 1-6 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800">
+        <!-- Date Controls -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="shiftSchoolDay(-1)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+            &lsaquo; Prev
+          </button>
+          <div class="flex items-center bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5">
+            <input type="date" id="date-selector" class="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer" />
+          </div>
+          <button type="button" onclick="shiftSchoolDay(1)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+            Next &rsaquo;
+          </button>
+          <button type="button" onclick="jumpToNextSchoolDay()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300 transition">
+            Today
+          </button>
+        </div>
+
+        <!-- A / B Day Switcher + Period Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700">
+            <button type="button" id="btn-day-A" onclick="setDayType('A')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow">
+              A Day
+            </button>
+            <button type="button" id="btn-day-B" onclick="setDayType('B')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
+              B Day
+            </button>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700 overflow-x-auto">
+            <span class="text-[11px] uppercase font-semibold text-slate-400 px-2 self-center hidden md:inline">Period</span>
+            <button type="button" onclick="setPeriod(1)" id="btn-per-1" class="per-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-emerald-600 text-white">1</button>
+            <button type="button" onclick="setPeriod(2)" id="btn-per-2" class="per-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">2</button>
+            <button type="button" onclick="setPeriod(3)" id="btn-per-3" class="per-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">3</button>
+            <button type="button" onclick="setPeriod(4)" id="btn-per-4" class="per-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">4</button>
+            <button type="button" onclick="setPeriod(5)" id="btn-per-5" class="per-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">5</button>
+            <button type="button" onclick="setPeriod(6)" id="btn-per-6" class="per-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">6</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Non-School Day Warning Banner -->
+    <div id="non-school-banner" class="hidden bg-amber-500/20 border-t border-amber-400/40 px-4 py-1.5 text-center text-xs font-semibold text-amber-200">
+      <span id="non-school-banner-text">Non-school day selected.</span>
+    </div>
+
+    <!-- Sub-Bar: Closest Room Finder & Teacher Prep Lookup -->
+    <div class="bg-slate-800/90 border-t border-slate-700/80 px-3 sm:px-4 py-2">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Closest Room Finder -->
+          <div class="flex items-center gap-1.5">
+            <label for="origin-room-select" class="font-semibold text-violet-300 whitespace-nowrap">Origin Room:</label>
+            <select id="origin-room-select" onchange="setOriginRoom(this.value)" class="bg-slate-900 border border-slate-600 text-white rounded-lg px-2 py-1.5 text-xs font-medium focus:outline-none focus:border-violet-400">
+              <option value="">-- Find Nearest Open Room --</option>
+            </select>
+          </div>
+
+          <!-- Teacher Prep Lookup -->
+          <div class="flex items-center gap-1.5">
+            <label for="prep-finder-select" class="font-semibold text-sky-300 whitespace-nowrap">Prep Lookup:</label>
+            <select id="prep-finder-select" onchange="updatePrepFinder()" class="bg-slate-900 border border-slate-600 text-white rounded-lg px-2 py-1.5 text-xs font-medium focus:outline-none focus:border-sky-400">
+              <option value="">-- Select Teacher --</option>
+            </select>
+          </div>
+          <div id="prep-finder-result" class="flex flex-wrap items-center gap-1 text-slate-300 font-medium"></div>
+        </div>
+
+        <!-- Dim Occupied Toggle -->
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none font-semibold text-emerald-300">
+          <input type="checkbox" id="available-only-toggle" checked onchange="toggleAvailableOnly(this.checked)" class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
+          <span>Highlight Open Only</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+
+  <!-- =================================================================== -->
+  <!-- MAIN WORKSPACE: FLOOR PLAN + INSPECTOR / DIBS PANEL                 -->
+  <!-- =================================================================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+    <!-- LEFT / CENTER: Interactive School Floor Plan (8 cols on lg) -->
+    <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+      <!-- Map Header & Legend -->
+      <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 flex flex-wrap items-center gap-2">
+            <span>Hawthorn Academy Floor Plan</span>
+            <span id="current-context-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+              A Day &bull; Period 1 (8:15–9:15)
+            </span>
+          </h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">Tap any green classroom or hallway nook to claim. Swipe horizontally on phones.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+          <span id="stat-open" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">0 Open</span>
+          <span id="stat-claimed" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">0 Claimed</span>
+          <span id="stat-blocked" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">0 Host Blocked</span>
+        </div>
+      </div>
+
+      <!-- Color Legend Strip -->
+      <div class="px-4 py-2 bg-white border-b border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold text-slate-600">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border-2 border-emerald-500 inline-block"></span> Open / Prep</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border-2 border-amber-500 inline-block"></span> Dibs Claimed</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border-2 border-rose-500 inline-block"></span> Host Unavailable</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border-2 border-slate-300 inline-block"></span> Class in Session / Locked (224, 232, 234, 235)</span>
+      </div>
+
+      <!-- Interactive SVG Floor Plan -->
+      <div class="relative w-full bg-slate-50 p-2 sm:p-4 overflow-x-auto touch-pan-x">
+        <svg id="school-map-svg" viewBox="0 0 1120 620" class="w-full min-w-[760px] h-auto select-none block mx-auto drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="stairs-h" width="6" height="6" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#64748b" stroke-width="1.5" />
+            </pattern>
+            <pattern id="stairs-v" width="6" height="6" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="6" y2="0" stroke="#64748b" stroke-width="1.5" />
+            </pattern>
+          </defs>
+
+          <!-- Building Wing Outlines -->
+          <rect x="45" y="155" width="355" height="145" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="2.5" />
+          <rect x="380" y="25" width="235" height="275" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="2.5" />
+          <rect x="400" y="290" width="120" height="270" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="2.5" />
+          <rect x="500" y="385" width="585" height="175" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="2.5" />
+
+          <!-- Gym Reference Area -->
+          <rect x="75" y="315" width="310" height="245" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4" />
+          <text x="230" y="430" text-anchor="middle" fill="#64748b" font-size="14" font-weight="700">GYMNASIUM / LOWER COMMONS</text>
+          <text x="230" y="450" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">PE / Coletti (Not for Quiet Use)</text>
+
+          <!-- Stairwells & Restrooms -->
+          <rect x="45" y="155" width="42" height="275" fill="#1e293b" rx="3" />
+          <rect x="52" y="245" width="28" height="115" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" />
+          <rect x="52" y="275" width="28" height="45" fill="url(#stairs-v)" />
+          <text x="66" y="340" text-anchor="middle" fill="#475569" font-size="9" font-weight="700">STAIRS</text>
+
+          <rect x="520" y="55" width="88" height="36" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
+          <rect x="545" y="57" width="45" height="32" fill="url(#stairs-h)" />
+          <text x="532" y="76" text-anchor="middle" fill="#475569" font-size="8" font-weight="700">STAIR</text>
+
+          <rect x="382" y="232" width="102" height="28" fill="#1e293b" rx="2" />
+          <rect x="388" y="236" width="90" height="20" fill="#f1f5f9" />
+          <rect x="425" y="236" width="38" height="20" fill="url(#stairs-h)" />
+
+          <rect x="1022" y="405" width="58" height="48" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
+          <rect x="1032" y="411" width="38" height="26" fill="url(#stairs-h)" />
+          <text x="1051" y="447" text-anchor="middle" fill="#475569" font-size="8" font-weight="700">STAIRS</text>
+
+          <rect x="655" y="485" width="34" height="70" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5" />
+          <text x="672" y="523" text-anchor="middle" fill="#475569" font-size="9" font-weight="700" transform="rotate(-90 672 523)">BOYS</text>
+          <rect x="689" y="485" width="34" height="70" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5" />
+          <text x="706" y="523" text-anchor="middle" fill="#475569" font-size="9" font-weight="700" transform="rotate(-90 706 523)">GIRLS</text>
+
+          <!-- Hallway Labels -->
+          <text x="200" y="288" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700" letter-spacing="2">WEST HALLWAY</text>
+          <text x="502" y="165" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700" letter-spacing="2" transform="rotate(-90 502 165)">NORTH WING</text>
+          <text x="755" y="472" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700" letter-spacing="2.5">200s MAIN HALLWAY</text>
+
+          <!-- Interactive Rooms & Hallway Nooks Layer -->
+          <g id="rooms-layer"></g>
+        </svg>
+      </div>
+
+      <!-- Open Spaces Quick-Tap Strip -->
+      <div class="px-4 py-3 bg-white border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Available Spaces Right Now (Tap to Claim)
+          </span>
+          <span id="open-sort-hint" class="text-[11px] text-slate-400">Select an Origin Room above to sort by walking distance</span>
+        </div>
+        <div id="open-rooms-chips" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: Room Inspector, Claim Form & Host Unavailability -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- Room Inspector Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Dynamic Status Header -->
+        <div id="inspector-header" class="p-4 bg-slate-800 text-white transition-colors">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span id="insp-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-white/20 text-white mb-1">
+                Select a Space
+              </span>
+              <h3 id="insp-room-title" class="text-xl font-extrabold tracking-tight">Room --</h3>
+              <p id="insp-room-subtitle" class="text-xs text-white/85 mt-0.5">Tap any room or hallway nook on the map</p>
+            </div>
+            <div id="insp-room-number-box" class="min-w-[3rem] px-2 h-12 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-sm sm:text-base">
+              --
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-4">
+          <!-- Schedule Detail Box -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-slate-500">Status (<span id="insp-period-label">A Day &bull; P1</span>):</span>
+              <span id="insp-sched-tag" class="font-bold text-slate-800">--</span>
+            </div>
+            <p id="insp-sched-detail" class="text-xs text-slate-600 leading-relaxed">
+              Select an open green room or hallway nook to place dibs or mark unavailable.
+            </p>
+          </div>
+
+          <!-- ACTIVE DIBS BANNER (When Claimed) -->
+          <div id="active-dibs-box" class="hidden rounded-xl bg-amber-50 border-2 border-amber-300 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                Dibs Currently Claimed
+              </span>
+              <span id="dibs-timestamp" class="text-[11px] font-medium text-amber-700"></span>
+            </div>
+            <div class="text-xs text-amber-950 space-y-1">
+              <p><span class="font-semibold">Claimed By:</span> <span id="dibs-owner" class="font-bold"></span></p>
+              <p><span class="font-semibold">Reason for Use:</span> <span id="dibs-purpose" class="font-semibold"></span></p>
+              <p><span class="font-semibold">Details / Origin:</span> <span id="dibs-students"></span></p>
+              <p id="dibs-notes-row" class="italic text-amber-800"></p>
+            </div>
+
+            <!-- Calendar Invite & Notification Buttons -->
+            <div class="pt-1.5 border-t border-amber-200/80 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="openGoogleCalendarInvite()" class="py-2.5 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <span>G-Cal Invite</span>
+                </button>
+                <button type="button" onclick="downloadIcsForCurrentDibs()" class="py-2.5 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                  <span>.ICS Invite</span>
+                </button>
+              </div>
+              <button type="button" onclick="copyDibsMessage()" class="w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs border border-amber-300 transition">
+                Copy Heads-Up Note for Host Teacher
+              </button>
+              <button type="button" onclick="releaseCurrentDibs()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-bold text-xs transition shadow-sm">
+                Release / Cancel Dibs
+              </button>
+            </div>
+          </div>
+
+          <!-- HOST BLOCKED BANNER (When Host Teacher Marked Unavailable for This Date) -->
+          <div id="host-blocked-box" class="hidden rounded-xl bg-rose-50 border-2 border-rose-300 p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-rose-800 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                Marked Unavailable by Host
+              </span>
+              <span id="blocked-timestamp" class="text-[11px] font-medium text-rose-700"></span>
+            </div>
+            <p class="text-xs text-rose-950"><span class="font-semibold">Reason:</span> <span id="blocked-reason" class="font-bold"></span></p>
+            <p class="text-[11px] text-rose-700">This block applies only to this specific date and period.</p>
+            <button type="button" onclick="unblockCurrentRoom()" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold text-xs transition shadow-sm">
+              Re-Open Room for This Date
+            </button>
+          </div>
+
+          <!-- CLAIM DIBS FORM (When Open) -->
+          <form id="claim-dibs-form" onsubmit="handleClaimSubmit(event)" class="space-y-3 hidden">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Claim This Space</h4>
+              <span class="text-[11px] font-semibold text-emerald-600">Auto-launches G-Cal Invite</span>
+            </div>
+
+            <!-- Staff Selector + Quick Chips -->
+            <div>
+              <label for="claim-teacher-select" class="block text-xs font-semibold text-slate-700 mb-1">Your Name (Teacher / Para / Admin)</label>
+              <div id="quick-staff-chips" class="flex flex-wrap gap-1.5 mb-2"></div>
+              <select id="claim-teacher-select" onchange="toggleCustomTeacherInput()" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base sm:text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="">-- Choose Staff Member --</option>
+              </select>
+              <input type="text" id="claim-teacher-custom" placeholder="Enter your name..." class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base sm:text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <!-- Editable Reason for Use + Quick Presets -->
+            <div>
+              <label for="claim-purpose-input" class="block text-xs font-semibold text-slate-700 mb-1">Reason for Use (Type custom or pick preset)</label>
+              <select id="claim-purpose-preset" onchange="applyReasonPreset(this.value)" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base sm:text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-2">
+                <option value="">-- Quick-Fill a Common Reason --</option>
+                <optgroup label="Testing &amp; Accommodations">
+                  <option value="IEP Small Group Testing">IEP Small Group Testing</option>
+                  <option value="1-on-1 Read-Aloud / Scribe">1-on-1 Read-Aloud / Scribe</option>
+                  <option value="Quiet / Distraction-Reduced Testing">Quiet / Distraction-Reduced Testing</option>
+                  <option value="Extended Time / Make-Up Assessment">Extended Time / Make-Up Assessment</option>
+                </optgroup>
+                <optgroup label="Instruction &amp; Student Support">
+                  <option value="Small Group Intervention / Tutoring">Small Group Intervention / Tutoring</option>
+                  <option value="Counseling / Restorative Check-In">Counseling / Restorative Check-In</option>
+                  <option value="Reading / Math Pull-Out Group">Reading / Math Pull-Out Group</option>
+                  <option value="Guest Speaker / Student Workshop">Guest Speaker / Student Workshop</option>
+                </optgroup>
+                <optgroup label="Admin, Meetings &amp; Staff Use">
+                  <option value="Parent / Guardian Conference">Parent / Guardian Conference</option>
+                  <option value="IEP / 504 Team Meeting">IEP / 504 Team Meeting</option>
+                  <option value="Admin / Coaching Debrief">Admin / Coaching Debrief</option>
+                  <option value="PLC / Teacher Collaboration">PLC / Teacher Collaboration</option>
+                  <option value="Quiet Workspace / Grading / Phone Call">Quiet Workspace / Grading / Phone Call</option>
+                </optgroup>
+              </select>
+              <input
+                type="text"
+                id="claim-purpose-input"
+                list="reason-suggestions"
+                required
+                placeholder="e.g., Parent Conference, IEP Testing, PLC Meeting..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base sm:text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <datalist id="reason-suggestions">
+                <option value="IEP Small Group Testing"></option>
+                <option value="1-on-1 Read-Aloud / Scribe"></option>
+                <option value="Quiet / Distraction-Reduced Testing"></option>
+                <option value="Extended Time / Make-Up Assessment"></option>
+                <option value="Small Group Intervention / Tutoring"></option>
+                <option value="Counseling / Restorative Check-In"></option>
+                <option value="Parent / Guardian Conference"></option>
+                <option value="IEP / 504 Team Meeting"></option>
+                <option value="Admin / Coaching Debrief"></option>
+                <option value="PLC / Teacher Collaboration"></option>
+                <option value="Quiet Workspace / Grading / Phone Call"></option>
+              </datalist>
+            </div>
+
+            <!-- Details / Origin Class -->
+            <div>
+              <label for="claim-students" class="block text-xs font-semibold text-slate-700 mb-1">Details / Origin Class (Optional)</label>
+              <input type="text" id="claim-students" placeholder="e.g., 2 students from Math 7, or Parent of J.S." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base sm:text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <!-- Notes -->
+            <div>
+              <label for="claim-notes" class="block text-xs font-semibold text-slate-700 mb-1">Additional Notes (Optional)</label>
+              <input type="text" id="claim-notes" placeholder="e.g., Leaving room tidy by bell" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base sm:text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="auto-gcal-checkbox" checked class="w-4 h-4 rounded accent-blue-600" />
+              <span>Open Google Calendar invite for host teacher to accept</span>
+            </label>
+
+            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Place Dibs &amp; Send Invite</span>
+            </button>
+          </form>
+
+          <!-- HOST TEACHER: MARK UNAVAILABLE FOR THIS DATE -->
+          <div id="host-block-section" class="hidden pt-3 border-t border-slate-200 space-y-2">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">Host Teacher: Need Your Room Today?</p>
+            <div class="flex gap-2">
+              <input type="text" id="host-block-reason" placeholder="Reason (e.g., Meeting, Grading, Lab Setup)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-base sm:text-xs font-medium focus:outline-none focus:ring-2 focus:ring-rose-400" />
+              <button type="button" onclick="markRoomUnavailableForDate()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs whitespace-nowrap shadow-sm transition">
+                Mark Unavailable
+              </button>
+            </div>
+          </div>
+
+          <!-- Permanent Lock / Occupied Notice -->
+          <div id="locked-notice-box" class="hidden rounded-xl bg-slate-100 border border-slate-200 p-3 text-xs text-slate-600">
+            This space is not available for dibs during this period. Choose a bright green <strong>Open</strong> classroom or one of the two <strong>Hallway Nooks</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Claims Feed for Current Period -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+            Active Dibs This Period (<span id="period-dibs-badge">0</span>)
+          </h3>
+          <span id="feed-context-label" class="text-[11px] font-semibold text-slate-400">A Day &bull; P1</span>
+        </div>
+        <div id="period-dibs-list" class="space-y-2 max-h-[260px] overflow-y-auto pr-1"></div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 1: DAILY ALL-PERIODS SUMMARY                                  -->
+  <!-- =================================================================== -->
+  <div id="summary-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Daily Classroom Dibs &amp; Blocks</h3>
+          <p id="modal-date-subtitle" class="text-xs text-slate-400">All Periods (1–6)</p>
+        </div>
+        <button type="button" onclick="closeDailySummaryModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-summary-body" class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+        <span class="text-[11px] text-slate-500">Live-synced across all Hawthorn Academy staff</span>
+        <button type="button" onclick="closeDailySummaryModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white font-semibold text-xs hover:bg-slate-700">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 2: HOST TEACHER EMAIL DIRECTORY (For Calendar Invites)        -->
+  <!-- =================================================================== -->
+  <div id="email-directory-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Host Teacher Email Directory</h3>
+          <p class="text-xs text-slate-400">Saved emails are automatically added as invited guests on Google Calendar &amp; .ICS invites.</p>
+        </div>
+        <button type="button" onclick="closeEmailDirectoryModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveEmailDirectory(event)" class="flex-1 flex flex-col overflow-hidden">
+        <div id="email-directory-fields" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+          <button type="button" onclick="closeEmailDirectoryModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500 shadow-sm">Save Host Emails</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- CORE SYNCHRONOUS APPLICATION ENGINE                                 -->
+  <!-- =================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. PASSCODE SECURITY (HA2026 — No Hint, No Reset, Iframe-Safe)
+    // =========================================================================
+    const STAFF_PASSCODE = "HA2026";
+
+    function safeGetSession(key) {
+      try { return window.sessionStorage.getItem(key); } catch (_) { return null; }
+    }
+    function safeSetSession(key, val) {
+      try { window.sessionStorage.setItem(key, val); } catch (_) {}
+    }
+    function safeRemoveSession(key) {
+      try { window.sessionStorage.removeItem(key); } catch (_) {}
+    }
+
+    function unlockOverlay() {
+      const overlay = document.getElementById("passcode-overlay");
+      if (overlay) {
+        overlay.classList.add("hidden");
+        overlay.style.display = "none";
+      }
+    }
+
+    window.handlePasscodeSubmit = function (e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById("passcode-input");
+      const err = document.getElementById("passcode-error");
+      const entered = (input ? input.value : "").trim().toUpperCase();
+
+      if (entered === STAFF_PASSCODE) {
+        safeSetSession("ha_dibs_auth", "1");
+        if (err) err.classList.add("hidden");
+        if (input) input.value = "";
+        unlockOverlay();
+        if (typeof renderAll === "function") renderAll();
+      } else {
+        if (err) err.classList.remove("hidden");
+        if (input) {
+          input.select();
+          input.focus();
+        }
+      }
+    };
+
+    window.lockApp = function () {
+      safeRemoveSession("ha_dibs_auth");
+      const overlay = document.getElementById("passcode-overlay");
+      const input = document.getElementById("passcode-input");
+      const err = document.getElementById("passcode-error");
+      if (err) err.classList.add("hidden");
+      if (input) input.value = "";
+      if (overlay) {
+        overlay.classList.remove("hidden");
+        overlay.style.display = "flex";
+      }
+      if (input) input.focus();
+    };
+
+    if (safeGetSession("ha_dibs_auth") === "1") {
+      unlockOverlay();
+    }
+
+    // =========================================================================
+    // 2. WEST JORDAN SCHOOL CALENDAR & PERIOD BELL TIMES
+    // =========================================================================
+    const PERIOD_TIMES = {
+      1: { label: "8:15–9:15", start: "081500", end: "091500" },
+      2: { label: "9:20–10:20", start: "092000", end: "102000" },
+      3: { label: "10:25–11:25", start: "102500", end: "112500" },
+      4: { label: "11:30–12:30", start: "113000", end: "123000" },
+      5: { label: "12:35–1:35", start: "123500", end: "133500" },
+      6: { label: "1:40–2:45", start: "134000", end: "144500" }
+    };
+
+    // Major 2026–2027 Hawthorn Academy West Jordan non-school days
+    const NON_SCHOOL_DAYS = {
+      "2026-09-07": "Labor Day",
+      "2026-10-15": "Fall Break",
+      "2026-10-16": "Fall Break",
+      "2026-10-19": "Teacher PD / Grade Transmittal",
+      "2026-11-25": "Thanksgiving Break",
+      "2026-11-26": "Thanksgiving Day",
+      "2026-11-27": "Thanksgiving Break",
+      "2026-12-21": "Winter Break",
+      "2026-12-22": "Winter Break",
+      "2026-12-23": "Winter Break",
+      "2026-12-24": "Winter Break",
+      "2026-12-25": "Winter Break",
+      "2026-12-28": "Winter Break",
+      "2026-12-29": "Winter Break",
+      "2026-12-30": "Winter Break",
+      "2026-12-31": "Winter Break",
+      "2027-01-01": "New Year's Day",
+      "2027-01-15": "Grade Transmittal Day",
+      "2027-01-18": "MLK Jr. Day",
+      "2027-02-15": "Presidents' Day",
+      "2027-03-19": "Teacher PD / Grade Transmittal",
+      "2027-04-05": "Spring Break",
+      "2027-04-06": "Spring Break",
+      "2027-04-07": "Spring Break",
+      "2027-04-08": "Spring Break",
+      "2027-04-09": "Spring Break",
+      "2027-05-31": "Memorial Day"
+    };
+
+    function parseLocalDate(isoStr) {
+      const parts = isoStr.split("-").map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function formatLocalDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getNonSchoolReason(isoStr) {
+      if (NON_SCHOOL_DAYS[isoStr]) return NON_SCHOOL_DAYS[isoStr];
+      const d = parseLocalDate(isoStr);
+      const dow = d.getDay();
+      if (dow === 0) return "Sunday (No School)";
+      if (dow === 6) return "Saturday (No School)";
+      return null;
+    }
+
+    // Anchor: Tue 2026-11-17 = A Day, Wed 2026-11-18 = B Day
+    // Counts ONLY instructional school days between anchor and target date
+    function computeAutoDayType(isoStr) {
+      const anchor = parseLocalDate("2026-11-17");
+      const target = parseLocalDate(isoStr);
+      if (target.getTime() === anchor.getTime()) return "A";
+
+      const step = target > anchor ? 1 : -1;
+      let count = 0;
+      const cur = new Date(anchor.getTime());
+      let safety = 0;
+      while (cur.getTime() !== target.getTime() && safety < 500) {
+        cur.setDate(cur.getDate() + step);
+        if (!getNonSchoolReason(formatLocalDate(cur))) {
+          count++;
+        }
+        safety++;
+      }
+      return count % 2 === 0 ? "A" : "B";
+    }
+
+    function getNextSchoolDateStr(fromDate = new Date()) {
+      const d = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+      for (let i = 0; i < 30; i++) {
+        const s = formatLocalDate(d);
+        if (!getNonSchoolReason(s)) return s;
+        d.setDate(d.getDate() + 1);
+      }
+      return formatLocalDate(fromDate);
+    }
+
+    // =========================================================================
+    // 3. FLOOR PLAN ROOMS & HALLWAY NOOKS (Exact Campus Layout)
+    // =========================================================================
+    const ROOMS = [
+      // Top-Left Wing + Hallway Nook A (Outside VP Office / Rm 210)
+      { id: "213", label: "213", teacher: "Abeyta / Candido", dept: "Music", type: "classroom", x: 92, y: 162, w: 96, h: 72 },
+      { id: "212", label: "212", teacher: "Landskron / Carl", dept: "Tech", type: "classroom", x: 192, y: 162, w: 96, h: 72 },
+      { id: "210", label: "210", teacher: "Hunt", dept: "Sci 8", type: "classroom", x: 292, y: 162, w: 96, h: 72 },
+      { id: "211", label: "211", teacher: "Storage / Aux", dept: "Locked", type: "locked", x: 105, y: 240, w: 72, h: 28 },
+      { id: "212-B", label: "212-B", teacher: "Tech Closet", dept: "Locked", type: "locked", x: 204, y: 240, w: 74, h: 28 },
+      { id: "NOOK-210", label: "Nook 210", teacher: "Hallway outside VP / 210", dept: "Always Open", type: "nook", x: 290, y: 240, w: 98, h: 48 },
+
+      // North-Central Wing (West Side)
+      { id: "202", label: "202", teacher: "Walden", dept: "ELA 8", type: "classroom", x: 392, y: 34, w: 92, h: 64 },
+      { id: "203", label: "203", teacher: "Ward / Quinonez", dept: "ELA Res", type: "classroom", x: 392, y: 101, w: 92, h: 62 },
+      { id: "205", label: "205", teacher: "January", dept: "ELA 9", type: "classroom", x: 392, y: 166, w: 92, h: 62 },
+
+      // North-Central Wing (East Side)
+      { id: "204", label: "204", teacher: "Bateman", dept: "ELA 7", type: "classroom", x: 520, y: 96, w: 88, h: 64 },
+      { id: "206", label: "206", teacher: "Nielsen", dept: "Hist / Health", type: "classroom", x: 520, y: 164, w: 88, h: 64 },
+      { id: "208", label: "208", teacher: "E. Sua", dept: "Art / Dance", type: "classroom", x: 520, y: 232, w: 88, h: 64 },
+
+      // Center Core (Nic Counseling & Allen 224 Permanently Locked)
+      { id: "Counseling", label: "Nic", teacher: "Nic Counseling", dept: "Office", type: "locked", x: 472, y: 315, w: 66, h: 42 },
+      { id: "224", label: "224", teacher: "Allen (EE)", dept: "Unavailable", type: "locked", x: 545, y: 300, w: 88, h: 78, diamond: true },
+
+      // Lower-Left Spine
+      { id: "214", label: "214", teacher: "Aux / Office", dept: "Locked", type: "locked", x: 406, y: 345, w: 62, h: 68 },
+      { id: "215", label: "215", teacher: "Emerick", dept: "Spanish", type: "classroom", x: 406, y: 417, w: 62, h: 68 },
+      { id: "217", label: "217", teacher: "Anzar", dept: "Soc Stud", type: "classroom", x: 406, y: 489, w: 62, h: 66 },
+      { id: "219", label: "219", teacher: "Price", dept: "Sci 9", type: "classroom", x: 506, y: 489, w: 142, h: 66 },
+
+      // East 200s Wing — North Side
+      { id: "227", label: "227", teacher: "Guy", dept: "Sci 7", type: "classroom", x: 638, y: 392, w: 88, h: 66 },
+      { id: "228", label: "228", teacher: "Pichika", dept: "Math 9", type: "classroom", x: 730, y: 392, w: 74, h: 66 },
+      { id: "230", label: "230", teacher: "Tukuafu / Quinonez / Nage", dept: "Resource", type: "classroom", x: 808, y: 392, w: 72, h: 66 },
+      { id: "231", label: "231", teacher: "Layden", dept: "CCA / DLit", type: "classroom", x: 884, y: 392, w: 66, h: 66 },
+      { id: "232", label: "232", teacher: "Pendleton (6th)", dept: "Never Avail", type: "locked", x: 954, y: 392, w: 64, h: 66 },
+
+      // East 200s Wing — South Side + Hallway Nook B (Near Rm 237)
+      { id: "229", label: "229", teacher: "Hendricks", dept: "Math 8", type: "classroom", x: 728, y: 489, w: 76, h: 66 },
+      { id: "233", label: "233", teacher: "Harbaugh", dept: "Math 7", type: "classroom", x: 808, y: 489, w: 72, h: 66 },
+      { id: "234", label: "234", teacher: "Gerber (6th)", dept: "Never Avail", type: "locked", x: 884, y: 489, w: 66, h: 66 },
+      { id: "235", label: "235", teacher: "Clawson (6th)", dept: "Never Avail", type: "locked", x: 954, y: 489, w: 66, h: 66 },
+      { id: "237", label: "237", teacher: "Officer Merrill", dept: "SRO Office", type: "locked", x: 1024, y: 489, w: 54, h: 66 },
+      { id: "NOOK-237", label: "Nook 237", teacher: "End of Hall near 237", dept: "Always Open", type: "nook", x: 985, y: 458, w: 94, h: 27 }
+    ];
+
+    // =========================================================================
+    // 4. MASTER SCHEDULE MATRIX (Audited Prep Hours + Nage B-Day 6th Hr Block)
+    // =========================================================================
+    const MASTER_SCHEDULE = {
+      A: {
+        1: {
+          occupied: {
+            "233": "Harbaugh — Math 7H",
+            "229": "Hendricks — Math 8",
+            "228": "Pichika & Tukuafu — Math 9 (co)",
+            "204": "Bateman — ELA 7",
+            "202": "Walden & Ward — ELA 8 (co)",
+            "205": "January & Shepherd — ELA 9 (ELL co-A)",
+            "217": "Anzar — Geography",
+            "206": "Nielsen — Health",
+            "215": "Emerick — Spanish 2",
+            "231": "Layden — CCA",
+            "212": "Carl — Python 1",
+            "208": "E. Sua — House Leadership",
+            "213": "Candido — Guitar",
+            "203": "Quinonez — Direct St. 7 (ELA)"
+          },
+          openNotes: {
+            "210": "OPEN — Hunt Prep Hour",
+            "219": "OPEN — Price Prep Hour",
+            "227": "OPEN — Guy Prep Hour",
+            "230": "OPEN — Tukuafu in 228, Quinonez in 203"
+          }
+        },
+        2: {
+          occupied: {
+            "233": "Harbaugh — Math 7",
+            "229": "Hendricks & Tukuafu — Math 8 (co)",
+            "228": "Pichika — Math 9",
+            "204": "Bateman — ELA 7",
+            "202": "Walden — ELA Lab",
+            "205": "January — ELA Lab",
+            "227": "Guy — Science 7",
+            "210": "Hunt — Science 8",
+            "219": "Price — Science 9",
+            "215": "Emerick — Spanish 1",
+            "231": "Layden — Digital Lit",
+            "212": "Carl — ECS",
+            "213": "Candido — Guitar",
+            "203": "Ward — ELA R. 9",
+            "230": "Quinonez — ELA R. 7"
+          },
+          openNotes: {
+            "206": "OPEN — Nielsen Prep Hour",
+            "208": "OPEN — E. Sua Prep Hour",
+            "217": "OPEN — Anzar Prep Hour"
+          }
+        },
+        3: {
+          occupied: {
+            "204": "Bateman & Ward — ELA 7 (co)",
+            "202": "Walden — ELA 8H",
+            "205": "January & Shepherd — ELA 9 (ELL co-B)",
+            "227": "Guy — Science 7",
+            "210": "Hunt — Science 8",
+            "219": "Price — Science 9",
+            "217": "Anzar — Geography",
+            "206": "Nielsen — US History",
+            "215": "Emerick — Spanish 1",
+            "231": "Layden — CCA",
+            "212": "Carl — Creative Code",
+            "230": "Tukuafu — Math R. 8/9",
+            "203": "Quinonez — Study Skills"
+          },
+          openNotes: {
+            "208": "OPEN — E. Sua teaching Dance Fitness in Gym",
+            "213": "OPEN — Candido Prep Hour",
+            "228": "OPEN — Pichika Prep Hour",
+            "229": "OPEN — Hendricks Prep Hour",
+            "233": "OPEN — Harbaugh Prep Hour"
+          }
+        },
+        4: {
+          occupied: {
+            "233": "Harbaugh & Tukuafu — Math 7 (co)",
+            "229": "Hendricks — Math 8",
+            "228": "Pichika — Math 9H",
+            "227": "Guy — Science 7",
+            "210": "Hunt — Science 8",
+            "219": "Price — Science 9",
+            "217": "Anzar — UT Studies",
+            "206": "Nielsen — Health",
+            "215": "Emerick — Spanish 1",
+            "231": "Layden — Digital Lit",
+            "212": "Carl — Exp. Tech",
+            "208": "E. Sua — Drawing",
+            "213": "Candido — Band",
+            "203": "Ward — ELA R. 8",
+            "230": "Quinonez — Direct St. 9 (ELA)"
+          },
+          openNotes: {
+            "202": "OPEN — Walden Prep Hour",
+            "204": "OPEN — Bateman Prep Hour",
+            "205": "OPEN — January Prep Hour"
+          }
+        },
+        5: {
+          occupied: {
+            "233": "Harbaugh — Math 7",
+            "229": "Hendricks — Math Lab",
+            "228": "Pichika — Math Lab",
+            "204": "Bateman & Shepherd — ELA 7 (ELL co)",
+            "202": "Walden — ELA 8",
+            "205": "January — ELA 9H",
+            "227": "Guy — Science 7",
+            "210": "Hunt — Science 8",
+            "219": "Price — Science 9",
+            "217": "Anzar — UT Studies",
+            "206": "Nielsen — US History",
+            "231": "Layden — CCA",
+            "212": "Carl — Robotics 1",
+            "208": "E. Sua — Intro to Art",
+            "213": "Candido — Choir"
+          },
+          openNotes: {
+            "203": "OPEN — Ward Prep Hour",
+            "215": "OPEN — Emerick Prep Hour",
+            "230": "OPEN — Tukuafu & Quinonez Prep Hour"
+          }
+        },
+        6: {
+          occupied: {
+            "233": "Harbaugh — Math 7",
+            "229": "Hendricks — Math 8H",
+            "228": "Pichika — Math 9",
+            "204": "Bateman — ELA 7H",
+            "202": "Walden & Shepherd — ELA 8 (ELL co)",
+            "205": "January & Ward — ELA 9 (co)",
+            "227": "Guy — Science 7",
+            "210": "Hunt — Biology",
+            "219": "Price — Science 9",
+            "217": "Anzar — UT Studies",
+            "206": "Nielsen — US History",
+            "215": "Emerick — Spanish 1",
+            "208": "E. Sua — Yearbook",
+            "213": "Candido — Orchestra",
+            "230": "Tukuafu — Math R. 7",
+            "231": "Quinonez — Direct St. 8 (ELA) during Layden Prep"
+          },
+          openNotes: {
+            "203": "OPEN — Ward in 205, Quinonez in 231",
+            "212": "OPEN — Carl Prep Hour"
+          }
+        }
+      },
+      B: {
+        1: {
+          occupied: {
+            "233": "Harbaugh — Math 7",
+            "229": "Hendricks & Tukuafu — Math 8 (co)",
+            "228": "Pichika — Math 9H",
+            "204": "Bateman — ELA 7 (co)",
+            "202": "Walden — ELA 8",
+            "205": "January — ELA 9 (ELL co-A)",
+            "227": "Guy — Science 7",
+            "210": "Hunt — Science 8",
+            "217": "Nielsen — Geography",
+            "215": "Emerick — Creative Writing",
+            "231": "Layden — CCA",
+            "212": "Carl — Exp. Tech",
+            "208": "E. Sua — Intro to Art",
+            "213": "Candido — Guitar"
+          },
+          openNotes: {
+            "203": "OPEN — Ward Prep Hour",
+            "206": "OPEN — Nielsen teaching Geography in 217",
+            "219": "OPEN — Price Prep Hour",
+            "230": "OPEN — Tukuafu in 229"
+          }
+        },
+        2: {
+          occupied: {
+            "233": "Harbaugh — Math 7",
+            "229": "Hendricks — Math Lab",
+            "228": "Pichika — Math Lab",
+            "204": "Bateman — ELA 7",
+            "202": "Walden — ELA Lab",
+            "205": "January — ELA Lab",
+            "227": "Guy — Science 7",
+            "210": "Hunt — Science 8",
+            "219": "Price — Science 9",
+            "206": "Nielsen — Health",
+            "215": "Emerick — Spanish 2",
+            "231": "Layden — CCA",
+            "212": "Carl — ECS",
+            "208": "E. Sua — Intro to Art",
+            "203": "Ward — ELA R. 8",
+            "230": "Tukuafu — Math R. 8/9"
+          },
+          openNotes: {
+            "213": "OPEN — Candido Prep Hour",
+            "217": "OPEN — Anzar Prep Hour"
+          }
+        },
+        3: {
+          occupied: {
+            "204": "Bateman — ELA 7",
+            "202": "Walden & Shepherd — ELA 8 (ELL co)",
+            "205": "January & Ward — ELA 9 (co)",
+            "227": "Guy — Science 7",
+            "210": "Hunt — Science 8",
+            "219": "Price — Biology",
+            "217": "Anzar — UT Studies",
+            "206": "Nielsen — Health",
+            "231": "Layden — CCA",
+            "212": "Carl — Python 1",
+            "208": "E. Sua — Drawing",
+            "213": "Candido — Guitar",
+            "230": "Tukuafu — Math R. 7"
+          },
+          openNotes: {
+            "203": "OPEN — Ward in 205, Quinonez Prep",
+            "215": "OPEN — Emerick Prep Hour",
+            "228": "OPEN — Pichika Prep Hour",
+            "229": "OPEN — Hendricks Prep Hour",
+            "233": "OPEN — Harbaugh Prep Hour"
+          }
+        },
+        4: {
+          occupied: {
+            "233": "Harbaugh & Tukuafu — Math 7 (co)",
+            "229": "Hendricks — Math 8H",
+            "228": "Pichika — Math 9",
+            "227": "Guy — Science 7",
+            "210": "Hunt — Science 8",
+            "219": "Price — Science 9",
+            "217": "Anzar / Quinonez — UT Studies / Direct St.",
+            "206": "Nielsen — US History",
+            "215": "Emerick — Spanish 1",
+            "212": "Carl — Robotics 1",
+            "213": "Candido — Band",
+            "203": "Ward — ELA R. 9",
+            "230": "Quinonez — ELA R. 7 / Study Skills"
+          },
+          openNotes: {
+            "202": "OPEN — Walden Prep Hour",
+            "204": "OPEN — Bateman Prep Hour",
+            "205": "OPEN — January Prep Hour",
+            "208": "OPEN — E. Sua Prep Hour",
+            "231": "OPEN — Layden Prep Hour"
+          }
+        },
+        5: {
+          occupied: {
+            "233": "Harbaugh — Math 7H",
+            "229": "Hendricks — Math 8",
+            "228": "Pichika — Math 9",
+            "204": "Bateman & Shepherd — ELA 7 (ELL co)",
+            "202": "Walden — ELA 8H",
+            "205": "January — ELA 9H",
+            "217": "Anzar — Geography",
+            "206": "Nielsen — US History",
+            "215": "Emerick — Spanish 1",
+            "231": "Layden — CCA",
+            "212": "Carl — Creative Code",
+            "208": "E. Sua — 3D Design"
+          },
+          openNotes: {
+            "203": "OPEN — Ward / Quinonez Prep Hour",
+            "210": "OPEN — Hunt Prep Hour",
+            "213": "OPEN — Candido Prep Hour",
+            "219": "OPEN — Price Prep Hour",
+            "227": "OPEN — Guy Prep Hour",
+            "230": "OPEN — Tukuafu & Quinonez Prep Hour"
+          }
+        },
+        6: {
+          occupied: {
+            "233": "Harbaugh — Math 7",
+            "229": "Hendricks — Math 8",
+            "228": "Pichika & Tukuafu — Math 9 (co)",
+            "204": "Bateman — ELA 7H",
+            "202": "Walden & Ward — ELA 8 (co)",
+            "205": "January & Shepherd — ELA 9 (ELL co-B)",
+            "227": "Guy — Science 7",
+            "210": "Hunt — Science 8",
+            "219": "Price — Science 9",
+            "217": "Anzar — UT Studies",
+            "206": "Nielsen — US History",
+            "215": "Emerick — Spanish 1",
+            "231": "Layden — Digital Lit",
+            "208": "E. Sua — Painting",
+            "213": "Candido — Orchestra",
+            "230": "Occupied — Quinonez & Nage (6th Hour B-Day Block — Not Available)"
+          },
+          openNotes: {
+            "203": "OPEN — Ward in 202, Quinonez in 230",
+            "212": "OPEN — Carl Prep Hour"
+          }
+        }
+      }
+    };
+
+    // =========================================================================
+    // 5. STAFF DIRECTORY (Corinna Removed; Brownie, Laine, Kaleen, Haven, Amber Added)
+    // =========================================================================
+    const QUICK_STAFF = [
+      "Tukuafu", "Ward", "Quinonez", "Nage", "Brownie", "Laine", "Kaleen", "Haven", "Amber", "John", "Brooke"
+    ];
+
+    const STAFF_DIRECTORY = [
+      { name: "Tukuafu (SpEd Math)", homeRoom: "230", preps: ["A Day Period 5", "B Day Period 5"] },
+      { name: "Ward (SpEd ELA)", homeRoom: "203", preps: ["A Day Period 5", "B Day Period 1", "B Day Period 5"] },
+      { name: "Quinonez (SpEd)", homeRoom: "230", preps: ["A Day Period 5", "B Day Period 3", "B Day Period 5"] },
+      { name: "Nage (SpEd / Resource)", homeRoom: "230", preps: ["A Day Period 5", "B Day Period 5 (Unavailable B-Day P6)"] },
+      { name: "Brownie", homeRoom: "Staff", preps: [] },
+      { name: "Laine", homeRoom: "Staff", preps: [] },
+      { name: "Kaleen", homeRoom: "Staff", preps: [] },
+      { name: "Haven", homeRoom: "Staff", preps: [] },
+      { name: "Amber", homeRoom: "Staff", preps: [] },
+      { name: "John (Para)", homeRoom: "SpEd", preps: [] },
+      { name: "Brooke (Para)", homeRoom: "SpEd", preps: [] },
+      { name: "Allen (EE SpEd)", homeRoom: "224", preps: ["A Day Period 5", "B Day Period 5"] },
+      { name: "Harbaugh (Math 7)", homeRoom: "233", preps: ["A Day Period 3", "B Day Period 3"] },
+      { name: "Hendricks (Math 8)", homeRoom: "229", preps: ["A Day Period 3", "B Day Period 3"] },
+      { name: "Pichika (Math 9)", homeRoom: "228", preps: ["A Day Period 3", "B Day Period 3"] },
+      { name: "Bateman (ELA 7)", homeRoom: "204", preps: ["A Day Period 4", "B Day Period 4"] },
+      { name: "Walden (ELA 8)", homeRoom: "202", preps: ["A Day Period 4", "B Day Period 4"] },
+      { name: "January (ELA 9)", homeRoom: "205", preps: ["A Day Period 4", "B Day Period 4"] },
+      { name: "Guy (Sci 7)", homeRoom: "227", preps: ["A Day Period 1", "B Day Period 5"] },
+      { name: "Hunt (Sci 8)", homeRoom: "210", preps: ["A Day Period 1", "B Day Period 5"] },
+      { name: "Price (Sci 9)", homeRoom: "219", preps: ["A Day Period 1", "B Day Period 1", "B Day Period 5"] },
+      { name: "Anzar (Soc Stud)", homeRoom: "217", preps: ["A Day Period 2", "B Day Period 2"] },
+      { name: "Nielsen (Hist/Health)", homeRoom: "206", preps: ["A Day Period 2", "B Day Period 1 (in 217)"] },
+      { name: "Emerick (Spanish)", homeRoom: "215", preps: ["A Day Period 5", "B Day Period 3"] },
+      { name: "Layden (CCA/DLit)", homeRoom: "231", preps: ["B Day Period 4"] },
+      { name: "Carl (Tech)", homeRoom: "212", preps: ["A Day Period 6", "B Day Period 6"] },
+      { name: "E. Sua (Art/Dance)", homeRoom: "208", preps: ["A Day Period 2", "A Day Period 3 (Gym)", "B Day Period 4"] },
+      { name: "Candido (Music)", homeRoom: "213", preps: ["A Day Period 3", "B Day Period 2", "B Day Period 5"] },
+      { name: "Shepherd (ELL)", homeRoom: "205", preps: [] },
+      { name: "Admin / Counselor", homeRoom: "Office", preps: [] }
+    ];
+
+    // =========================================================================
+    // 6. GLOBAL APPLICATION STATE
+    // =========================================================================
+    const initialDate = getNextSchoolDateStr(new Date());
+    window.state = {
+      date: initialDate,
+      dayType: computeAutoDayType(initialDate),
+      period: 1,
+      selectedRoomId: "NOOK-210",
+      originRoomId: "",
+      availableOnly: true,
+      dibsMap: {},     // `${date}_${dayType}_P${period}_${roomId}` -> claim object
+      blockedMap: {},  // `${date}_${dayType}_P${period}_${roomId}` -> host block object
+      hostEmails: {}   // roomId -> email string
+    };
+
+    // =========================================================================
+    // 7. ROOM STATUS & WALKING PROXIMITY HELPERS
+    // =========================================================================
+    function getSlotKey(roomId, dayType = window.state.dayType, period = window.state.period, date = window.state.date) {
+      return `${date}_${dayType}_P${period}_${roomId}`;
+    }
+
+    function getRoomCenter(room) {
+      return { cx: room.x + room.w / 2, cy: room.y + room.h / 2 };
+    }
+
+    function getDistanceBetweenRooms(idA, idB) {
+      const a = ROOMS.find((r) => r.id === idA);
+      const b = ROOMS.find((r) => r.id === idB);
+      if (!a || !b) return Infinity;
+      const ca = getRoomCenter(a);
+      const cb = getRoomCenter(b);
+      return Math.hypot(ca.cx - cb.cx, ca.cy - cb.cy);
+    }
+
+    function getRoomStatus(roomId) {
+      const roomMeta = ROOMS.find((r) => r.id === roomId);
+      const slotKey = getSlotKey(roomId);
+      const claim = window.state.dibsMap[slotKey] || null;
+      const hostBlock = window.state.blockedMap[slotKey] || null;
+
+      if (!roomMeta) return { status: "locked", roomMeta: null };
+      if (roomMeta.type === "locked") {
+        return {
+          status: "locked",
+          roomMeta,
+          detail: roomMeta.dept === "Never Avail"
+            ? `${roomMeta.teacher} — Permanently unavailable (6th Grade Wing).`
+            : `${roomMeta.teacher} — Not available for room dibs.`
+        };
+      }
+
+      if (claim) {
+        return {
+          status: "claimed",
+          roomMeta,
+          claim,
+          detail: roomMeta.type === "nook"
+            ? "Designated Hallway Nook — Currently claimed."
+            : "Prep Hour Classroom — Currently claimed."
+        };
+      }
+
+      if (hostBlock) {
+        return {
+          status: "blocked",
+          roomMeta,
+          hostBlock,
+          detail: `Marked unavailable by host for ${window.state.date}: ${hostBlock.reason}`
+        };
+      }
+
+      if (roomMeta.type === "nook") {
+        return {
+          status: "open",
+          roomMeta,
+          detail: roomId === "NOOK-210"
+            ? "OPEN — Designated Hallway Testing/Work Nook outside VP Office & Room 210 (Available all periods)."
+            : "OPEN — Designated Hallway Testing/Work Nook at end of 200s Hallway near Room 237 (Available all periods)."
+        };
+      }
+
+      const sched = MASTER_SCHEDULE[window.state.dayType][window.state.period];
+      const occupiedReason = sched.occupied[roomId] || null;
+      if (occupiedReason) {
+        return {
+          status: "occupied",
+          roomMeta,
+          detail: `Class in Session: ${occupiedReason}`
+        };
+      }
+
+      const openNote = sched.openNotes[roomId] || "OPEN — Prep Hour Available";
+      return {
+        status: "open",
+        roomMeta,
+        detail: openNote
+      };
+    }
+
+    // =========================================================================
+    // 8. RENDER FLOOR PLAN, OPEN CHIPS, INSPECTOR, & FEED
+    // =========================================================================
+    function renderFloorPlan() {
+      const layer = document.getElementById("rooms-layer");
+      if (!layer) return;
+      layer.innerHTML = "";
+
+      let openCount = 0;
+      let claimedCount = 0;
+      let blockedCount = 0;
+
+      // Identify nearest 2 open rooms if an origin room is chosen
+      let nearestIds = new Set();
+      if (window.state.originRoomId) {
+        const openSorted = ROOMS
+          .filter((r) => getRoomStatus(r.id).status === "open" && r.id !== window.state.originRoomId)
+          .map((r) => ({ id: r.id, dist: getDistanceBetweenRooms(window.state.originRoomId, r.id) }))
+          .sort((a, b) => a.dist - b.dist);
+        openSorted.slice(0, 2).forEach((item) => nearestIds.add(item.id));
+      }
+
+      ROOMS.forEach((room) => {
+        const info = getRoomStatus(room.id);
+        if (info.status === "open") openCount++;
+        else if (info.status === "claimed") claimedCount++;
+        else if (info.status === "blocked") blockedCount++;
+
+        let fill = "#ecfdf5";
+        let stroke = "#10b981";
+        let badgeBg = "#059669";
+        let statusTag = room.type === "nook" ? "OPEN NOOK" : "OPEN";
+        let textPrimary = "#064e3b";
+        let textSecondary = "#047857";
+
+        if (info.status === "claimed") {
+          fill = "#fffbeb";
+          stroke = "#f59e0b";
+          badgeBg = "#d97706";
+          statusTag = info.claim.teacher.split(" ")[0].slice(0, 9).toUpperCase();
+          textPrimary = "#78350f";
+          textSecondary = "#b45309";
+        } else if (info.status === "blocked") {
+          fill = "#fff1f2";
+          stroke = "#e11d48";
+          badgeBg = "#be123c";
+          statusTag = "UNAVAIL";
+          textPrimary = "#881337";
+          textSecondary = "#be123c";
+        } else if (info.status === "occupied") {
+          fill = "#f8fafc";
+          stroke = "#cbd5e1";
+          badgeBg = "#94a3b8";
+          statusTag = "IN CLASS";
+          textPrimary = "#475569";
+          textSecondary = "#64748b";
+        } else if (info.status === "locked") {
+          fill = "#e2e8f0";
+          stroke = "#94a3b8";
+          badgeBg = "#64748b";
+          statusTag = "LOCKED";
+          textPrimary = "#475569";
+          textSecondary = "#64748b";
+        }
+
+        const isSelected = window.state.selectedRoomId === room.id;
+        const isOrigin = window.state.originRoomId === room.id;
+        const shouldDim = window.state.availableOnly && (info.status === "occupied" || info.status === "locked") && !isSelected && !isOrigin;
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", `map-room ${isSelected ? "selected" : ""} ${shouldDim ? "dimmed" : ""} ${isOrigin ? "origin-room" : ""}`);
+        g.addEventListener("click", () => selectRoom(room.id));
+
+        if (room.diamond) {
+          const cx = room.x + room.w / 2;
+          const cy = room.y + room.h / 2;
+          const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          poly.setAttribute("points", `${cx},${room.y - 6} ${room.x + room.w + 8},${cy} ${cx},${room.y + room.h + 6} ${room.x - 8},${cy}`);
+          poly.setAttribute("fill", fill);
+          poly.setAttribute("stroke", stroke);
+          poly.setAttribute("stroke-width", "1.8");
+          poly.setAttribute("class", "room-box");
+          g.appendChild(poly);
+        } else {
+          const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          rect.setAttribute("x", room.x);
+          rect.setAttribute("y", room.y);
+          rect.setAttribute("width", room.w);
+          rect.setAttribute("height", room.h);
+          rect.setAttribute("rx", room.type === "nook" ? "8" : "5");
+          rect.setAttribute("fill", fill);
+          rect.setAttribute("stroke", stroke);
+          rect.setAttribute("stroke-width", info.status === "open" || info.status === "claimed" || info.status === "blocked" ? "2.2" : "1.4");
+          if (room.type === "nook") rect.setAttribute("stroke-dasharray", "4 2");
+          rect.setAttribute("class", "room-box");
+          g.appendChild(rect);
+        }
+
+        const centerX = room.x + room.w / 2;
+        const isCompact = room.h <= 45;
+
+        if (isCompact) {
+          const t1 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          t1.setAttribute("x", centerX);
+          t1.setAttribute("y", room.y + room.h / 2 + 3.5);
+          t1.setAttribute("text-anchor", "middle");
+          t1.setAttribute("fill", textPrimary);
+          t1.setAttribute("font-size", "9.5");
+          t1.setAttribute("font-weight", "800");
+          t1.textContent = info.status === "claimed" ? `${room.label}: ${statusTag}` : room.label;
+          g.appendChild(t1);
+        } else {
+          const numText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          numText.setAttribute("x", centerX);
+          numText.setAttribute("y", room.y + 17);
+          numText.setAttribute("text-anchor", "middle");
+          numText.setAttribute("fill", textPrimary);
+          numText.setAttribute("font-size", room.type === "nook" ? "10.5" : "12.5");
+          numText.setAttribute("font-weight", "800");
+          numText.textContent = room.label;
+          g.appendChild(numText);
+
+          if (room.h >= 58) {
+            const teacherText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            teacherText.setAttribute("x", centerX);
+            teacherText.setAttribute("y", room.y + 31);
+            teacherText.setAttribute("text-anchor", "middle");
+            teacherText.setAttribute("fill", textSecondary);
+            teacherText.setAttribute("font-size", "9");
+            teacherText.setAttribute("font-weight", "600");
+            teacherText.textContent = room.teacher.length > 13 ? room.teacher.slice(0, 12) + "…" : room.teacher;
+            g.appendChild(teacherText);
+          }
+
+          const pillW = Math.min(room.w - 10, 66);
+          const pillRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          pillRect.setAttribute("x", centerX - pillW / 2);
+          pillRect.setAttribute("y", room.y + room.h - 20);
+          pillRect.setAttribute("width", pillW);
+          pillRect.setAttribute("height", 14);
+          pillRect.setAttribute("rx", "4");
+          pillRect.setAttribute("fill", badgeBg);
+          if (info.status === "open") pillRect.setAttribute("class", "pulse-ring");
+          g.appendChild(pillRect);
+
+          const pillText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          pillText.setAttribute("x", centerX);
+          pillText.setAttribute("y", room.y + room.h - 10);
+          pillText.setAttribute("text-anchor", "middle");
+          pillText.setAttribute("fill", "#ffffff");
+          pillText.setAttribute("font-size", "7.5");
+          pillText.setAttribute("font-weight", "800");
+          pillText.textContent = statusTag;
+          g.appendChild(pillText);
+        }
+
+        // NEAREST Badge overlay
+        if (nearestIds.has(room.id)) {
+          const nb = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          nb.setAttribute("x", room.x + room.w - 46);
+          nb.setAttribute("y", room.y - 7);
+          nb.setAttribute("width", 46);
+          nb.setAttribute("height", 13);
+          nb.setAttribute("rx", "4");
+          nb.setAttribute("fill", "#7c3aed");
+          g.appendChild(nb);
+
+          const nt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          nt.setAttribute("x", room.x + room.w - 23);
+          nt.setAttribute("y", room.y + 2);
+          nt.setAttribute("text-anchor", "middle");
+          nt.setAttribute("fill", "#ffffff");
+          nt.setAttribute("font-size", "7");
+          nt.setAttribute("font-weight", "800");
+          nt.textContent = "NEAREST";
+          g.appendChild(nt);
+        }
+
+        layer.appendChild(g);
+      });
+
+      document.getElementById("stat-open").textContent = `${openCount} Open`;
+      document.getElementById("stat-claimed").textContent = `${claimedCount} Claimed`;
+      document.getElementById("stat-blocked").textContent = `${blockedCount} Host Blocked`;
+    }
+
+    function renderOpenRoomChips() {
+      const container = document.getElementById("open-rooms-chips");
+      const sortHint = document.getElementById("open-sort-hint");
+      if (!container) return;
+      container.innerHTML = "";
+
+      let openRooms = ROOMS.filter((r) => getRoomStatus(r.id).status === "open");
+      if (window.state.originRoomId) {
+        openRooms = openRooms
+          .map((r) => ({ ...r, dist: getDistanceBetweenRooms(window.state.originRoomId, r.id) }))
+          .sort((a, b) => a.dist - b.dist);
+        if (sortHint) sortHint.textContent = `Sorted by closest walk from Rm ${window.state.originRoomId}`;
+      } else if (sortHint) {
+        sortHint.textContent = "Select an Origin Room above to sort by walking distance";
+      }
+
+      if (openRooms.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-400 italic">No open spaces remaining for this period.</span>`;
+        return;
+      }
+
+      openRooms.forEach((r, idx) => {
+        const isSelected = window.state.selectedRoomId === r.id;
+        const isNearest = Boolean(window.state.originRoomId && idx < 2);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => selectRoom(r.id);
+        btn.className = `px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+          isSelected
+            ? "bg-emerald-600 text-white border-emerald-700 shadow-sm"
+            : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200"
+        }`;
+        const label = r.type === "nook" ? r.label : `Rm ${r.label}`;
+        btn.innerHTML = `<span>${label}</span><span class="font-normal opacity-80">(${r.teacher.split("/")[0].trim()})</span>${
+          isNearest ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-violet-600 text-white text-[9px] font-extrabold">NEAREST</span>` : ""
+        }`;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderInspector() {
+      const room = ROOMS.find((r) => r.id === window.state.selectedRoomId) || ROOMS[0];
+      const info = getRoomStatus(room.id);
+
+      const header = document.getElementById("inspector-header");
+      const badge = document.getElementById("insp-badge");
+      const title = document.getElementById("insp-room-title");
+      const subtitle = document.getElementById("insp-room-subtitle");
+      const numBox = document.getElementById("insp-room-number-box");
+      const periodLabel = document.getElementById("insp-period-label");
+      const schedTag = document.getElementById("insp-sched-tag");
+      const schedDetail = document.getElementById("insp-sched-detail");
+
+      const activeDibsBox = document.getElementById("active-dibs-box");
+      const hostBlockedBox = document.getElementById("host-blocked-box");
+      const claimForm = document.getElementById("claim-dibs-form");
+      const hostBlockSection = document.getElementById("host-block-section");
+      const lockedNotice = document.getElementById("locked-notice-box");
+
+      title.textContent = room.type === "nook" ? room.label : (room.id === "Counseling" ? "Nic Counseling" : `Room ${room.label}`);
+      subtitle.textContent = `${room.teacher} • ${room.dept}`;
+      numBox.textContent = room.type === "nook" ? "NOOK" : room.label;
+      periodLabel.textContent = `${window.state.dayType} Day • P${window.state.period} (${PERIOD_TIMES[window.state.period].label})`;
+
+      activeDibsBox.classList.add("hidden");
+      hostBlockedBox.classList.add("hidden");
+      claimForm.classList.add("hidden");
+      hostBlockSection.classList.add("hidden");
+      lockedNotice.classList.add("hidden");
+
+      if (info.status === "open") {
+        header.className = "p-4 bg-emerald-700 text-white transition-colors";
+        badge.textContent = room.type === "nook" ? "OPEN HALLWAY NOOK" : "OPEN FOR DIBS";
+        schedTag.textContent = "Available";
+        schedTag.className = "font-bold text-emerald-700";
+        schedDetail.textContent = info.detail;
+        claimForm.classList.remove("hidden");
+        if (room.type === "classroom") {
+          hostBlockSection.classList.remove("hidden");
+        }
+      } else if (info.status === "claimed") {
+        header.className = "p-4 bg-amber-600 text-white transition-colors";
+        badge.textContent = "DIBS CLAIMED";
+        schedTag.textContent = "Reserved";
+        schedTag.className = "font-bold text-amber-700";
+        schedDetail.textContent = info.detail;
+
+        activeDibsBox.classList.remove("hidden");
+        document.getElementById("dibs-owner").textContent = info.claim.teacher;
+        document.getElementById("dibs-purpose").textContent = info.claim.purpose;
+        document.getElementById("dibs-students").textContent = info.claim.students || "Not specified";
+        document.getElementById("dibs-timestamp").textContent = info.claim.timeStr || "";
+        const notesRow = document.getElementById("dibs-notes-row");
+        if (info.claim.notes) {
+          notesRow.textContent = `Note: "${info.claim.notes}"`;
+          notesRow.classList.remove("hidden");
+        } else {
+          notesRow.classList.add("hidden");
+        }
+      } else if (info.status === "blocked") {
+        header.className = "p-4 bg-rose-700 text-white transition-colors";
+        badge.textContent = "HOST MARKED UNAVAILABLE";
+        schedTag.textContent = "Unavailable Today";
+        schedTag.className = "font-bold text-rose-700";
+        schedDetail.textContent = info.detail;
+
+        hostBlockedBox.classList.remove("hidden");
+        document.getElementById("blocked-reason").textContent = info.hostBlock.reason || "Host teacher using room";
+        document.getElementById("blocked-timestamp").textContent = info.hostBlock.timeStr || "";
+      } else {
+        header.className = "p-4 bg-slate-700 text-white transition-colors";
+        badge.textContent = info.status === "locked" ? "PERMANENTLY UNAVAILABLE" : "CLASS IN SESSION";
+        schedTag.textContent = info.status === "locked" ? "Locked" : "Occupied";
+        schedTag.className = "font-bold text-slate-700";
+        schedDetail.textContent = info.detail;
+        lockedNotice.classList.remove("hidden");
+      }
+    }
+
+    function renderPeriodDibsFeed() {
+      const list = document.getElementById("period-dibs-list");
+      const badge = document.getElementById("period-dibs-badge");
+      const feedLabel = document.getElementById("feed-context-label");
+      const totalBadge = document.getElementById("total-dibs-count");
+      if (!list) return;
+
+      feedLabel.textContent = `${window.state.dayType} Day • Period ${window.state.period}`;
+
+      const dayPrefix = `${window.state.date}_${window.state.dayType}_`;
+      const allDayClaims = Object.values(window.state.dibsMap).filter((c) => c.id && c.id.startsWith(dayPrefix));
+      totalBadge.textContent = allDayClaims.length;
+
+      const periodPrefix = `${window.state.date}_${window.state.dayType}_P${window.state.period}_`;
+      const periodClaims = Object.values(window.state.dibsMap).filter((c) => c.id && c.id.startsWith(periodPrefix));
+      badge.textContent = periodClaims.length;
+
+      if (periodClaims.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-5 px-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            <p class="text-xs font-semibold text-slate-500">No rooms claimed yet for ${window.state.dayType} Day Period ${window.state.period}.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tap any green room on the floor plan to place dibs.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = "";
+      periodClaims.forEach((claim) => {
+        const roomObj = ROOMS.find((r) => r.id === claim.roomId);
+        const roomLabel = roomObj ? (roomObj.type === "nook" ? roomObj.label : `Rm ${roomObj.label}`) : `Rm ${claim.roomId}`;
+        const card = document.createElement("div");
+        card.className = "p-3 rounded-xl bg-amber-50/80 border border-amber-200 hover:border-amber-400 transition cursor-pointer flex items-start justify-between gap-2";
+        card.onclick = () => selectRoom(claim.roomId);
+        card.innerHTML = `
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-amber-600 text-white text-[11px] font-extrabold">${escapeHtml(roomLabel)}</span>
+              <span class="text-xs font-bold text-slate-800">${escapeHtml(claim.teacher)}</span>
+            </div>
+            <p class="text-[11px] font-semibold text-amber-900">${escapeHtml(claim.purpose)}</p>
+            ${claim.students ? `<p class="text-[11px] text-slate-600">${escapeHtml(claim.students)}</p>` : ""}
+          </div>
+          <button type="button" onclick="event.stopPropagation(); deleteDibsByKey('${claim.id}')" title="Release Dibs" class="text-slate-400 hover:text-rose-600 p-1 rounded">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function updateNonSchoolBanner() {
+      const banner = document.getElementById("non-school-banner");
+      const text = document.getElementById("non-school-banner-text");
+      const reason = getNonSchoolReason(window.state.date);
+      if (reason) {
+        text.textContent = `Heads up: ${window.state.date} is ${reason}. A/B rotation pauses on non-school days.`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    window.renderAll = function () {
+      const pTime = PERIOD_TIMES[window.state.period]?.label || "";
+      document.getElementById("current-context-pill").textContent = `${window.state.dayType} Day • Period ${window.state.period} (${pTime})`;
+      updateNonSchoolBanner();
+      renderFloorPlan();
+      renderOpenRoomChips();
+      renderInspector();
+      renderPeriodDibsFeed();
+    };
+
+    // =========================================================================
+    // 9. USER INTERACTIONS & CALENDAR INVITE GENERATORS
+    // =========================================================================
+    window.selectRoom = function (roomId) {
+      window.state.selectedRoomId = roomId;
+      renderAll();
+    };
+
+    window.setOriginRoom = function (roomId) {
+      window.state.originRoomId = roomId;
+      renderAll();
+    };
+
+    window.toggleAvailableOnly = function (checked) {
+      window.state.availableOnly = checked;
+      renderFloorPlan();
+    };
+
+    window.setDayType = function (day) {
+      window.state.dayType = day;
+      document.getElementById("btn-day-A").className =
+        day === "A"
+          ? "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow"
+          : "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white";
+      document.getElementById("btn-day-B").className =
+        day === "B"
+          ? "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow"
+          : "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white";
+      renderAll();
+    };
+
+    window.setPeriod = function (per) {
+      window.state.period = per;
+      for (let i = 1; i <= 6; i++) {
+        const btn = document.getElementById(`btn-per-${i}`);
+        if (btn) {
+          btn.className =
+            i === per
+              ? "per-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow"
+              : "per-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white";
+        }
+      }
+      renderAll();
+    };
+
+    window.shiftSchoolDay = function (delta) {
+      const d = parseLocalDate(window.state.date);
+      for (let i = 0; i < 30; i++) {
+        d.setDate(d.getDate() + delta);
+        const s = formatLocalDate(d);
+        if (!getNonSchoolReason(s)) {
+          applyDateChange(s);
+          return;
+        }
+      }
+    };
+
+    window.jumpToNextSchoolDay = function () {
+      applyDateChange(getNextSchoolDateStr(new Date()));
+    };
+
+    function applyDateChange(isoDate) {
+      window.state.date = isoDate;
+      const input = document.getElementById("date-selector");
+      if (input) input.value = isoDate;
+      setDayType(computeAutoDayType(isoDate));
+    }
+
+    window.toggleCustomTeacherInput = function () {
+      const sel = document.getElementById("claim-teacher-select").value;
+      const custom = document.getElementById("claim-teacher-custom");
+      if (sel === "__CUSTOM__") {
+        custom.classList.remove("hidden");
+        custom.required = true;
+        custom.focus();
+      } else {
+        custom.classList.add("hidden");
+        custom.required = false;
+      }
+    };
+
+    window.applyReasonPreset = function (val) {
+      if (!val) return;
+      const input = document.getElementById("claim-purpose-input");
+      if (input) input.value = val;
+    };
+
+    window.handleClaimSubmit = async function (e) {
+      e.preventDefault();
+      const selVal = document.getElementById("claim-teacher-select").value;
+      const customVal = document.getElementById("claim-teacher-custom").value.trim();
+      const teacherName = selVal === "__CUSTOM__" ? customVal : selVal;
+      const purpose = document.getElementById("claim-purpose-input").value.trim();
+
+      if (!teacherName) {
+        showToast("Please choose or enter your name.", "error");
+        return;
+      }
+      if (!purpose) {
+        showToast("Please enter or select a Reason for Use.", "error");
+        return;
+      }
+
+      const students = document.getElementById("claim-students").value.trim();
+      const notes = document.getElementById("claim-notes").value.trim();
+      const roomId = window.state.selectedRoomId;
+      const slotKey = getSlotKey(roomId);
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      const payload = {
+        id: slotKey,
+        date: window.state.date,
+        dayType: window.state.dayType,
+        period: window.state.period,
+        roomId,
+        teacher: teacherName,
+        purpose,
+        students,
+        notes,
+        timeStr
+      };
+
+      window.state.dibsMap[slotKey] = payload;
+      renderAll();
+      showToast(`Dibs placed on ${roomId} for ${teacherName}!`, "success");
+
+      if (typeof window.persistDibsToCloud === "function") {
+        window.persistDibsToCloud(slotKey, payload);
+      }
+
+      const autoGcal = document.getElementById("auto-gcal-checkbox");
+      if (autoGcal && autoGcal.checked) {
+        openGoogleCalendarInvite();
+      }
+    };
+
+    window.releaseCurrentDibs = function () {
+      window.deleteDibsByKey(getSlotKey(window.state.selectedRoomId));
+    };
+
+    window.deleteDibsByKey = function (slotKey) {
+      const existing = window.state.dibsMap[slotKey];
+      delete window.state.dibsMap[slotKey];
+      renderAll();
+      showToast(`Released dibs on ${existing ? existing.roomId : "space"}.`, "info");
+
+      if (typeof window.deleteDibsFromCloud === "function") {
+        window.deleteDibsFromCloud(slotKey);
+      }
+    };
+
+    window.markRoomUnavailableForDate = function () {
+      const roomId = window.state.selectedRoomId;
+      const reasonInput = document.getElementById("host-block-reason");
+      const reason = (reasonInput ? reasonInput.value.trim() : "") || "Host teacher using room during prep";
+      const slotKey = getSlotKey(roomId);
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      const payload = {
+        id: slotKey,
+        date: window.state.date,
+        dayType: window.state.dayType,
+        period: window.state.period,
+        roomId,
+        reason,
+        timeStr
+      };
+
+      window.state.blockedMap[slotKey] = payload;
+      if (reasonInput) reasonInput.value = "";
+      renderAll();
+      showToast(`Room ${roomId} marked unavailable for ${window.state.date} P${window.state.period}.`, "info");
+
+      if (typeof window.persistBlockToCloud === "function") {
+        window.persistBlockToCloud(slotKey, payload);
+      }
+    };
+
+    window.unblockCurrentRoom = function () {
+      const roomId = window.state.selectedRoomId;
+      const slotKey = getSlotKey(roomId);
+      delete window.state.blockedMap[slotKey];
+      renderAll();
+      showToast(`Room ${roomId} re-opened for ${window.state.date} P${window.state.period}.`, "success");
+
+      if (typeof window.deleteBlockFromCloud === "function") {
+        window.deleteBlockFromCloud(slotKey);
+      }
+    };
+
+    // Resolve all individual host teacher emails for a given room (including shared rooms 203 & 230)
+    function getHostEmailsForRoom(roomId) {
+      const emailsMap = window.state.hostEmails || {};
+      let rawList = [];
+
+      if (roomId === "203") {
+        rawList = [emailsMap["teacher_ward"], emailsMap["teacher_quinonez"], emailsMap["203"]];
+      } else if (roomId === "230") {
+        rawList = [emailsMap["teacher_tukuafu"], emailsMap["teacher_quinonez"], emailsMap["teacher_nage"], emailsMap["230"]];
+      } else {
+        rawList = [emailsMap[roomId]];
+      }
+
+      const cleaned = rawList
+        .filter(Boolean)
+        .flatMap((entry) => String(entry).split(/[,;]+/))
+        .map((e) => e.trim())
+        .filter(Boolean);
+
+      return Array.from(new Set(cleaned));
+    }
+
+    // Google Calendar Invite (Host teacher(s) added as invited guests to Accept/Decline)
+    window.openGoogleCalendarInvite = function () {
+      const roomId = window.state.selectedRoomId;
+      const claim = window.state.dibsMap[getSlotKey(roomId)];
+      if (!claim) return;
+
+      const roomMeta = ROOMS.find((r) => r.id === roomId);
+      const roomName = roomMeta && roomMeta.type === "nook" ? roomMeta.label : `Room ${roomId}`;
+      const pTime = PERIOD_TIMES[claim.period] || PERIOD_TIMES[1];
+      const ymd = claim.date.replace(/-/g, "");
+      const datesParam = `${ymd}T${pTime.start}/${ymd}T${pTime.end}`;
+
+      const title = `Room Dibs: ${roomName} — ${claim.purpose} (${claim.teacher})`;
+      const details = [
+        `Claimed By: ${claim.teacher}`,
+        `Reason for Use: ${claim.purpose}`,
+        `Details / Origin: ${claim.students || "N/A"}`,
+        `Schedule: ${claim.dayType} Day • Period ${claim.period} (${pTime.label})`,
+        claim.notes ? `Notes: ${claim.notes}` : "",
+        "",
+        "Please click Yes/Accept or No/Decline on this invite if you need your room back."
+      ].filter(Boolean).join("\n");
+
+      const hostEmails = getHostEmailsForRoom(roomId);
+      const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: title,
+        dates: datesParam,
+        details: details,
+        location: `Hawthorn Academy West Jordan — ${roomName}`
+      });
+      hostEmails.forEach((email) => params.append("add", email));
+
+      window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, "_blank", "noopener,noreferrer");
+    };
+
+    // .ICS Invite Download (Outlook / Apple Calendar / Google Calendar)
+    window.downloadIcsForCurrentDibs = function () {
+      const roomId = window.state.selectedRoomId;
+      const claim = window.state.dibsMap[getSlotKey(roomId)];
+      if (!claim) return;
+
+      const roomMeta = ROOMS.find((r) => r.id === roomId);
+      const roomName = roomMeta && roomMeta.type === "nook" ? roomMeta.label : `Room ${roomId}`;
+      const pTime = PERIOD_TIMES[claim.period] || PERIOD_TIMES[1];
+      const ymd = claim.date.replace(/-/g, "");
+      const hostEmails = getHostEmailsForRoom(roomId);
+      const attendeeLines = hostEmails.map(
+        (email) => `ATTENDEE;RSVP=TRUE;PARTSTAT=NEEDS-ACTION:mailto:${email}`
+      );
+
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Hawthorn Academy//Classroom Dibs//EN",
+        "METHOD:REQUEST",
+        "BEGIN:VEVENT",
+        `UID:${claim.id}@hawthornacademy.org`,
+        `DTSTART;TZID=America/Denver:${ymd}T${pTime.start}`,
+        `DTEND;TZID=America/Denver:${ymd}T${pTime.end}`,
+        `SUMMARY:Room Dibs: ${roomName} — ${claim.purpose} (${claim.teacher})`,
+        `DESCRIPTION:Claimed By: ${claim.teacher}\\nReason for Use: ${claim.purpose}\\nDetails: ${claim.students || "N/A"}\\nNotes: ${claim.notes || "None"}`,
+        `LOCATION:Hawthorn Academy West Jordan - ${roomName}`,
+        ...attendeeLines,
+        "STATUS:CONFIRMED",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].filter(Boolean);
+
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `hawthorn-dibs-${roomId}-${claim.date}-P${claim.period}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded .ICS calendar invite!", "success");
+    };
+
+    window.copyDibsMessage = function () {
+      const roomId = window.state.selectedRoomId;
+      const claim = window.state.dibsMap[getSlotKey(roomId)];
+      if (!claim) return;
+      const msg = `Hi! Quick heads-up: ${claim.teacher} placed dibs on Room ${roomId} for ${claim.date} (${claim.dayType} Day, Period ${claim.period}) — Reason: ${claim.purpose}${claim.students ? ` (${claim.students})` : ""}. Let me know if you need the room!`;
+      copyTextFallback(msg);
+      showToast("Heads-up note copied to clipboard!", "success");
+    };
+
+    // =========================================================================
+    // 10. MODALS, PREP FINDER, & UTILITIES
+    // =========================================================================
+    function populateDropdowns() {
+      const originSel = document.getElementById("origin-room-select");
+      const prepSel = document.getElementById("prep-finder-select");
+      const claimSel = document.getElementById("claim-teacher-select");
+      const quickChips = document.getElementById("quick-staff-chips");
+
+      ROOMS.filter((r) => r.type === "classroom").forEach((r) => {
+        const opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = `Rm ${r.label} — ${r.teacher}`;
+        originSel.appendChild(opt);
+      });
+
+      STAFF_DIRECTORY.forEach((s) => {
+        if (s.preps.length > 0) {
+          const opt1 = document.createElement("option");
+          opt1.value = s.name;
+          opt1.textContent = `${s.name} (Rm ${s.homeRoom})`;
+          prepSel.appendChild(opt1);
+        }
+        const opt2 = document.createElement("option");
+        opt2.value = s.name;
+        opt2.textContent = s.name;
+        claimSel.appendChild(opt2);
+      });
+
+      const customOpt = document.createElement("option");
+      customOpt.value = "__CUSTOM__";
+      customOpt.textContent = "+ Other Staff / Custom Name...";
+      claimSel.appendChild(customOpt);
+
+      QUICK_STAFF.forEach((shortName) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-[11px] font-bold border border-slate-200 transition";
+        btn.textContent = shortName;
+        btn.onclick = () => {
+          const match = STAFF_DIRECTORY.find((s) => s.name.toLowerCase().startsWith(shortName.toLowerCase()));
+          if (match) {
+            claimSel.value = match.name;
+            toggleCustomTeacherInput();
+          }
+        };
+        quickChips.appendChild(btn);
+      });
+    }
+
+    window.updatePrepFinder = function () {
+      const selected = document.getElementById("prep-finder-select").value;
+      const resultDiv = document.getElementById("prep-finder-result");
+      if (!selected) {
+        resultDiv.innerHTML = "";
+        return;
+      }
+      const staff = STAFF_DIRECTORY.find((s) => s.name === selected);
+      if (!staff) return;
+
+      resultDiv.innerHTML = staff.preps
+        .map((p) => {
+          const m = p.match(/^([AB]) Day Period (\d)/);
+          if (m) {
+            return `<button type="button" onclick="jumpToPrep('${m[1]}', ${m[2]})" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] transition">${p} &rarr;</button>`;
+          }
+          return `<span class="px-2 py-0.5 rounded bg-slate-700 text-slate-200 text-[11px]">${escapeHtml(p)}</span>`;
+        })
+        .join("");
+    };
+
+    window.jumpToPrep = function (day, per) {
+      setDayType(day);
+      setPeriod(per);
+      showToast(`Jumped to ${day} Day • Period ${per}`, "info");
+    };
+
+    window.openDailySummaryModal = function () {
+      const modal = document.getElementById("summary-modal");
+      const subtitle = document.getElementById("modal-date-subtitle");
+      const body = document.getElementById("modal-summary-body");
+
+      subtitle.textContent = `${window.state.date} • ${window.state.dayType} Day Schedule`;
+      body.innerHTML = "";
+
+      for (let p = 1; p <= 6; p++) {
+        const prefix = `${window.state.date}_${window.state.dayType}_P${p}_`;
+        const claims = Object.values(window.state.dibsMap).filter((c) => c.id && c.id.startsWith(prefix));
+        const blocks = Object.values(window.state.blockedMap).filter((b) => b.id && b.id.startsWith(prefix));
+
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-200 overflow-hidden";
+        card.innerHTML = `
+          <div class="px-4 py-2 bg-slate-100 flex items-center justify-between font-bold text-slate-800">
+            <span>Period ${p} (${PERIOD_TIMES[p].label})</span>
+            <span class="text-[11px] font-semibold text-slate-500">${claims.length} Claimed • ${blocks.length} Host Blocked</span>
+          </div>
+          <div class="p-3 bg-white space-y-1.5">
+            ${
+              claims.length === 0 && blocks.length === 0
+                ? `<p class="text-slate-400 italic">No claims or host blocks for Period ${p}.</p>`
+                : ""
+            }
+            ${claims
+              .map(
+                (c) => `
+              <div class="py-1.5 flex items-center justify-between gap-2 border-b border-slate-100 last:border-0">
+                <div>
+                  <span class="font-extrabold text-amber-700">${escapeHtml(c.roomId)}</span> —
+                  <span class="font-bold text-slate-800">${escapeHtml(c.teacher)}</span>
+                  <span class="text-slate-600">(${escapeHtml(c.purpose)})</span>
+                </div>
+                <button type="button" onclick="deleteDibsByKey('${c.id}'); openDailySummaryModal();" class="text-rose-600 hover:underline font-bold text-[11px]">Release</button>
+              </div>`
+              )
+              .join("")}
+            ${blocks
+              .map(
+                (b) => `
+              <div class="py-1.5 flex items-center justify-between gap-2 border-b border-slate-100 last:border-0">
+                <div>
+                  <span class="font-extrabold text-rose-700">Rm ${escapeHtml(b.roomId)} UNAVAILABLE</span> —
+                  <span class="text-slate-600">${escapeHtml(b.reason)}</span>
+                </div>
+              </div>`
+              )
+              .join("")}
+          </div>
+        `;
+        body.appendChild(card);
+      }
+
+      modal.classList.remove("hidden");
+    };
+
+    window.closeDailySummaryModal = function () {
+      document.getElementById("summary-modal").classList.add("hidden");
+    };
+
+    // Individual host email entries for shared rooms 203 & 230
+    const SHARED_HOST_EMAIL_ENTRIES = [
+      { key: "teacher_quinonez", label: "Quinonez (Rm 203 & 230 — SpEd)" },
+      { key: "teacher_ward", label: "Ward (Rm 203 — ELA Res)" },
+      { key: "teacher_tukuafu", label: "Tukuafu (Rm 230 — Resource)" },
+      { key: "teacher_nage", label: "Nage (Rm 230 — Resource)" }
+    ];
+
+    window.openEmailDirectoryModal = function () {
+      const container = document.getElementById("email-directory-fields");
+      container.innerHTML = "";
+
+      // Section 1: Separate Email Fields for Shared Resource Hosts (Quinonez, Ward, Tukuafu, Nage)
+      const sharedHeader = document.createElement("div");
+      sharedHeader.className = "sm:col-span-2 pb-1 border-b border-slate-200";
+      sharedHeader.innerHTML = `<span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Shared Resource Hosts (Rm 203 &amp; Rm 230 — Individual Emails)</span>`;
+      container.appendChild(sharedHeader);
+
+      SHARED_HOST_EMAIL_ENTRIES.forEach((entry) => {
+        const div = document.createElement("div");
+        div.innerHTML = `
+          <label class="block font-bold text-slate-700 mb-1">${escapeHtml(entry.label)}</label>
+          <input type="email" data-room-email="${entry.key}" value="${escapeHtml(window.state.hostEmails[entry.key] || "")}" placeholder="teacher@hawthornacademy.org" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3 py-2 text-base sm:text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        `;
+        container.appendChild(div);
+      });
+
+      // Section 2: All Other Classrooms
+      const otherHeader = document.createElement("div");
+      otherHeader.className = "sm:col-span-2 pt-2 pb-1 border-b border-slate-200";
+      otherHeader.innerHTML = `<span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Classroom Host Teachers</span>`;
+      container.appendChild(otherHeader);
+
+      ROOMS.filter((r) => r.type === "classroom" && r.id !== "203" && r.id !== "230").forEach((r) => {
+        const div = document.createElement("div");
+        div.innerHTML = `
+          <label class="block font-bold text-slate-700 mb-1">Rm ${r.label} (${escapeHtml(r.teacher)})</label>
+          <input type="email" data-room-email="${r.id}" value="${escapeHtml(window.state.hostEmails[r.id] || "")}" placeholder="teacher@hawthornacademy.org" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-base sm:text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        `;
+        container.appendChild(div);
+      });
+      document.getElementById("email-directory-modal").classList.remove("hidden");
+    };
+
+    window.closeEmailDirectoryModal = function () {
+      document.getElementById("email-directory-modal").classList.add("hidden");
+    };
+
+    window.saveEmailDirectory = function (e) {
+      e.preventDefault();
+      const inputs = document.querySelectorAll("[data-room-email]");
+      const updated = {};
+      inputs.forEach((inp) => {
+        const val = inp.value.trim();
+        if (val) updated[inp.getAttribute("data-room-email")] = val;
+      });
+      window.state.hostEmails = updated;
+      closeEmailDirectoryModal();
+      showToast("Host teacher emails saved!", "success");
+
+      if (typeof window.persistHostEmailsToCloud === "function") {
+        window.persistHostEmailsToCloud(updated);
+      }
+    };
+
+    window.copyShareLink = function () {
+      copyTextFallback(window.location.href);
+      showToast("Shareable link copied to clipboard!", "success");
+    };
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+
+    window.showToast = function (message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      const bg =
+        type === "success"
+          ? "bg-emerald-700 border-emerald-500"
+          : type === "error"
+          ? "bg-rose-700 border-rose-500"
+          : "bg-slate-800 border-slate-600";
+      toast.className = `${bg} text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border pointer-events-auto transition-opacity duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    };
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Immediate Initialization
+    (function bootstrapApp() {
+      const dateInput = document.getElementById("date-selector");
+      if (dateInput) {
+        dateInput.value = window.state.date;
+        dateInput.addEventListener("change", (e) => {
+          if (e.target.value) applyDateChange(e.target.value);
+        });
+      }
+      populateDropdowns();
+      setDayType(window.state.dayType);
+      setPeriod(1);
+    })();
+  </script>
+
+  <!-- =================================================================== -->
+  <!-- MULTI-STAFF REAL-TIME CLOUD SYNC (Firestore)                        -->
+  <!-- =================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "hawthorn-academy-dibs";
+    let db = null;
+    let currentUser = null;
+
+    function updateSyncBadge(status, colorClass, dotClass) {
+      const badge = document.getElementById("live-sync-badge");
+      if (!badge) return;
+      badge.className = `inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${colorClass}`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>${status}`;
+    }
+
+    async function connectLiveSync() {
+      try {
+        if (typeof __firebase_config === "undefined") {
+          updateSyncBadge("Local Session", "bg-amber-500/20 text-amber-300 border-amber-400/30", "bg-amber-400");
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Rule 3: Authenticate FIRST before any Firestore reads/writes
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        updateSyncBadge("Live Multi-Staff Sync", "bg-emerald-500/20 text-emerald-300 border-emerald-400/30", "bg-emerald-400 animate-pulse");
+
+        // Rule 1 & Rule 2: Public collection paths with simple collection() listeners
+        const dibsCol = collection(db, "artifacts", appId, "public", "data", "room_dibs");
+        onSnapshot(
+          dibsCol,
+          (snap) => {
+            const next = {};
+            snap.forEach((d) => { next[d.id] = { id: d.id, ...d.data() }; });
+            window.state.dibsMap = next;
+            if (typeof window.renderAll === "function") window.renderAll();
+          },
+          (err) => {
+            console.error("Dibs sync error:", err);
+            updateSyncBadge("Sync Offline", "bg-rose-500/20 text-rose-300 border-rose-400/30", "bg-rose-400");
+          }
+        );
+
+        const blocksCol = collection(db, "artifacts", appId, "public", "data", "room_blocks");
+        onSnapshot(
+          blocksCol,
+          (snap) => {
+            const next = {};
+            snap.forEach((d) => { next[d.id] = { id: d.id, ...d.data() }; });
+            window.state.blockedMap = next;
+            if (typeof window.renderAll === "function") window.renderAll();
+          },
+          (err) => console.error("Blocks sync error:", err)
+        );
+
+        const emailsDoc = doc(db, "artifacts", appId, "public", "data", "app_config", "host_emails");
+        onSnapshot(
+          emailsDoc,
+          (snap) => {
+            if (snap.exists()) {
+              window.state.hostEmails = snap.data().emails || {};
+            }
+          },
+          (err) => console.error("Emails sync error:", err)
+        );
+
+        // Expose guarded cloud write helpers
+        window.persistDibsToCloud = async (slotKey, payload) => {
+          if (!db || !currentUser) return;
+          try {
+            await setDoc(doc(db, "artifacts", appId, "public", "data", "room_dibs", slotKey), payload);
+          } catch (err) {
+            console.error("Failed to save dibs:", err);
+          }
+        };
+
+        window.deleteDibsFromCloud = async (slotKey) => {
+          if (!db || !currentUser) return;
+          try {
+            await deleteDoc(doc(db, "artifacts", appId, "public", "data", "room_dibs", slotKey));
+          } catch (err) {
+            console.error("Failed to delete dibs:", err);
+          }
+        };
+
+        window.persistBlockToCloud = async (slotKey, payload) => {
+          if (!db || !currentUser) return;
+          try {
+            await setDoc(doc(db, "artifacts", appId, "public", "data", "room_blocks", slotKey), payload);
+          } catch (err) {
+            console.error("Failed to save block:", err);
+          }
+        };
+
+        window.deleteBlockFromCloud = async (slotKey) => {
+          if (!db || !currentUser) return;
+          try {
+            await deleteDoc(doc(db, "artifacts", appId, "public", "data", "room_blocks", slotKey));
+          } catch (err) {
+            console.error("Failed to delete block:", err);
+          }
+        };
+
+        window.persistHostEmailsToCloud = async (emailsObj) => {
+          if (!db || !currentUser) return;
+          try {
+            await setDoc(doc(db, "artifacts", appId, "public", "data", "app_config", "host_emails"), { emails: emailsObj });
+          } catch (err) {
+            console.error("Failed to save host emails:", err);
+          }
+        };
+      } catch (err) {
+        console.error("Live sync initialization failed:", err);
+        updateSyncBadge("Local Session", "bg-amber-500/20 text-amber-300 border-amber-400/30", "bg-amber-400");
+      }
+    }
+
+    connectLiveSync();
+  </script>
+</body>
+</html>

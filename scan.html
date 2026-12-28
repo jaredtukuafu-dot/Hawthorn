@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hawthorn Academy — Progress Check Scanner</title>
+  <title>Hawthorn Academy — Progress Check Center</title>
   <style>
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
     header { background: #4c1d95; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
@@ -12,123 +12,207 @@
     nav { background: #3b0764; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
     nav a { color: #e9d5ff; text-decoration: none; font-weight: 600; }
     nav a:hover, nav a.active { color: #fff; text-decoration: underline; }
-    .container { max-width: 960px; margin: 24px auto; padding: 0 16px 48px; display: grid; gap: 20px; }
+    .container { max-width: 1000px; margin: 20px auto; padding: 0 16px 48px; display: grid; gap: 18px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 16px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; color: #334155; }
+    .tab-btn.active { background: #4c1d95; color: #fff; border-color: #4c1d95; }
+    .panel { display: none; }
+    .panel.active { display: grid; gap: 16px; }
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
     .card h2 { margin-top: 0; font-size: 17px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     input, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
-    .upload-box { border: 2px dashed #94a3b8; border-radius: 10px; padding: 20px; text-align: center; background: #f8fafc; cursor: pointer; }
-    .upload-box:hover { border-color: #4c1d95; }
-    #preview-img { max-width: 100%; max-height: 280px; margin-top: 12px; border-radius: 8px; display: none; border: 1px solid #cbd5e1; }
     .btn { padding: 9px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
     .btn-primary { background: #4c1d95; color: #fff; }
     .btn-green { background: #059669; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
     .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
-    .status-pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .quiz-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .quiz-item input { width: 110px; }
+    .upload-box { border: 2px dashed #94a3b8; border-radius: 10px; padding: 18px; text-align: center; background: #f8fafc; cursor: pointer; }
+    #preview-img { max-width: 100%; max-height: 260px; margin-top: 12px; border-radius: 8px; display: none; border: 1px solid #cbd5e1; }
+    .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer; }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .pill-met { background: #dcfce7; color: #166534; }
     .pill-prog { background: #fef3c7; color: #92400e; }
     .pill-sup { background: #fee2e2; color: #991b1b; }
-    .sync-msg { font-size: 13px; margin-left: 8px; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
     th { background: #f8fafc; font-weight: 700; color: #334155; }
     td.center, th.center { text-align: center; }
+    .notice-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
   </style>
   <script src="config.js"></script>
 </head>
 <body>
 
   <header>
-    <h1 id="page-title">Hawthorn Academy — Progress Check Scanner</h1>
-    <span class="badge">DEMO MODE • FAKE DATA ONLY</span>
+    <h1 id="page-title">Hawthorn Academy — Progress Check Center</h1>
+    <span class="badge">DEMO MODE • DEFAULT: JANE DOE</span>
   </header>
 
   <nav id="page-nav">
     <a href="hub.html">Hub</a>
     <a href="index.html">Room Dibs</a>
     <a href="iep-builder.html">IEP Builder</a>
-    <a href="progress-checks.html">Progress Checks</a>
-    <a href="scan.html" class="active">Scanner</a>
+    <a href="progress-checks.html">Print Checks</a>
+    <a href="scan.html" class="active">Progress Center</a>
   </nav>
 
   <div class="container">
 
-    <!-- 1. Upload / Snap Photo -->
-    <div class="card">
-      <h2>1. Snap or Upload Completed Progress Check</h2>
-      <label class="upload-box" for="check-photo">
-        <strong style="color:#4c1d95;">Tap to Take Photo or Choose Image</strong><br />
-        <span style="font-size:12px; color:#64748b;">Supports phone camera, JPG, PNG (keeps image visible while you grade)</span>
-        <input type="file" id="check-photo" accept="image/*" capture="environment" style="display:none;" onchange="previewPhoto(event)" />
-      </label>
-      <div style="text-align:center;">
-        <img id="preview-img" alt="Uploaded progress check preview" />
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('online', this)">1. Generate &amp; Take Online</button>
+      <button type="button" class="tab-btn" onclick="switchTab('photo', this)">2. Photo / Handwritten Check</button>
+      <button type="button" class="tab-btn" onclick="switchTab('schedule', this)">3. Schedule &amp; Notify Gen Ed</button>
+    </div>
+
+    <!-- TAB 1: GENERATE & TAKE ONLINE -->
+    <div id="tab-online" class="panel active">
+      <div class="card">
+        <h2>Generate &amp; Submit Progress Check (Auto-Graded)</h2>
+        <div class="grid">
+          <div>
+            <label for="on-student">Student (Defaults to Jane Doe)</label>
+            <input type="text" id="on-student" value="Jane Doe" />
+          </div>
+          <div>
+            <label for="on-goal">IEP Math Goal</label>
+            <select id="on-goal">
+              <option value="2step">Two-Step Equations</option>
+              <option value="sub">Double-Digit Subtraction</option>
+              <option value="mult">2-Digit × 1-Digit Multiplication</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-primary" onclick="generateOnlineCheck()">Generate 5 Problems</button>
+          </div>
+        </div>
+        <div id="quiz-area"></div>
       </div>
     </div>
 
-    <!-- 2. Grade & Log -->
-    <div class="card">
-      <h2>2. Grade &amp; Log Score</h2>
-      <div class="grid">
-        <div>
-          <label for="chk-id">Check ID</label>
-          <input type="text" id="chk-id" placeholder="e.g., CHK-445" />
+    <!-- TAB 2: PHOTO / HANDWRITTEN CHECK -->
+    <div id="tab-photo" class="panel">
+      <div class="card">
+        <h2>Upload Photo of Handwritten Check &amp; Save Score</h2>
+        <label class="upload-box" for="check-photo">
+          <strong style="color:#4c1d95;">Tap to Take Photo or Upload Image</strong><br />
+          <span style="font-size:12px; color:#64748b;">Photo is saved as a thumbnail right inside the tracking table below</span>
+          <input type="file" id="check-photo" accept="image/*" capture="environment" style="display:none;" onchange="previewPhoto(event)" />
+        </label>
+        <div style="text-align:center;">
+          <img id="preview-img" alt="Handwritten check preview" />
         </div>
-        <div>
-          <label for="chk-student">Student (Alias)</label>
-          <input type="text" id="chk-student" placeholder="e.g., Alex M." />
-        </div>
-        <div>
-          <label for="chk-goal">IEP Goal Type</label>
-          <select id="chk-goal">
-            <option>Two-Step Equations</option>
-            <option>Variables on Both Sides</option>
-            <option>Double-Digit Subtraction (Regrouping)</option>
-            <option>2-Digit × 1-Digit Multiplication</option>
-            <option>Multi-Step Word Problems</option>
-            <option>Reading Comprehension</option>
-          </select>
-        </div>
-        <div>
-          <label for="chk-correct">Correct</label>
-          <input type="number" id="chk-correct" min="0" value="4" oninput="calcScore()" />
-        </div>
-        <div>
-          <label for="chk-total">Total Problems</label>
-          <input type="number" id="chk-total" min="1" value="5" oninput="calcScore()" />
-        </div>
-        <div>
-          <label for="chk-staff">Staff Initials</label>
-          <input type="text" id="chk-staff" placeholder="e.g., JT" />
-        </div>
-      </div>
 
-      <div style="margin-top:12px; font-size:14px;">
-        Score: <strong id="score-pct">80%</strong>
-        <span id="score-badge" class="status-pill pill-met" style="margin-left:6px;">Met Target (≥80%)</span>
-      </div>
-
-      <div style="margin-top:14px; display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
-        <button type="button" class="btn btn-green" onclick="saveScore()">+ Save &amp; Log Score</button>
-        <button type="button" class="btn btn-outline" onclick="exportCSV()">Export Log (CSV)</button>
-        <span id="sync-status" class="sync-msg"></span>
+        <div class="grid" style="margin-top:14px;">
+          <div>
+            <label for="ph-student">Student (Defaults to Jane Doe)</label>
+            <input type="text" id="ph-student" value="Jane Doe" />
+          </div>
+          <div>
+            <label for="ph-goal">IEP Goal Type</label>
+            <select id="ph-goal">
+              <option>Two-Step Equations</option>
+              <option>Double-Digit Subtraction</option>
+              <option>2-Digit × 1-Digit Multiplication</option>
+              <option>Multi-Step Word Problems</option>
+              <option>Reading Comprehension</option>
+            </select>
+          </div>
+          <div>
+            <label for="ph-correct">Correct</label>
+            <input type="number" id="ph-correct" min="0" value="4" />
+          </div>
+          <div>
+            <label for="ph-total">Total Problems</label>
+            <input type="number" id="ph-total" min="1" value="5" />
+          </div>
+          <div>
+            <label for="ph-staff">Staff Initials</label>
+            <input type="text" id="ph-staff" placeholder="e.g., JT" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="button" class="btn btn-green" onclick="savePhotoCheck()">+ Save Score &amp; Photo to Tracker</button>
+          <span id="ph-msg" style="margin-left:10px; font-size:13px; font-weight:600; color:#059669;"></span>
+        </div>
       </div>
     </div>
 
-    <!-- 3. Saved Log -->
+    <!-- TAB 3: SCHEDULE & NOTIFY GEN ED -->
+    <div id="tab-schedule" class="panel">
+      <div class="card">
+        <h2>Schedule Pull-Out Progress Check (Notify Gen Ed Teacher)</h2>
+        <div class="grid">
+          <div>
+            <label for="sc-student">Student (Defaults to Jane Doe)</label>
+            <input type="text" id="sc-student" value="Jane Doe" />
+          </div>
+          <div>
+            <label for="sc-gened">Gen Ed Teacher Email / Name</label>
+            <input type="text" id="sc-gened" placeholder="e.g., Ms. Nage" />
+          </div>
+          <div>
+            <label for="sc-date">Date</label>
+            <input type="date" id="sc-date" />
+          </div>
+          <div>
+            <label for="sc-time">Time</label>
+            <input type="time" id="sc-time" value="10:15" />
+          </div>
+          <div>
+            <label for="sc-room">Send Student To (Room)</label>
+            <input type="text" id="sc-room" value="SpEd Math Room" />
+          </div>
+          <div>
+            <label for="sc-goal">Goal to Check</label>
+            <select id="sc-goal">
+              <option>Two-Step Equations</option>
+              <option>Double-Digit Subtraction</option>
+              <option>2-Digit × 1-Digit Multiplication</option>
+              <option>Multi-Step Word Problems</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="scheduleCheck()">+ Add to Schedule &amp; Draft Notice</button>
+          <button type="button" class="btn btn-blue" onclick="downloadScheduleICS()">Download .ics Invite</button>
+        </div>
+        <div id="notice-output" style="display:none;">
+          <div class="notice-box" id="notice-text"></div>
+          <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="copyNotice()">Copy Message for Email / Chat</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Upcoming Scheduled Pull-Outs</h2>
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Time</th><th>Student</th><th>Gen Ed Teacher</th><th>Send To</th><th>Goal</th></tr>
+          </thead>
+          <tbody id="sched-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SHARED IEP GOAL TRACKING DASHBOARD (ALWAYS VISIBLE) -->
     <div class="card">
-      <h2>3. Logged Progress Checks (Saved in Browser + Optional Sheet)</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0; border:none; padding:0;">IEP Goal Tracking History</h2>
+        <button type="button" class="btn btn-outline" onclick="exportCSV()">Export All Scores (CSV)</button>
+      </div>
       <table>
         <thead>
           <tr>
             <th>Date</th>
-            <th>Check ID</th>
+            <th>Mode</th>
             <th>Student</th>
             <th>Goal Type</th>
             <th class="center">Score</th>
-            <th class="center">Status</th>
-            <th class="center">Staff</th>
+            <th class="center">Goal Status</th>
+            <th class="center">Photo</th>
           </tr>
         </thead>
         <tbody id="log-body"></tbody>
@@ -138,116 +222,207 @@
   </div>
 
   <script>
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW (leave blank to save locally only)
-    const SHEET_WEBHOOK_URL = "";
+    const LOG_KEY = "hawthorn_progress_logs_v2";
+    const SCHED_KEY = "hawthorn_progress_sched_v1";
+    let logs = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+    let sched = JSON.parse(localStorage.getItem(SCHED_KEY) || "[]");
+    let currentQuiz = [];
+    let currentPhotoData = "";
 
-    const STORAGE_KEY = "hawthorn_scan_logs_v1";
-    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    document.getElementById("sc-date").value = new Date().toISOString().split("T")[0];
 
-    // Pre-fill Check ID if linked via ?id=CHK-445
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("id")) document.getElementById("chk-id").value = params.get("id");
+    function switchTab(name, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function generateOnlineCheck() {
+      const type = document.getElementById("on-goal").value;
+      currentQuiz = [];
+      for (let i = 0; i < 5; i++) {
+        if (type === "2step") {
+          const a = rand(2, 9), x = rand(1, 12), b = rand(1, 15);
+          currentQuiz.push({ prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x });
+        } else if (type === "sub") {
+          const b = rand(12, 48), a = b + rand(15, 45);
+          currentQuiz.push({ prompt: `${a} − ${b} =`, answer: a - b });
+        } else {
+          const a = rand(12, 89), b = rand(2, 9);
+          currentQuiz.push({ prompt: `${a} × ${b} =`, answer: a * b });
+        }
+      }
+      document.getElementById("quiz-area").innerHTML =
+        currentQuiz.map((q, i) => `
+          <div class="quiz-item">
+            <strong>#${i + 1}. ${q.prompt}</strong>
+            <input type="number" id="ans-${i}" placeholder="Answer" />
+          </div>
+        `).join("") +
+        `<div style="margin-top:14px;">
+          <button type="button" class="btn btn-green" onclick="submitOnlineCheck()">Submit &amp; Auto-Grade</button>
+        </div>`;
+    }
+
+    function submitOnlineCheck() {
+      let correct = 0;
+      currentQuiz.forEach((q, i) => {
+        const val = Number(document.getElementById("ans-" + i).value);
+        if (val === q.answer) correct++;
+      });
+      const total = currentQuiz.length;
+      const pct = Math.round((correct / total) * 100);
+      const goalLabel = document.getElementById("on-goal").selectedOptions[0].text;
+      const student = document.getElementById("on-student").value.trim() || "Jane Doe";
+
+      logs.unshift({
+        date: new Date().toISOString().split("T")[0],
+        mode: "Online Quiz",
+        student,
+        goal: goalLabel,
+        score: `${correct}/${total} (${pct}%)`,
+        pct,
+        photo: ""
+      });
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+      renderLogs();
+      document.getElementById("quiz-area").innerHTML =
+        `<div class="notice-box" style="border-color:#059669; background:#ecfdf5;">
+          <strong>Submitted &amp; Saved for ${student}!</strong><br />
+          Score: ${correct}/${total} (${pct}%) — Logged to IEP Goal Tracking History below.
+        </div>`;
+    }
 
     function previewPhoto(e) {
       const file = e.target.files[0];
       if (!file) return;
-      const img = document.getElementById("preview-img");
-      img.src = URL.createObjectURL(file);
-      img.style.display = "inline-block";
+      const reader = new FileReader();
+      reader.onload = ev => {
+        currentPhotoData = ev.target.result;
+        const img = document.getElementById("preview-img");
+        img.src = currentPhotoData;
+        img.style.display = "inline-block";
+      };
+      reader.readAsDataURL(file);
     }
 
-    function calcScore() {
-      const c = Number(document.getElementById("chk-correct").value) || 0;
-      const t = Math.max(1, Number(document.getElementById("chk-total").value) || 1);
+    function savePhotoCheck() {
+      const c = Number(document.getElementById("ph-correct").value) || 0;
+      const t = Math.max(1, Number(document.getElementById("ph-total").value) || 1);
       const pct = Math.round((c / t) * 100);
-      document.getElementById("score-pct").textContent = `${pct}%`;
-      const badge = document.getElementById("score-badge");
-      if (pct >= 80) { badge.className = "status-pill pill-met"; badge.textContent = "Met Target (≥80%)"; }
-      else if (pct >= 60) { badge.className = "status-pill pill-prog"; badge.textContent = "Progressing (60–79%)"; }
-      else { badge.className = "status-pill pill-sup"; badge.textContent = "Needs Support (<60%)"; }
-      return { c, t, pct, status: badge.textContent };
-    }
+      const student = document.getElementById("ph-student").value.trim() || "Jane Doe";
 
-    async function saveScore() {
-      const { c, t, pct, status } = calcScore();
-      const entry = {
+      logs.unshift({
         date: new Date().toISOString().split("T")[0],
-        checkId: document.getElementById("chk-id").value.trim() || "—",
-        student: document.getElementById("chk-student").value.trim() || "Student",
-        goal: document.getElementById("chk-goal").value,
+        mode: "Paper / Photo",
+        student,
+        goal: document.getElementById("ph-goal").value,
         score: `${c}/${t} (${pct}%)`,
         pct,
-        status,
-        staff: document.getElementById("chk-staff").value.trim() || "—"
-      };
-
-      logs.unshift(entry);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+        photo: currentPhotoData
+      });
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs));
       renderLogs();
-
-      const msg = document.getElementById("sync-status");
-      if (!SHEET_WEBHOOK_URL) {
-        msg.style.color = "#059669";
-        msg.textContent = "Saved locally in this browser.";
-        return;
-      }
-      msg.style.color = "#475569";
-      msg.textContent = "Saving to Google Sheet...";
-      try {
-        await fetch(SHEET_WEBHOOK_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(entry)
-        });
-        msg.style.color = "#059669";
-        msg.textContent = "Saved to Google Sheet!";
-      } catch (err) {
-        msg.style.color = "#b91c1c";
-        msg.textContent = "Saved locally (Sheet sync failed).";
-      }
+      document.getElementById("ph-msg").textContent = "Saved score & photo!";
+      currentPhotoData = "";
+      document.getElementById("preview-img").style.display = "none";
     }
 
-    function renderLogs() {
-      const tbody = document.getElementById("log-body");
-      if (!logs.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">No progress checks logged yet.</td></tr>';
+    function scheduleCheck() {
+      const s = {
+        student: document.getElementById("sc-student").value.trim() || "Jane Doe",
+        gened: document.getElementById("sc-gened").value.trim() || "Gen Ed Teacher",
+        date: document.getElementById("sc-date").value,
+        time: document.getElementById("sc-time").value,
+        room: document.getElementById("sc-room").value.trim() || "SpEd Classroom",
+        goal: document.getElementById("sc-goal").value
+      };
+      sched.unshift(s);
+      localStorage.setItem(SCHED_KEY, JSON.stringify(sched));
+      renderSched();
+
+      const msg = `Hi ${s.gened},\n\nQuick reminder: Please send ${s.student} to ${s.room} on ${s.date} at ${s.time} for an IEP progress check (${s.goal}).\n\nThank you!`;
+      document.getElementById("notice-text").textContent = msg;
+      document.getElementById("notice-output").style.display = "block";
+    }
+
+    function copyNotice() {
+      navigator.clipboard.writeText(document.getElementById("notice-text").textContent);
+      alert("Notification message copied! Paste it into email or staff chat.");
+    }
+
+    function downloadScheduleICS() {
+      const s = {
+        student: document.getElementById("sc-student").value.trim() || "Jane Doe",
+        date: document.getElementById("sc-date").value,
+        time: document.getElementById("sc-time").value,
+        room: document.getElementById("sc-room").value.trim() || "SpEd Classroom",
+        goal: document.getElementById("sc-goal").value
+      };
+      const dt = s.date.replace(/-/g, "") + "T" + s.time.replace(":", "") + "00";
+      const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Hawthorn//Progress Check//EN\r\nBEGIN:VEVENT\r\nDTSTART:${dt}\r\nSUMMARY:Send ${s.student} to ${s.room} (IEP Check)\r\nDESCRIPTION:Goal: ${s.goal}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+      a.download = `Progress-Check-${s.student.replace(/\s+/g, "_")}.ics`;
+      a.click();
+    }
+
+    function renderSched() {
+      const tb = document.getElementById("sched-body");
+      if (!sched.length) {
+        tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">No pull-out checks scheduled yet.</td></tr>';
         return;
       }
-      tbody.innerHTML = logs.map(e => `
-        <tr>
-          <td>${e.date}</td>
-          <td>${e.checkId}</td>
-          <td>${e.student}</td>
-          <td>${e.goal}</td>
-          <td class="center"><strong>${e.score}</strong></td>
-          <td class="center">${e.status}</td>
-          <td class="center">${e.staff}</td>
-        </tr>
+      tb.innerHTML = sched.map(s => `
+        <tr><td>${s.date}</td><td>${s.time}</td><td>${s.student}</td><td>${s.gened}</td><td>${s.room}</td><td>${s.goal}</td></tr>
       `).join("");
     }
 
+    function renderLogs() {
+      const tb = document.getElementById("log-body");
+      if (!logs.length) {
+        tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">No progress checks logged yet.</td></tr>';
+        return;
+      }
+      tb.innerHTML = logs.map(e => {
+        const cls = e.pct >= 80 ? "pill-met" : e.pct >= 60 ? "pill-prog" : "pill-sup";
+        const lbl = e.pct >= 80 ? "Met (≥80%)" : e.pct >= 60 ? "Progressing" : "Needs Support";
+        const img = e.photo ? `<img src="${e.photo}" class="thumb" onclick="window.open().document.write('<img src=\\'${e.photo}\\' style=\\'max-width:100%\\' />')" title="Click to view full photo" />` : "—";
+        return `
+          <tr>
+            <td>${e.date}</td>
+            <td>${e.mode}</td>
+            <td>${e.student}</td>
+            <td>${e.goal}</td>
+            <td class="center"><strong>${e.score}</strong></td>
+            <td class="center"><span class="pill ${cls}">${lbl}</span></td>
+            <td class="center">${img}</td>
+          </tr>`;
+      }).join("");
+    }
+
     function exportCSV() {
-      if (!logs.length) { alert("Log at least one progress check first."); return; }
-      const header = ["Date", "Check ID", "Student", "Goal Type", "Score", "Status", "Staff"];
-      const rows = logs.map(e => [e.date, e.checkId, e.student, e.goal, e.score, e.status, e.staff]
-        .map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
-      const blob = new Blob([[header.join(","), ...rows].join("\r\n")], { type: "text/csv;charset=utf-8" });
+      if (!logs.length) { alert("No scores logged yet."); return; }
+      const rows = [["Date", "Mode", "Student", "Goal", "Score", "Percent"], ...logs.map(e => [e.date, e.mode, e.student, e.goal, e.score, e.pct + "%"])];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `Progress-Check-Log-${new Date().toISOString().split("T")[0]}.csv`;
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = `IEP-Progress-Logs-${new Date().toISOString().split("T")[0]}.csv`;
       a.click();
     }
 
     if (window.SCHOOL_CONFIG) {
       const cfg = window.SCHOOL_CONFIG;
-      document.title = `${cfg.schoolName} — Progress Check Scanner`;
-      document.getElementById("page-title").textContent = `${cfg.schoolName} — Progress Check Scanner`;
+      document.title = `${cfg.schoolName} — Progress Check Center`;
+      document.getElementById("page-title").textContent = `${cfg.schoolName} — Progress Check Center`;
       if (cfg.brandColor) document.querySelector("header").style.background = cfg.brandColor;
       if (cfg.navColor) document.getElementById("page-nav").style.background = cfg.navColor;
     }
 
-    calcScore();
+    renderSched();
     renderLogs();
   </script>
 </body>

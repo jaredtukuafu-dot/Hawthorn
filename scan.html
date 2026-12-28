@@ -42,6 +42,23 @@
     th { background: #f8fafc; font-weight: 700; color: #334155; }
     td.center, th.center { text-align: center; }
     .notice-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
+    body.phone-mode header,
+    body.phone-mode nav,
+    body.phone-mode .tabs,
+    body.phone-mode #qr-card { display: none !important; }
+    body.phone-mode .container { max-width: 480px; margin: 0 auto; padding: 14px; }
+    body.phone-mode .upload-box {
+      display: block;
+      padding: 36px 20px;
+      border: 3px dashed #4c1d95;
+      background: #f5f3ff;
+      font-size: 18px;
+    }
+    body.phone-mode #ph-save-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+    }
   </style>
   <script src="config.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -96,7 +113,7 @@
 
     <!-- TAB 2: PHOTO / HANDWRITTEN CHECK -->
     <div id="tab-photo" class="panel">
-      <div class="card">
+      <div class="card" id="qr-card">
         <h2>Scan with Phone to Snap &amp; Upload Directly</h2>
         <p style="font-size:13px; color:#475569; margin-top:0;">
           Point your phone camera at this QR code to open the upload screen pre-filled with the student and goal below.
@@ -166,7 +183,7 @@
           </div>
         </div>
         <div style="margin-top:12px;">
-          <button type="button" class="btn btn-green" onclick="savePhotoCheck()">+ Save Score &amp; Photo to Tracker</button>
+          <button type="button" id="ph-save-btn" class="btn btn-green" onclick="savePhotoCheck()">+ Save Score &amp; Photo to Tracker</button>
           <span id="ph-msg" style="margin-left:10px; font-size:13px; font-weight:600; color:#059669;"></span>
         </div>
       </div>
@@ -466,6 +483,7 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("mode") === "photo") {
+      document.body.classList.add("phone-mode");
       const photoTabBtn = document.querySelectorAll(".tab-btn")[1];
       if (photoTabBtn) switchTab("photo", photoTabBtn);
       if (urlParams.get("student")) {

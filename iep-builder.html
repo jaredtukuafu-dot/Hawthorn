@@ -116,3 +116,46 @@
       padding: 10px 16px;
       border-radius: 6px;
       font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.btn:hover { background: var(--primary-dark); }
+    button.btn-secondary { background: #e8ebf3; color: var(--text); }
+    button.btn-secondary:hover { background: #d8dcea; }
+    button.btn-success { background: var(--success); }
+    button.btn:disabled { background: var(--locked); cursor: not-allowed; }
+
+    .error-msg { color: #b91c1c; font-size: 0.85rem; margin-top: 6px; font-weight: 500; }
+    .checklist { list-style: none; padding: 0; margin: 12px 0; }
+    .checklist li {
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      background: #f3f5fa;
+      font-size: 0.9rem;
+    }
+    .checklist li.pass { background: #e9f7f0; color: #145c3b; }
+    .checklist li.fail { background: #fef2f2; color: #991b1b; }
+
+    .print-summary { display: none; }
+    @media print {
+      header, .banner, .stepper, .actions, .no-print { display: none !important; }
+      body { background: #fff; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .panel { display: none !important; }
+      .print-summary { display: block !important; }
+      .print-box { border: 1px solid #ccc; padding: 12px; margin-bottom: 14px; border-radius: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Hawthorn Academy — IEP Compliance Builder</h1>
+  </div>
+  <span class="badge">DEMO MODE • FAKE DATA ONLY</span>
+</header>
+
+<div

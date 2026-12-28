@@ -226,6 +226,7 @@
         </div>
         <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" onclick="scheduleCheck()">+ Add to Schedule &amp; Draft Notice</button>
+          <button type="button" class="btn" style="background:#ea4335; color:#fff;" onclick="openGmailDraft()">Open Draft in Gmail</button>
           <button type="button" class="btn btn-blue" onclick="downloadScheduleICS()">Download .ics Invite</button>
         </div>
         <div id="notice-output" style="display:none;">
@@ -416,6 +417,32 @@
       a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
       a.download = `Progress-Check-${s.student.replace(/\s+/g, "_")}.ics`;
       a.click();
+    }
+
+    function openGmailDraft() {
+      const rawName = document.getElementById("sc-student").value.trim() || "Jane Doe";
+      const parts = rawName.split(/\s+/);
+      const safeName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+
+      const toRaw = document.getElementById("sc-gened").value.trim();
+      const toEmail = toRaw.includes("@") ? toRaw : "";
+      const date = document.getElementById("sc-date").value;
+      const time = document.getElementById("sc-time").value;
+      const room = document.getElementById("sc-room").value.trim() || "the testing room";
+
+      const subject = `Schedule Request: ${safeName} (${date} at ${time})`;
+      const body =
+        `Hi,\n\n` +
+        `Please send ${safeName} to ${room} on ${date} at ${time} for a brief scheduled check-in.\n\n` +
+        `Thank you!`;
+
+      const url =
+        `https://mail.google.com/mail/?view=cm&fs=1` +
+        `&to=${encodeURIComponent(toEmail)}` +
+        `&su=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
+
+      window.open(url, "_blank");
     }
 
     function renderSched() {

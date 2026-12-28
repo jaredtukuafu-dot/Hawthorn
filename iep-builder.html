@@ -42,6 +42,9 @@
       .card { border: none; box-shadow: none; padding: 0; margin-bottom: 18px; page-break-inside: avoid; }
     }
   </style>
+  </style>
+  <script src="config.js"></script>
+</head>
 </head>
 <body>
 
@@ -551,6 +554,33 @@
     }
 
     document.getElementById("sign-date").value = new Date().toISOString().split("T")[0];
+    // Apply white-label settings from config.js
+    if (window.SCHOOL_CONFIG) {
+      const cfg = window.SCHOOL_CONFIG;
+      document.title = `${cfg.schoolName} IEP Compliance Builder (Demo)`;
+
+      const header = document.querySelector("header");
+      if (header && cfg.brandColor) header.style.background = cfg.brandColor;
+
+      const h1 = document.querySelector("header h1");
+      if (h1) h1.textContent = `${cfg.schoolName} — IEP Compliance Builder`;
+
+      const nav = document.querySelector("nav");
+      if (nav && cfg.navColor) nav.style.background = cfg.navColor;
+
+      const card1Title = document.querySelector(".card h2");
+      if (card1Title) card1Title.textContent = `1. Student & Meeting Setup (${cfg.schoolName})`;
+
+      const accClass = document.getElementById("acc-class");
+      if (accClass && cfg.classes?.length) {
+        accClass.innerHTML = cfg.classes.map(c => `<option>${c}</option>`).join("");
+      }
+
+      const accItem = document.getElementById("acc-item");
+      if (accItem && cfg.accommodations?.length) {
+        accItem.innerHTML = cfg.accommodations.map(a => `<option>${a}</option>`).join("");
+      }
+    }
     renderChecklist();
     recommendDates();
     renderAccLogs();

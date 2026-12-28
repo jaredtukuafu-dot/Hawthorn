@@ -158,7 +158,125 @@
   <span class="badge">DEMO MODE • FAKE DATA ONLY</span>
 </header>
 
-<div>
+<div><div style="max-width: 850px; margin: 24px auto; padding: 20px; font-family: system-ui, -apple-system, sans-serif;">
+    
+    <!-- Controls Card (Hidden when printing) -->
+    <div class="no-print" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+      <h2 style="margin-top: 0; color: #0f172a;">IEP Math Progress Check Generator</h2>
+      <p style="font-size: 13px; color: #64748b; margin-bottom: 16px;">Select a goal type and problem count to generate a fresh printable student check with a matching Teacher Answer Key.</p>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;">
+        <!-- Optional Student Label -->
+        <div>
+          <label for="check-student" style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Student (Display Only)</label>
+          <input type="text" id="check-student" placeholder="e.g., Aidan P." style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; width:150px;" />
+        </div>
+
+        <!-- Goal Type Selector (matches generators.js) -->
+        <div>
+          <label for="check-type" style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">IEP Goal Type</label>
+          <select id="check-type" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px;">
+            <option value="two_step_eq">Two-Step Equations</option>
+            <option value="vars_both_sides">Variables on Both Sides</option>
+            <option value="sub_regroup">Double-Digit Subtraction (Regrouping)</option>
+            <option value="mul_2x1">2-Digit × 1-Digit Multiplication</option>
+          </select>
+        </div>
+
+        <!-- Problem Count -->
+        <div>
+          <label for="check-count" style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Problems</label>
+          <input type="number" id="check-count" value="5" min="1" max="20" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; width:70px;" />
+        </div>
+
+        <!-- Action Buttons -->
+        <button type="button" onclick="buildMathCheck()" style="padding:9px 16px; background:#059669; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer; font-size:14px;">
+          Generate Check
+        </button>
+        <button type="button" onclick="window.print()" style="padding:9px 16px; background:#2563eb; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer; font-size:14px;">
+          Print Sheet + Key
+        </button>
+      </div>
+    </div>
+
+    <!-- Output Area (Shows on screen AND prints cleanly via goals.css) -->
+    <div id="check-output" style="margin-top: 24px;"></div>
+  </div>
+
+  <script>
+    function buildMathCheck() {
+      if (typeof window.generateProgressCheck !== "function") {
+        document.getElementById("check-output").innerHTML =
+          '<p style="color:#dc2626; font-weight:bold;">Could not find generators.js — make sure it is saved in the same branch/folder.</p>';
+        return;
+      }
+
+      const student = document.getElementById("check-student").value.trim() || "____________________";
+      const typeSelect = document.getElementById("check-type");
+      const typeKey = typeSelect.value;
+      const typeLabel = typeSelect.options[typeSelect.selectedIndex].text;
+      const count = parseInt(document.getElementById("check-count").value, 10) || 5;
+      const today = new Date().toLocaleDateString();
+
+      const problems = window.generateProgressCheck(typeKey, count);
+      const checkId = "CHK-" + Math.floor(100 + Math.random() * 900);
+
+      // Build Student Worksheet HTML
+      let studentItems = "";
+      let keyItems = "";
+
+      problems.forEach((p, idx) => {
+        studentItems += `
+          <div style="margin-bottom: 34px; font-size: 18px;">
+            <strong>${idx + 1}.</strong> &nbsp; ${p.prompt}
+            <div style="margin-top: 12px; border-bottom: 1px dashed #cbd5e1; height: 28px;"></div>
+          </div>`;
+        keyItems += `
+          <li style="margin-bottom: 10px; font-size: 16px;">
+            ${p.prompt} &nbsp;&rarr;&nbsp; <strong>${p.answer}</strong>
+          </li>`;
+      });
+
+      document.getElementById("check-output").innerHTML = `
+        <!-- Page 1: Student Sheet -->
+        <div class="print-sheet" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:24px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:20px;">
+            <div>
+              <h3 style="margin:0;">IEP Math Progress Check: ${typeLabel}</h3>
+              <p style="margin:4px 0 0 0; font-size:13px;">Student: <strong>${student}</strong> &nbsp;|&nbsp; Date: ${today}</p>
+            </div>
+            <div style="text-align:right; font-size:12px; color:#475569;">
+              <strong>ID: ${checkId}</strong><br />
+              Score: ____ / ${count} (____%)
+            </div>
+          </div>
+
+          ${studentItems}
+
+          <div class="rubric-box">
+            <strong>Scoring Check:</strong>
+            &nbsp; [ ] Met Target (&ge;80%)
+            &nbsp; [ ] Progressing (60–79%)
+            &nbsp; [ ] Needs Support (&lt;60%)
+            &nbsp;|&nbsp; Staff Initials: ________
+          </div>
+        </div>
+
+        <!-- Page 2: Teacher Answer Key -->
+        <div class="print-sheet" style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:10px; padding:24px; margin-top:20px;">
+          <h3 style="margin-top:0; border-bottom:1px solid #94a3b8; padding-bottom:8px;">
+            Teacher Answer Key — ${typeLabel} (${checkId})
+          </h3>
+          <ol style="padding-left:20px;">
+            ${keyItems}
+          </ol>
+          <p style="font-size:12px; color:#64748b; margin-top:20px;">
+            Generated ${today} • Hawthorn Academy IEP Progress Check
+          </p>
+        </div>
+      `;
+    }
+  </script>
 </div>
 <script src="generators.js"></script>
 </body>

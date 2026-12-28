@@ -3,281 +3,557 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hawthorn IEP Builder (Demo)</title>
+  <title>Hawthorn IEP Compliance Builder (Demo)</title>
   <style>
-    :root {
-      --primary: #5e4b8b; /* Nukumori Purple */
-      --primary-dark: #47366e;
-      --bg: #f6f7fb;
-      --card: #ffffff;
-      --text: #1f2430;
-      --muted: #646b7d;
-      --border: #dde1ec;
-      --success: #1b8a5a;
-      --warning: #b45309;
-      --locked: #c7ccd8;
-    }
-
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
-
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 16px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    .badge {
-      background: rgba(255,255,255,0.18);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
-
-    .banner {
-      background: #fff8eb;
-      border: 1px solid #f2d194;
-      color: #7c4a03;
-      padding: 12px 16px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      margin-bottom: 20px;
-    }
-
-    .stepper {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-    .step-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      text-align: left;
-      cursor: pointer;
-      color: var(--text);
-      transition: 0.15s;
-    }
-    .step-btn.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(94,75,139,0.2); }
-    .step-btn.done { border-left: 4px solid var(--success); }
-    .step-btn:disabled { background: #eef0f5; color: var(--muted); cursor: not-allowed; opacity: 0.75; }
-    .step-num { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); display: block; }
-    .step-title { font-weight: 600; font-size: 0.9rem; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 24px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-    }
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary-dark); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.92rem;
-      color: var(--text);
-      background: #fff;
-    }
-    textarea { min-height: 90px; resize: vertical; }
-    .field { margin-bottom: 14px; }
-
-    .actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    button.btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-    button.btn:hover { background: var(--primary-dark); }
-    button.btn-secondary { background: #e8ebf3; color: var(--text); }
-    button.btn-secondary:hover { background: #d8dcea; }
-    button.btn-success { background: var(--success); }
-    button.btn:disabled { background: var(--locked); cursor: not-allowed; }
-
-    .error-msg { color: #b91c1c; font-size: 0.85rem; margin-top: 6px; font-weight: 500; }
-    .checklist { list-style: none; padding: 0; margin: 12px 0; }
-    .checklist li {
-      padding: 8px 12px;
-      margin-bottom: 6px;
-      border-radius: 6px;
-      background: #f3f5fa;
-      font-size: 0.9rem;
-    }
-    .checklist li.pass { background: #e9f7f0; color: #145c3b; }
-    .checklist li.fail { background: #fef2f2; color: #991b1b; }
-
-    .print-summary { display: none; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
+    header { background: #4c1d95; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 18px; }
+    .badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+    nav { background: #3b0764; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; }
+    nav a { color: #e9d5ff; text-decoration: none; font-weight: 600; }
+    nav a:hover { color: #fff; text-decoration: underline; }
+    .container { max-width: 1050px; margin: 24px auto; padding: 0 16px 48px; display: grid; gap: 20px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .card h2 { margin-top: 0; font-size: 17px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
+    textarea { min-height: 76px; resize: vertical; }
+    .btn { padding: 9px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn-primary { background: #4c1d95; color: #fff; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+    .checklist { list-style: none; padding: 0; margin: 12px 0 0; }
+    .checklist li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-left: auto; }
+    .tag-r { background: #fee2e2; color: #991b1b; }
+    .tag-s { background: #fef3c7; color: #92400e; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    td.center, th.center { text-align: center; }
+    .sig-pad { border: 2px dashed #94a3b8; border-radius: 8px; background: #f8fafc; cursor: crosshair; touch-action: none; width: 100%; max-width: 500px; height: 120px; display: block; }
+    .calendar-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-top: 8px; }
+    .goal-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     @media print {
-      header, .banner, .stepper, .actions, .no-print { display: none !important; }
+      header, nav, .no-print { display: none !important; }
       body { background: #fff; }
-      .container { max-width: 100%; margin: 0; padding: 0; }
-      .card { border: none; box-shadow: none; padding: 0; }
-      .panel { display: none !important; }
-      .print-summary { display: block !important; }
-      .print-box { border: 1px solid #ccc; padding: 12px; margin-bottom: 14px; border-radius: 6px; }
+      .card { border: none; box-shadow: none; padding: 0; margin-bottom: 18px; page-break-inside: avoid; }
     }
   </style>
-  <link rel="stylesheet" href="goals.css" />
 </head>
 <body>
-<header>
-  <div>
+
+  <header>
     <h1>Hawthorn Academy — IEP Compliance Builder</h1>
-  </div>
-  <span class="badge">DEMO MODE • FAKE DATA ONLY</span>
-</header>
+    <span class="badge">DEMO MODE • FAKE DATA ONLY</span>
+  </header>
 
-<div><div style="max-width: 850px; margin: 24px auto; padding: 20px; font-family: system-ui, -apple-system, sans-serif;">
-    
-    <!-- Controls Card (Hidden when printing) -->
-    <div class="no-print" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-      <h2 style="margin-top: 0; color: #0f172a;">IEP Math Progress Check Generator</h2>
-      <p style="font-size: 13px; color: #64748b; margin-bottom: 16px;">Select a goal type and problem count to generate a fresh printable student check with a matching Teacher Answer Key.</p>
+  <nav class="no-print">
+    <a href="hub.html">Hub</a>
+    <a href="index.html">Room Dibs</a>
+    <a href="iep-builder.html">IEP Builder</a>
+    <a href="progress-checks.html">Progress Checks</a>
+    <a href="scan.html">Scanner</a>
+  </nav>
 
-      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;">
-        <!-- Optional Student Label -->
+  <div class="container">
+
+    <!-- 1. Student & Meeting Setup -->
+    <div class="card">
+      <h2>1. Student & Meeting Setup (Hawthorn Academy)</h2>
+      <div class="grid">
         <div>
-          <label for="check-student" style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Student (Display Only)</label>
-          <input type="text" id="check-student" placeholder="e.g., Aidan P." style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; width:150px;" />
+          <label for="student-name">Student (Demo Alias)</label>
+          <input type="text" id="student-name" value="Alex M. (Demo)" />
         </div>
-
-        <!-- Goal Type Selector (matches generators.js) -->
         <div>
-          <label for="check-type" style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">IEP Goal Type</label>
-          <select id="check-type" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px;">
-            <option value="two_step_eq">Two-Step Equations</option>
-            <option value="vars_both_sides">Variables on Both Sides</option>
-            <option value="sub_regroup">Double-Digit Subtraction (Regrouping)</option>
-            <option value="mul_2x1">2-Digit × 1-Digit Multiplication</option>
+          <label for="grade">Grade</label>
+          <select id="grade">
+            <option>6th</option>
+            <option selected>7th</option>
+            <option>8th</option>
+            <option>9th</option>
           </select>
         </div>
-
-        <!-- Problem Count -->
         <div>
-          <label for="check-count" style="display:block; font-size:12px; font-weight:bold; color:#334155; margin-bottom:4px;">Problems</label>
-          <input type="number" id="check-count" value="5" min="1" max="20" style="padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; width:70px;" />
+          <label for="eligibility">Primary Eligibility</label>
+          <select id="eligibility">
+            <option>Specific Learning Disability (SL)</option>
+            <option>Other Health Impairment (OH)</option>
+            <option>Autism (AU)</option>
+            <option>Speech/Language Impairment (CD)</option>
+          </select>
         </div>
+        <div>
+          <label for="meeting-type">Meeting Type</label>
+          <select id="meeting-type" onchange="renderChecklist()">
+            <option value="reeval">Reevaluation (Triennial)</option>
+            <option value="annual">Annual Review</option>
+            <option value="initial_iep">Initial IEP</option>
+            <option value="consent_eval">Consent for Evaluation</option>
+            <option value="data_review">Review of Existing Data</option>
+            <option value="transfer">Transfer-In / Transfer-Out</option>
+          </select>
+        </div>
+        <div>
+          <label for="last-ar">Last Annual Review Date</label>
+          <input type="date" id="last-ar" value="2026-04-01" onchange="recommendDates()" />
+        </div>
+        <div>
+          <label for="triennial-due">Triennial Eval Due Date</label>
+          <input type="date" id="triennial-due" value="2027-04-18" onchange="recommendDates()" />
+        </div>
+      </div>
 
-        <!-- Action Buttons -->
-        <button type="button" onclick="buildMathCheck()" style="padding:9px 16px; background:#059669; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer; font-size:14px;">
-          Generate Check
-        </button>
-        <button type="button" onclick="window.print()" style="padding:9px 16px; background:#2563eb; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer; font-size:14px;">
-          Print Sheet + Key
-        </button>
+      <h3 style="font-size:14px; margin:16px 0 6px; color:#334155;">Required & Suggested EmbraceIEP Forms</h3>
+      <ul id="form-checklist" class="checklist"></ul>
+    </div>
+
+    <!-- 2. Measurable Annual Goal Builder -->
+    <div class="card">
+      <h2>2. Measurable Annual Goals Builder</h2>
+      <div class="grid no-print">
+        <div>
+          <label for="goal-template">Load Goal Template</label>
+          <select id="goal-template" onchange="loadGoalTemplate()">
+            <option value="">-- Choose a Hawthorn Goal Template --</option>
+            <option value="math_div">Math: Multi-Digit Division (Standard Algorithm)</option>
+            <option value="math_2step">Math: Two-Step Equations (All 4 Operations)</option>
+            <option value="math_dist">Math: Two-Step Equations w/ Distributive Property</option>
+            <option value="math_word">Math: Multi-Step Real-World Word Problems</option>
+            <option value="reading_comp">Reading: Grade-Level Comprehension (5 Questions)</option>
+            <option value="reading_fluency">Reading: Fluency (WPM)</option>
+            <option value="writing_para">Written Expression: Text-Based Paragraph</option>
+            <option value="exec_func">Executive Function: Independent Task Engagement</option>
+            <option value="transition">Transition: Objective Text Summarization</option>
+          </select>
+        </div>
+        <div>
+          <label for="goal-type">Goal Type</label>
+          <select id="goal-type">
+            <option>Math</option>
+            <option>Math Problem Solving</option>
+            <option>Reading Comprehension</option>
+            <option>Written Expression</option>
+            <option>Executive Function</option>
+            <option>Transition</option>
+          </select>
+        </div>
+      </div>
+      <div class="no-print" style="margin-top:10px;">
+        <label for="goal-text">Goal Statement</label>
+        <textarea id="goal-text" placeholder="By the next annual review, when given..."></textarea>
+        <button type="button" class="btn btn-green" style="margin-top:8px;" onclick="addGoal()">+ Add Goal to Summary</button>
+      </div>
+      <div id="added-goals"></div>
+    </div>
+
+    <!-- 3. Service & Placement + Accommodations Matrix -->
+    <div class="card">
+      <h2>3. Service & Placement + Accommodations</h2>
+      <table id="services-table">
+        <thead>
+          <tr>
+            <th>Service Area</th>
+            <th class="center">Environment</th>
+            <th class="center">Minutes</th>
+            <th class="center">Frequency</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Math</td>
+            <td class="center"><select><option>Inside Gen Ed</option><option selected>Outside Gen Ed</option></select></td>
+            <td class="center"><input type="number" value="120" style="width:75px;" /></td>
+            <td class="center"><select><option selected>Weekly</option><option>Monthly</option></select></td>
+          </tr>
+          <tr>
+            <td>Reading / Writing</td>
+            <td class="center"><select><option selected>Inside Gen Ed</option><option>Outside Gen Ed</option></select></td>
+            <td class="center"><input type="number" value="240" style="width:75px;" /></td>
+            <td class="center"><select><option>Weekly</option><option selected>Monthly</option></select></td>
+          </tr>
+          <tr>
+            <td>Executive Function</td>
+            <td class="center"><select><option>Inside Gen Ed</option><option selected>Outside Gen Ed</option></select></td>
+            <td class="center"><input type="number" value="30" style="width:75px;" /></td>
+            <td class="center"><select><option selected>Weekly</option><option>Monthly</option><option>Quarterly</option></select></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="font-size:14px; margin:18px 0 6px; color:#334155;">Accommodations Matrix (RISE Participation: SA / PA / PAA)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Accommodation</th>
+            <th class="center">Instruction</th>
+            <th class="center">LEA / School</th>
+            <th class="center">State (RISE)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Alternate Location</td><td class="center"><input type="checkbox" checked /></td><td class="center"><input type="checkbox" checked /></td><td class="center"><input type="checkbox" checked /></td></tr>
+          <tr><td>Calculation Device / Computation Table</td><td class="center"><input type="checkbox" checked /></td><td class="center"><input type="checkbox" checked /></td><td class="center"><input type="checkbox" checked /></td></tr>
+          <tr><td>Extended Time (up to 2x)</td><td class="center"><input type="checkbox" checked /></td><td class="center"><input type="checkbox" checked /></td><td class="center"><input type="checkbox" checked /></td></tr>
+          <tr><td>Minimize Distractions</td><td class="center"><input type="checkbox" checked /></td><td class="center"><input type="checkbox" checked /></td><td class="center"><input type="checkbox" checked /></td></tr>
+          <tr><td>Text-to-Speech (TTS)</td><td class="center"><input type="checkbox" /></td><td class="center"><input type="checkbox" /></td><td class="center"><input type="checkbox" /></td></tr>
+          <tr><td>Visual Representations / Manipulatives</td><td class="center"><input type="checkbox" /></td><td class="center"><input type="checkbox" /></td><td class="center"><input type="checkbox" /></td></tr>
+          <tr><td>Scratch Paper / Hard Copy of Notes</td><td class="center"><input type="checkbox" /></td><td class="center"><input type="checkbox" /></td><td class="center"><input type="checkbox" /></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 4. Smart IEP Calendar & Date Recommender -->
+    <div class="card">
+      <h2>4. Recommended Meeting Calendar</h2>
+      <div id="calendar-list"></div>
+      <div class="no-print" style="margin-top: 14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" onclick="exportICS()">Download .ics Calendar File</button>
+        <button type="button" class="btn btn-outline" onclick="recommendDates()">Reset to Recommended Dates</button>
       </div>
     </div>
 
-    <!-- Output Area (Shows on screen AND prints cleanly via goals.css) -->
-    <div id="check-output" style="margin-top: 24px;"></div>
+    <!-- 5. Universal Consent & Digital Signature -->
+    <div class="card">
+      <h2>5. Consent & Digital Signature</h2>
+      <p class="no-print" style="font-size:13px; color:#64748b; margin-top:0;">
+        Draw a signature below for quick tablet/mouse consent, or leave blank and click <strong>Print / Save PDF</strong> to upload into Adobe Sign, DocuSign, or Google Workspace.
+      </p>
+      <div class="grid" style="margin-bottom: 12px;">
+        <div>
+          <label for="consent-doc">Consent Form</label>
+          <select id="consent-doc">
+            <option>Consent for Re-Evaluation</option>
+            <option>Consent for Initial Evaluation</option>
+            <option>Prior Written Notice (PWN) Receipt</option>
+            <option>Agreement: Team Member Not Attending</option>
+          </select>
+        </div>
+        <div>
+          <label for="signer-name">Parent / Guardian / Staff Name</label>
+          <input type="text" id="signer-name" placeholder="Printed Name" />
+        </div>
+        <div>
+          <label for="sign-date">Date Signed</label>
+          <input type="date" id="sign-date" />
+        </div>
+      </div>
+
+      <label>Signature (Mouse, Touch, or Stylus)</label>
+      <canvas id="sig-canvas" class="sig-pad" width="500" height="120"></canvas>
+      <div class="no-print" style="margin-top: 12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" onclick="clearSig()">Clear Signature</button>
+        <button type="button" class="btn btn-blue" onclick="window.print()">Print / Save Signed PDF</button>
+      </div>
+    </div>
+
+    <!-- 6. Gen Ed & SpEd Accommodation Tracker -->
+    <div class="card">
+      <h2>6. Daily Accommodation Tracker (Gen Ed & SpEd)</h2>
+      <p class="no-print" style="font-size:13px; color:#64748b; margin-top:0;">
+        For general education and special education teachers to quickly log when accommodations are provided during class, quizzes, or tests. Exports to CSV for IEP meetings and progress checks.
+      </p>
+
+      <div class="grid no-print">
+        <div>
+          <label for="acc-date">Date</label>
+          <input type="date" id="acc-date" />
+        </div>
+        <div>
+          <label for="acc-class">Class / Period</label>
+          <select id="acc-class">
+            <option>Math (Gen Ed)</option>
+            <option>Math (Resource / SpEd)</option>
+            <option>ELA (Gen Ed)</option>
+            <option>Science (Gen Ed)</option>
+            <option>History / Social Studies</option>
+            <option>Other / Elective</option>
+          </select>
+        </div>
+        <div>
+          <label for="acc-teacher">Teacher / Staff Initials</label>
+          <input type="text" id="acc-teacher" placeholder="e.g., JT" />
+        </div>
+        <div>
+          <label for="acc-item">Accommodation Provided</label>
+          <select id="acc-item">
+            <option>Alternate Location</option>
+            <option>Calculation Device / Computation Table</option>
+            <option>Extended Time (up to 2x)</option>
+            <option>Minimize Distractions</option>
+            <option>Text-to-Speech (TTS)</option>
+            <option>Visual Representations / Manipulatives</option>
+            <option>Scratch Paper</option>
+            <option>Hard Copy of Guided Notes</option>
+            <option>Template for Writing Essays</option>
+          </select>
+        </div>
+        <div>
+          <label for="acc-status">Status</label>
+          <select id="acc-status">
+            <option value="Provided & Used">Provided & Used</option>
+            <option value="Offered — Student Declined">Offered — Student Declined</option>
+            <option value="Not Needed for Task">Not Needed for Task</option>
+          </select>
+        </div>
+        <div>
+          <label for="acc-notes">Quick Note (Optional)</label>
+          <input type="text" id="acc-notes" placeholder="e.g., Quiz Ch. 4, finished in 35 min" />
+        </div>
+      </div>
+
+      <div class="no-print" style="margin-top: 12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-green" onclick="logAccommodation()">+ Log Accommodation</button>
+        <button type="button" class="btn btn-outline" onclick="exportAccCSV()">Export Log (CSV)</button>
+      </div>
+
+      <table id="acc-log-table" style="margin-top:16px;">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Class</th>
+            <th>Staff</th>
+            <th>Accommodation</th>
+            <th>Status</th>
+            <th>Notes</th>
+            <th class="no-print center">Remove</th>
+          </tr>
+        </thead>
+        <tbody id="acc-log-body"></tbody>
+      </table>
+    </div>
+
   </div>
 
   <script>
-    function buildMathCheck() {
-      if (typeof window.generateProgressCheck !== "function") {
-        document.getElementById("check-output").innerHTML =
-          '<p style="color:#dc2626; font-weight:bold;">Could not find generators.js — make sure it is saved in the same branch/folder.</p>';
+    const FORM_RULES = {
+      reeval: [
+        { name: "Evaluation/Re-evaluation & Review of Existing Data", req: "R" },
+        { name: "Consent for Re-Evaluation (Signature Required)", req: "R" },
+        { name: "Group Evaluation Summary Report & PWN (Eligibility)", req: "R" },
+        { name: "Observation Report (e.g., SLD)", req: "S" },
+        { name: "Evaluation Summary Report", req: "R" },
+        { name: "Notice Of Meeting", req: "R" },
+        { name: "Special Factors", req: "R" },
+        { name: "Goals and Objectives/Benchmarks", req: "R" },
+        { name: "Service and Placement", req: "R" },
+        { name: "Assessment Addendum", req: "R" }
+      ],
+      annual: [
+        { name: "Notice Of Meeting", req: "R" },
+        { name: "Student Information", req: "R" },
+        { name: "Special Factors", req: "R" },
+        { name: "Goals and Objectives/Benchmarks", req: "R" },
+        { name: "Service and Placement", req: "R" },
+        { name: "Assessment Addendum", req: "R" }
+      ],
+      initial_iep: [
+        { name: "Initial Placement", req: "R" },
+        { name: "Student Information", req: "R" },
+        { name: "Special Factors", req: "R" },
+        { name: "Goals and Objectives/Benchmarks", req: "R" },
+        { name: "Service and Placement", req: "R" },
+        { name: "Assessment Addendum", req: "R" }
+      ],
+      consent_eval: [
+        { name: "Consent for Evaluation (Signature Required)", req: "R" },
+        { name: "Referral for Evaluation for Special Education Services", req: "R" },
+        { name: "RTI/At Risk Documentation", req: "R" }
+      ],
+      data_review: [
+        { name: "Review of Existing Data (Data Review)", req: "R" },
+        { name: "Consent for Re-Evaluation", req: "S" }
+      ],
+      transfer: [
+        { name: "Evaluation Summary Report", req: "R" },
+        { name: "Notice Of Meeting", req: "R" },
+        { name: "Transfer-In / Out Adoption Notes", req: "S" }
+      ]
+    };
+
+    const GOAL_TEMPLATES = {
+      math_div: { type: "Math", text: "By the next annual review, when given 6 or more multi-digit division problems, [Student] will use the standard division algorithm to correctly compute quotients, including remainders when applicable, with at least 80% accuracy in 3 out of 4 data collection sessions." },
+      math_2step: { type: "Math", text: "Before the next annual review, when given 10 two-step equations involving all four operations, [Student] will solve them with 80% accuracy in 3 out of 4 trials." },
+      math_dist: { type: "Math", text: "By the next annual review, when given 5 two-step equations involving the distributive property, [Student] will solve them with 80% accuracy in 4 out of 5 trials." },
+      math_word: { type: "Math Problem Solving", text: "By the next annual review, when given 5 real-world word problems (involving whole numbers, fractions, or decimals across the four operations), [Student] will extract the relevant quantities, set up the appropriate expression or equation, and solve with 80% accuracy in 4 out of 5 data collection sessions." },
+      reading_comp: { type: "Reading Comprehension", text: "By the next annual review, when given a grade-level text, [Student] will independently read and answer 5 comprehension questions (main idea, characters, setting, inferences) with 80% accuracy across 3 of 4 data collections." },
+      reading_fluency: { type: "Reading Comprehension", text: "By the next annual review, when given a grade-level reading passage, [Student] will increase reading fluency to 135 words per minute in 4 out of 5 trials." },
+      writing_para: { type: "Written Expression", text: "By the next annual review, given a grade-level text-based prompt, [Student] will independently write a 3–4 sentence paragraph with a clear topic sentence, text-based evidence, and a conclusion linking the detail to the topic with 80% accuracy across 3 out of 4 trials." },
+      exec_func: { type: "Executive Function", text: "By the next annual review, during a 15-minute observation during independent work time, [Student] will remain engaged in the assigned task for at least 80% of the observation period in 3 out of 4 observations." },
+      transition: { type: "Transition", text: "By the next annual review, [Student] will objectively summarize a text by separating central ideas from minor details and writing a concise 2–3 sentence summary without personal opinions." }
+    };
+
+    function renderChecklist() {
+      const type = document.getElementById("meeting-type").value;
+      document.getElementById("form-checklist").innerHTML = FORM_RULES[type].map(f => `
+        <li>
+          <input type="checkbox" style="width:auto;" />
+          <span>${f.name}</span>
+          <span class="tag ${f.req === 'R' ? 'tag-r' : 'tag-s'}">${f.req === 'R' ? 'Required' : 'Suggested'}</span>
+        </li>
+      `).join("");
+    }
+
+    function loadGoalTemplate() {
+      const key = document.getElementById("goal-template").value;
+      if (!key) return;
+      const student = document.getElementById("student-name").value.split(" ")[0] || "the student";
+      document.getElementById("goal-type").value = GOAL_TEMPLATES[key].type;
+      document.getElementById("goal-text").value = GOAL_TEMPLATES[key].text.replace("[Student]", student);
+    }
+
+    function addGoal() {
+      const type = document.getElementById("goal-type").value;
+      const text = document.getElementById("goal-text").value.trim();
+      if (!text) return;
+      const div = document.createElement("div");
+      div.className = "goal-item";
+      div.innerHTML = `<div><strong>${type}:</strong> ${text}</div><button type="button" class="btn btn-outline no-print" onclick="this.parentElement.remove()">Remove</button>`;
+      document.getElementById("added-goals").appendChild(div);
+      document.getElementById("goal-text").value = "";
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + "T12:00:00");
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split("T")[0];
+    }
+
+    function recommendDates() {
+      const lastAr = document.getElementById("last-ar").value;
+      const triDue = document.getElementById("triennial-due").value;
+      const recAr = addDays(lastAr, 355);
+      const recReeval = addDays(triDue, -60);
+      const recNotice = addDays(recAr, -14);
+
+      const events = [
+        { id: "evt-notice", title: "Send Notice of Meeting & Consent Form (14 Days Prior)", date: recNotice },
+        { id: "evt-reeval", title: "Reevaluation / Consent Kickoff (60 Days Prior)", date: recReeval },
+        { id: "evt-ar", title: "Recommended Annual Review / Reeval Meeting", date: recAr }
+      ];
+
+      document.getElementById("calendar-list").innerHTML = events.map(e => `
+        <div class="calendar-row">
+          <div><strong>${e.title}</strong></div>
+          <div><input type="date" id="${e.id}" value="${e.date}" style="width:170px;" /></div>
+        </div>
+      `).join("");
+    }
+
+    function exportICS() {
+      const student = document.getElementById("student-name").value || "Student";
+      const rows = [
+        { label: "Send Notice & Consent", val: document.getElementById("evt-notice").value },
+        { label: "Reeval Consent Kickoff", val: document.getElementById("evt-reeval").value },
+        { label: "IEP Meeting", val: document.getElementById("evt-ar").value }
+      ];
+
+      let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Hawthorn Academy//IEP Builder//EN\r\n";
+      rows.forEach(r => {
+        if (!r.val) return;
+        const dt = r.val.replace(/-/g, "");
+        ics += "BEGIN:VEVENT\r\n";
+        ics += `DTSTART;VALUE=DATE:${dt}\r\n`;
+        ics += `SUMMARY:${r.label} - ${student}\r\n`;
+        ics += "DESCRIPTION:Generated by Hawthorn IEP Compliance Builder (Demo)\r\n";
+        ics += "END:VEVENT\r\n";
+      });
+      ics += "END:VCALENDAR";
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `IEP-Calendar-${student.replace(/[^a-z0-9]/gi, "_")}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // HTML5 Signature Pad
+    const canvas = document.getElementById("sig-canvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (clientX - rect.left) * (canvas.width / rect.width), y: (clientY - rect.top) * (canvas.height / rect.height) };
+    }
+    canvas.addEventListener("mousedown", e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener("mousemove", e => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a"; ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener("mouseup", () => drawing = false);
+    canvas.addEventListener("touchstart", e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+    canvas.addEventListener("touchmove", e => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a"; ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+    window.addEventListener("touchend", () => drawing = false);
+    function clearSig() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+    // Daily Accommodation Tracker (Gen Ed & SpEd)
+    const accLogs = [];
+    document.getElementById("acc-date").value = new Date().toISOString().split("T")[0];
+
+    function logAccommodation() {
+      const entry = {
+        student: document.getElementById("student-name").value.trim() || "Student",
+        date: document.getElementById("acc-date").value,
+        cls: document.getElementById("acc-class").value,
+        staff: document.getElementById("acc-teacher").value.trim() || "—",
+        item: document.getElementById("acc-item").value,
+        status: document.getElementById("acc-status").value,
+        notes: document.getElementById("acc-notes").value.trim() || ""
+      };
+      accLogs.unshift(entry);
+      document.getElementById("acc-notes").value = "";
+      renderAccLogs();
+    }
+
+    function removeAccLog(idx) {
+      accLogs.splice(idx, 1);
+      renderAccLogs();
+    }
+
+    function renderAccLogs() {
+      const tbody = document.getElementById("acc-log-body");
+      if (!accLogs.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">No accommodations logged yet.</td></tr>';
         return;
       }
-
-      const student = document.getElementById("check-student").value.trim() || "____________________";
-      const typeSelect = document.getElementById("check-type");
-      const typeKey = typeSelect.value;
-      const typeLabel = typeSelect.options[typeSelect.selectedIndex].text;
-      const count = parseInt(document.getElementById("check-count").value, 10) || 5;
-      const today = new Date().toLocaleDateString();
-
-      const problems = window.generateProgressCheck(typeKey, count);
-      const checkId = "CHK-" + Math.floor(100 + Math.random() * 900);
-
-      // Build Student Worksheet HTML
-      let studentItems = "";
-      let keyItems = "";
-
-      problems.forEach((p, idx) => {
-        studentItems += `
-          <div style="margin-bottom: 34px; font-size: 18px;">
-            <strong>${idx + 1}.</strong> &nbsp; ${p.prompt}
-            <div style="margin-top: 12px; border-bottom: 1px dashed #cbd5e1; height: 28px;"></div>
-          </div>`;
-        keyItems += `
-          <li style="margin-bottom: 10px; font-size: 16px;">
-            ${p.prompt} &nbsp;&rarr;&nbsp; <strong>${p.answer}</strong>
-          </li>`;
-      });
-
-      document.getElementById("check-output").innerHTML = `
-        <!-- Page 1: Student Sheet -->
-        <div class="print-sheet" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:24px;">
-          <div style="display:flex; justify-content:space-between; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:20px;">
-            <div>
-              <h3 style="margin:0;">IEP Math Progress Check: ${typeLabel}</h3>
-              <p style="margin:4px 0 0 0; font-size:13px;">Student: <strong>${student}</strong> &nbsp;|&nbsp; Date: ${today}</p>
-            </div>
-            <div style="text-align:right; font-size:12px; color:#475569;">
-              <strong>ID: ${checkId}</strong><br />
-              Score: ____ / ${count} (____%)
-            </div>
-          </div>
-
-          ${studentItems}
-
-          <div class="rubric-box">
-            <strong>Scoring Check:</strong>
-            &nbsp; [ ] Met Target (&ge;80%)
-            &nbsp; [ ] Progressing (60–79%)
-            &nbsp; [ ] Needs Support (&lt;60%)
-            &nbsp;|&nbsp; Staff Initials: ________
-          </div>
-        </div>
-
-        <!-- Page 2: Teacher Answer Key -->
-        <div class="print-sheet" style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:10px; padding:24px; margin-top:20px;">
-          <h3 style="margin-top:0; border-bottom:1px solid #94a3b8; padding-bottom:8px;">
-            Teacher Answer Key — ${typeLabel} (${checkId})
-          </h3>
-          <ol style="padding-left:20px;">
-            ${keyItems}
-          </ol>
-          <p style="font-size:12px; color:#64748b; margin-top:20px;">
-            Generated ${today} • Hawthorn Academy IEP Progress Check
-          </p>
-        </div>
-      `;
+      tbody.innerHTML = accLogs.map((e, i) => `
+        <tr>
+          <td>${e.date}</td>
+          <td>${e.cls}</td>
+          <td>${e.staff}</td>
+          <td>${e.item}</td>
+          <td><strong>${e.status}</strong></td>
+          <td>${e.notes}</td>
+          <td class="no-print center"><button type="button" class="btn btn-outline" style="padding:3px 8px;" onclick="removeAccLog(${i})">×</button></td>
+        </tr>
+      `).join("");
     }
+
+    function exportAccCSV() {
+      if (!accLogs.length) { alert("Log at least one accommodation first."); return; }
+      const header = ["Student", "Date", "Class", "Staff", "Accommodation", "Status", "Notes"];
+      const rows = accLogs.map(e =>
+        [e.student, e.date, e.cls, e.staff, e.item, e.status, e.notes]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")
+      );
+      const csv = [header.join(","), ...rows].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Accommodation-Log-${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("sign-date").value = new Date().toISOString().split("T")[0];
+    renderChecklist();
+    recommendDates();
+    renderAccLogs();
   </script>
-</div>
-<script src="generators.js"></script>
 </body>
 </html>

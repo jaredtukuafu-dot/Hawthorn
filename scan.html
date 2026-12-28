@@ -231,7 +231,6 @@
         <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" onclick="scheduleCheck()">+ Add to Schedule &amp; Draft Notice</button>
           <button type="button" class="btn" style="background:#ea4335; color:#fff;" onclick="openGmailDraft()">Open Draft in Gmail</button>
-          <button type="button" class="btn btn-blue" onclick="downloadScheduleICS()">Download .ics Invite</button>
         </div>
         <div id="notice-output" style="display:none;">
           <div class="notice-box" id="notice-text"></div>
@@ -405,22 +404,6 @@
     function copyNotice() {
       navigator.clipboard.writeText(document.getElementById("notice-text").textContent);
       alert("Notification message copied! Paste it into email or staff chat.");
-    }
-
-    function downloadScheduleICS() {
-      const s = {
-        student: document.getElementById("sc-student").value.trim() || "Jane Doe",
-        date: document.getElementById("sc-date").value,
-        time: document.getElementById("sc-time").value,
-        room: document.getElementById("sc-room").value.trim() || "SpEd Classroom",
-        goal: document.getElementById("sc-goal").value
-      };
-      const dt = s.date.replace(/-/g, "") + "T" + s.time.replace(":", "") + "00";
-      const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Hawthorn//Progress Check//EN\r\nBEGIN:VEVENT\r\nDTSTART:${dt}\r\nSUMMARY:Send ${s.student} to ${s.room} (IEP Check)\r\nDESCRIPTION:Goal: ${s.goal}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-      a.download = `Progress-Check-${s.student.replace(/\s+/g, "_")}.ics`;
-      a.click();
     }
 
     function openGmailDraft() {

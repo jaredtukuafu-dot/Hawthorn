@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scaffold — SpEd &amp; Gen Ed Hub</title>
+  <style>
+    :root {
+      --primary: #5e4b8b; /* Nukumori Purple */
+      --primary-dark: #47366e;
+      --accent: #ede9f6;
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2430;
+      --muted: #5f6677;
+      --border: #dde1ec;
+      --ready: #1b8a5a;
+      --ready-bg: #e9f7f0;
+      --next: #b45309;
+      --next-bg: #fff8eb;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.01em; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.88; }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .container { max-width: 1020px; margin: 28px auto; padding: 0 16px 40px; }
+
+    .toggle-bar {
+      display: inline-flex;
+      background: #e8ebf3;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 24px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 0 0 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--primary); }
+
+    .card-top { margin-bottom: 16px; }
+    .status {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .status.ready { background: var(--ready-bg); color: var(--ready); }
+    .status.next { background: var(--next-bg); color: var(--next); }
+
+    .card h3 { margin: 0 0 6px; font-size: 1.08rem; }
+    .card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+    .btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn.disabled {
+      background: #e2e6f0;
+      color: #6b7280;
+      pointer-events: none;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .pilot-note {
+      margin-top: 28px;
+      background: var(--accent);
+      border: 1px solid #d5cceb;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.88rem;
+      color: var(--primary-dark);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Scaffold</h1>
+    <p>Built by a teacher, for teachers • Pilot Workspace</p>
+  </div>
+  <span class="badge">DEMO MODE • FAKE DATA ONLY</span>
+</header>
+
+<div class="container">
+  <div class="toggle-bar">
+    <button class="tab-btn active" onclick="switchHub('sped', this)">SpEd Hub (Phase 1)</button>
+    <button class="tab-btn" onclick="switchHub('gened', this)">Gen Ed &amp; Ops Hub (Phase 2)</button>
+  </div>
+
+  <!-- SPED HUB -->
+  <div class="panel active" id="hub-sped">
+    <h2 class="section-title">Special Education Workspace</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="card-top">
+          <span class="status ready">Live in Prototype</span>
+          <h3>IEP Compliance Builder</h3>
+          <p>Simple Impact-style drafting with Embrace-style locked steps and compliance checks.</p>
+        </div>
+        <a class="btn" href="iep-builder.html">Open IEP Builder →</a>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="status ready">Live in Prototype</span>
+          <h3>QR Progress Check Scanner</h3>
+          <p>Snap handwritten student checks and auto-grade them against your rubric via mobile.</p>
+        </div>
+        <a class="btn" href="scan.html">Open QR Scanner →</a>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="status ready">Live in Prototype</span>
+          <h3>Testing Room Dibs &amp; Map</h3>
+          <p>Reserve alternate testing locations to stay compliant with student accommodations.</p>
+        </div>
+        <a class="btn" href="index.html">Open Room Dibs →</a>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="status next">Build Next</span>
+          <h3>Timed Progress Checks</h3>
+          <p>Student check-in locked by a teacher's date/time window and 4-digit PIN (no doing them at home).</p>
+        </div>
+        <a class="btn disabled" href="#">Coming Next (check.html)</a>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="status next">Build Next</span>
+          <h3>Accommodations Alerts</h3>
+          <p>Read-only accommodations feed for Gen Ed teachers with Acknowledge timestamps.</p>
+        </div>
+        <a class="btn disabled" href="#">Coming Next (accommodations.html)</a>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="status next">Planned</span>
+          <h3>Routine SpEd Curriculum</h3>
+          <p>Common Core I Do / We Do / You Do lessons with Teacher, Para Script, and Printable views.</p>
+        </div>
+        <a class="btn disabled" href="#">Planned (curriculum.html)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEN ED & OPS HUB -->
+  <div class="panel" id="hub-gened">
+    <h2 class="section-title">General Education &amp; School Operations</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="card-top">
+          <span class="status ready">Live in Prototype</span>
+          <h3>Campus Map &amp; Room Dibs</h3>
+          <p>Shared room booking map—ready to upgrade with upload-any-school floorplans.</p>
+        </div>
+        <a class="btn" href="index.html">Open Room Dibs →</a>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="status next">Phase 2</span>
+          <h3>First-Day Locker &amp; Schedule Packet</h3>
+          <p>Printable 1-page student sheet with schedule, highlighted map, locker combo, and visual steps.</p>
+        </div>
+        <a class="btn disabled" href="#">Planned</a>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="status next">Phase 2</span>
+          <h3>Co-Taught Schedule Matrix</h3>
+          <p>Master schedule grid tracking co-taught periods, IEP minutes, and para assignments.</p>
+        </div>
+        <a class="btn disabled" href="#">Planned</a>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="status next">Phase 2</span>
+          <h3>Digital Hall Passes &amp; Attendance</h3>
+          <p>Timer-based passes and attendance synced with SpEd testing pull-outs.</p>
+        </div>
+        <a class="btn disabled" href="#">Planned</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="pilot-note">
+    <strong>Hawthorn Trial Scope:</strong> Focus on proving the <strong>SpEd Hub</strong> first (IEP Builder + Director Coaching, Timed/QR Progress Checks, Room Dibs, and Accommodations Alerts) using fictional codes until the school DPA and cloud backend are in place.
+  </div>
+</div>
+
+<script>
+  function switchHub(tab, btn) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("hub-" + tab).classList.add("active");
+  }
+</script>
+</body>
+</html>

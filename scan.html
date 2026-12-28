@@ -203,6 +203,10 @@
             <input type="text" id="sc-gened" placeholder="e.g., Ms. Nage" />
           </div>
           <div>
+            <label for="sc-from">From Teacher Email (Optional — picks Gmail account)</label>
+            <input type="text" id="sc-from" placeholder="e.g., you@hawthornacademy.org" />
+          </div>
+          <div>
             <label for="sc-date">Date</label>
             <input type="date" id="sc-date" />
           </div>
@@ -424,6 +428,7 @@
       const parts = rawName.split(/\s+/);
       const safeName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
 
+      const fromRaw = document.getElementById("sc-from").value.trim();
       const toRaw = document.getElementById("sc-gened").value.trim();
       const toEmail = toRaw.includes("@") ? toRaw : "";
       const date = document.getElementById("sc-date").value;
@@ -436,11 +441,15 @@
         `Please send ${safeName} to ${room} on ${date} at ${time} for a brief scheduled check-in.\n\n` +
         `Thank you!`;
 
-      const url =
+      let url =
         `https://mail.google.com/mail/?view=cm&fs=1` +
         `&to=${encodeURIComponent(toEmail)}` +
         `&su=${encodeURIComponent(subject)}` +
         `&body=${encodeURIComponent(body)}`;
+
+      if (fromRaw.includes("@")) {
+        url += `&authuser=${encodeURIComponent(fromRaw)}`;
+      }
 
       window.open(url, "_blank");
     }

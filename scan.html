@@ -3,123 +3,252 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hawthorn — Scan Progress Check</title>
+  <title>Hawthorn Academy — Progress Check Scanner</title>
   <style>
-    :root {
-      --primary: #5e4b8b; /* Nukumori Purple */
-      --primary-dark: #47366e;
-      --bg: #f6f7fb;
-      --card: #ffffff;
-      --text: #1f2430;
-      --muted: #646b7d;
-      --border: #dde1ec;
-      --success: #1b8a5a;
-      --warning: #b45309;
-    }
-
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 16px 20px;
-      text-align: center;
-    }
-    header h1 { margin: 0; font-size: 1.2rem; }
-    header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.85; }
-
-    .container { max-width: 480px; margin: 20px auto; padding: 0 16px; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-      text-align: center;
-    }
-
-    .check-badge {
-      display: inline-block;
-      background: #efeaf8;
-      color: var(--primary-dark);
-      font-weight: 700;
-      font-size: 0.9rem;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-
-    .note {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 18px;
-      line-height: 1.4;
-    }
-
-    .file-btn {
-      display: block;
-      width: 100%;
-      background: var(--primary);
-      color: #fff;
-      padding: 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 1rem;
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
-    .file-btn:hover { background: var(--primary-dark); }
-    input[type="file"] { display: none; }
-
-    #preview {
-      width: 100%;
-      max-height: 320px;
-      object-fit: contain;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin: 12px 0;
-      display: none;
-    }
-
-    #submitBtn {
-      width: 100%;
-      background: var(--success);
-      color: #fff;
-      border: none;
-      padding: 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 1rem;
-      cursor: pointer;
-      display: none;
-    }
-    #submitBtn:disabled { background: #a8b0bf; cursor: not-allowed; }
-
-    #status {
-      margin-top: 16px;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      text-align: left;
-      display: none;
-    }
-    #status.loading { background: #eef2ff; color: #3730a3; display: block; }
-    #status.success { background: #e9f7f0; color: #145c3b; display: block; }
-    #status.warn { background: #fff8eb; color: #7c4a03; display: block; }
-    #status.error { background: #fef2f2; color: #991b1b; display: block; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
+    header { background: #4c1d95; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 18px; }
+    .badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+    nav { background: #3b0764; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
+    nav a { color: #e9d5ff; text-decoration: none; font-weight: 600; }
+    nav a:hover, nav a.active { color: #fff; text-decoration: underline; }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 16px 48px; display: grid; gap: 20px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .card h2 { margin-top: 0; font-size: 17px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
+    .upload-box { border: 2px dashed #94a3b8; border-radius: 10px; padding: 20px; text-align: center; background: #f8fafc; cursor: pointer; }
+    .upload-box:hover { border-color: #4c1d95; }
+    #preview-img { max-width: 100%; max-height: 280px; margin-top: 12px; border-radius: 8px; display: none; border: 1px solid #cbd5e1; }
+    .btn { padding: 9px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn-primary { background: #4c1d95; color: #fff; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+    .status-pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-met { background: #dcfce7; color: #166534; }
+    .pill-prog { background: #fef3c7; color: #92400e; }
+    .pill-sup { background: #fee2e2; color: #991b1b; }
+    .sync-msg { font-size: 13px; margin-left: 8px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    td.center, th.center { text-align: center; }
   </style>
+  <script src="config.js"></script>
 </head>
 <body>
 
-<header>
-  <h1>Progress Check Scanner</h1>
-  <p>Hawthorn Academy • Auto-Grader</p>
-</header>
+  <header>
+    <h1 id="page-title">Hawthorn Academy — Progress Check Scanner</h1>
+    <span class="badge">DEMO MODE • FAKE DATA ONLY</span>
+  </header>
 
-<div class="container">
-  <div class="card">
-    <div class="check-badge" id="checkLabel">Check ID: Loading...</div>
-    <p class="note">
-      Make sure there are
+  <nav id="page-nav">
+    <a href="hub.html">Hub</a>
+    <a href="index.html">Room Dibs</a>
+    <a href="iep-builder.html">IEP Builder</a>
+    <a href="progress-checks.html">Progress Checks</a>
+    <a href="scan.html" class="active">Scanner</a>
+  </nav>
+
+  <div class="container">
+
+    <!-- 1. Upload / Snap Photo -->
+    <div class="card">
+      <h2>1. Snap or Upload Completed Progress Check</h2>
+      <label class="upload-box" for="check-photo">
+        <strong style="color:#4c1d95;">Tap to Take Photo or Choose Image</strong><br />
+        <span style="font-size:12px; color:#64748b;">Supports phone camera, JPG, PNG (keeps image visible while you grade)</span>
+        <input type="file" id="check-photo" accept="image/*" capture="environment" style="display:none;" onchange="previewPhoto(event)" />
+      </label>
+      <div style="text-align:center;">
+        <img id="preview-img" alt="Uploaded progress check preview" />
+      </div>
+    </div>
+
+    <!-- 2. Grade & Log -->
+    <div class="card">
+      <h2>2. Grade &amp; Log Score</h2>
+      <div class="grid">
+        <div>
+          <label for="chk-id">Check ID</label>
+          <input type="text" id="chk-id" placeholder="e.g., CHK-445" />
+        </div>
+        <div>
+          <label for="chk-student">Student (Alias)</label>
+          <input type="text" id="chk-student" placeholder="e.g., Alex M." />
+        </div>
+        <div>
+          <label for="chk-goal">IEP Goal Type</label>
+          <select id="chk-goal">
+            <option>Two-Step Equations</option>
+            <option>Variables on Both Sides</option>
+            <option>Double-Digit Subtraction (Regrouping)</option>
+            <option>2-Digit × 1-Digit Multiplication</option>
+            <option>Multi-Step Word Problems</option>
+            <option>Reading Comprehension</option>
+          </select>
+        </div>
+        <div>
+          <label for="chk-correct">Correct</label>
+          <input type="number" id="chk-correct" min="0" value="4" oninput="calcScore()" />
+        </div>
+        <div>
+          <label for="chk-total">Total Problems</label>
+          <input type="number" id="chk-total" min="1" value="5" oninput="calcScore()" />
+        </div>
+        <div>
+          <label for="chk-staff">Staff Initials</label>
+          <input type="text" id="chk-staff" placeholder="e.g., JT" />
+        </div>
+      </div>
+
+      <div style="margin-top:12px; font-size:14px;">
+        Score: <strong id="score-pct">80%</strong>
+        <span id="score-badge" class="status-pill pill-met" style="margin-left:6px;">Met Target (≥80%)</span>
+      </div>
+
+      <div style="margin-top:14px; display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button type="button" class="btn btn-green" onclick="saveScore()">+ Save &amp; Log Score</button>
+        <button type="button" class="btn btn-outline" onclick="exportCSV()">Export Log (CSV)</button>
+        <span id="sync-status" class="sync-msg"></span>
+      </div>
+    </div>
+
+    <!-- 3. Saved Log -->
+    <div class="card">
+      <h2>3. Logged Progress Checks (Saved in Browser + Optional Sheet)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Check ID</th>
+            <th>Student</th>
+            <th>Goal Type</th>
+            <th class="center">Score</th>
+            <th class="center">Status</th>
+            <th class="center">Staff</th>
+          </tr>
+        </thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW (leave blank to save locally only)
+    const SHEET_WEBHOOK_URL = "";
+
+    const STORAGE_KEY = "hawthorn_scan_logs_v1";
+    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    // Pre-fill Check ID if linked via ?id=CHK-445
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("id")) document.getElementById("chk-id").value = params.get("id");
+
+    function previewPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = document.getElementById("preview-img");
+      img.src = URL.createObjectURL(file);
+      img.style.display = "inline-block";
+    }
+
+    function calcScore() {
+      const c = Number(document.getElementById("chk-correct").value) || 0;
+      const t = Math.max(1, Number(document.getElementById("chk-total").value) || 1);
+      const pct = Math.round((c / t) * 100);
+      document.getElementById("score-pct").textContent = `${pct}%`;
+      const badge = document.getElementById("score-badge");
+      if (pct >= 80) { badge.className = "status-pill pill-met"; badge.textContent = "Met Target (≥80%)"; }
+      else if (pct >= 60) { badge.className = "status-pill pill-prog"; badge.textContent = "Progressing (60–79%)"; }
+      else { badge.className = "status-pill pill-sup"; badge.textContent = "Needs Support (<60%)"; }
+      return { c, t, pct, status: badge.textContent };
+    }
+
+    async function saveScore() {
+      const { c, t, pct, status } = calcScore();
+      const entry = {
+        date: new Date().toISOString().split("T")[0],
+        checkId: document.getElementById("chk-id").value.trim() || "—",
+        student: document.getElementById("chk-student").value.trim() || "Student",
+        goal: document.getElementById("chk-goal").value,
+        score: `${c}/${t} (${pct}%)`,
+        pct,
+        status,
+        staff: document.getElementById("chk-staff").value.trim() || "—"
+      };
+
+      logs.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      renderLogs();
+
+      const msg = document.getElementById("sync-status");
+      if (!SHEET_WEBHOOK_URL) {
+        msg.style.color = "#059669";
+        msg.textContent = "Saved locally in this browser.";
+        return;
+      }
+      msg.style.color = "#475569";
+      msg.textContent = "Saving to Google Sheet...";
+      try {
+        await fetch(SHEET_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+        msg.style.color = "#059669";
+        msg.textContent = "Saved to Google Sheet!";
+      } catch (err) {
+        msg.style.color = "#b91c1c";
+        msg.textContent = "Saved locally (Sheet sync failed).";
+      }
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById("log-body");
+      if (!logs.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">No progress checks logged yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.map(e => `
+        <tr>
+          <td>${e.date}</td>
+          <td>${e.checkId}</td>
+          <td>${e.student}</td>
+          <td>${e.goal}</td>
+          <td class="center"><strong>${e.score}</strong></td>
+          <td class="center">${e.status}</td>
+          <td class="center">${e.staff}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCSV() {
+      if (!logs.length) { alert("Log at least one progress check first."); return; }
+      const header = ["Date", "Check ID", "Student", "Goal Type", "Score", "Status", "Staff"];
+      const rows = logs.map(e => [e.date, e.checkId, e.student, e.goal, e.score, e.status, e.staff]
+        .map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const blob = new Blob([[header.join(","), ...rows].join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Progress-Check-Log-${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+    }
+
+    if (window.SCHOOL_CONFIG) {
+      const cfg = window.SCHOOL_CONFIG;
+      document.title = `${cfg.schoolName} — Progress Check Scanner`;
+      document.getElementById("page-title").textContent = `${cfg.schoolName} — Progress Check Scanner`;
+      if (cfg.brandColor) document.querySelector("header").style.background = cfg.brandColor;
+      if (cfg.navColor) document.getElementById("page-nav").style.background = cfg.navColor;
+    }
+
+    calcScore();
+    renderLogs();
+  </script>
+</body>
+</html>

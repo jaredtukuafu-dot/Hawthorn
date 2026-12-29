@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hawthorn Academy — Student Check-In</title>
+  <title>Student Check-In</title>
   <style>
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
     header { background: #4c1d95; color: #fff; padding: 14px 24px; font-weight: 700; font-size: 18px; }
@@ -16,15 +16,16 @@
     .quiz-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .quiz-row input { width: 110px; }
   </style>
+  <script src="config.js?v=2"></script>
 </head>
 <body>
-  <header>Hawthorn Academy — Student Progress Check</header>
+  <header id="page-header">Student Progress Check</header>
   <div class="container">
     <div id="login-card" class="card">
       <h2 style="margin-top:0;">Student Login</h2>
       <p style="font-size:13px; color:#475569;">Enter your student code/PIN provided by your teacher:</p>
       <input type="text" id="pin-input" placeholder="e.g., JD-104" style="margin-bottom:10px;" />
-      <button type="button" class="btn" onclick="login()">View My Checks</button>
+      <button type="button" id="login-btn" class="btn" onclick="login()">View My Checks</button>
       <p id="login-msg" style="color:#b91c1c; font-size:13px; font-weight:600;"></p>
     </div>
 
@@ -41,7 +42,19 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzwIjnzUwPUGrIwUQJPEniq9-jevs5bUFr4yNPLmFglRUuhIIMDzoT8iBH8j02eBHim/exec";
+    const cfg = window.SCHOOL_CONFIG || {};
+    const API_URL = cfg.apiUrl || "";
+    const BRAND_COLOR = cfg.brandColor || "#4c1d95";
+
+    if (cfg.schoolName) {
+      document.title = `${cfg.schoolName} — Student Check-In`;
+      document.getElementById("page-header").textContent = `${cfg.schoolName} — Student Progress Check`;
+    }
+    if (cfg.brandColor) {
+      document.getElementById("page-header").style.background = BRAND_COLOR;
+      document.getElementById("login-btn").style.background = BRAND_COLOR;
+    }
+
     let studentInfo = null;
     let activeAssignment = null;
     let currentQuiz = [];
@@ -84,7 +97,7 @@
         <div class="quiz-item">
           <div class="quiz-row">
             <strong>${GOAL_LABELS[a.goalType] || a.goalType}</strong>
-            <button type="button" class="btn" onclick="startCheck('${a.id}', '${a.goalType}')">Start</button>
+            <button type="button" class="btn" style="background:${BRAND_COLOR};" onclick="startCheck('${a.id}', '${a.goalType}')">Start</button>
           </div>
         </div>
       `).join("");

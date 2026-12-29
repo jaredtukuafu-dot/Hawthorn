@@ -4,6 +4,7 @@ window.SCHOOL_CONFIG = {
   campus: "West Jordan Campus",
   brandColor: "#4c1d95",
   navColor: "#3b0764",
+  apiUrl: "https://script.google.com/macros/s/AKfycbzwIjnzUwPUGrIwUQJPEniq9-jevs5bUFr4yNPLmFglRUuhIIMDzoT8iBH8j02eBHim/exec",
   stateTests: ["RISE ELA", "RISE Math", "RISE Science", "RISE Writing"],
   participationCodes: ["SA", "PA", "PAA"],
   classes: [

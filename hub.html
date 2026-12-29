@@ -45,10 +45,17 @@
   </style>
   <script src="config.js?v=2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
 
-  <header>
+  <header id="page-header">
     <h1 id="page-title">Hawthorn Academy — Staff Hub</h1>
     <span class="badge" id="active-badge">ACTIVE: JANE DOE</span>
   </header>
@@ -57,7 +64,6 @@
     <a href="hub.html" class="active">Hub</a>
     <a href="index.html">Room Dibs</a>
     <a href="iep-builder.html">IEP Builder</a>
-    <a href="progress-checks.html">Print Checks</a>
     <a href="scan.html">Progress Center</a>
   </nav>
 
@@ -75,13 +81,9 @@
           <h3>IEP Builder</h3>
           <p>Draft goals, accommodations, and testing participation details.</p>
         </a>
-        <a class="tool-link" href="progress-checks.html">
-          <h3>Print Checks</h3>
-          <p>Generate printable math and reading progress check worksheets.</p>
-        </a>
         <a class="tool-link" href="scan.html">
           <h3>Progress Center</h3>
-          <p>Online auto-graded checks, QR phone photo upload, and Gmail notices.</p>
+          <p>Online auto-graded checks, printable worksheets, QR photo upload, and Gmail notices.</p>
         </a>
       </div>
     </div>
@@ -90,8 +92,7 @@
     <div class="card">
       <h2>Student Roster &amp; Transfer Import</h2>
       <p style="font-size:13px; color:#475569; margin-top:0;">
-        Click any student's name to view their <strong>Case Manager</strong>, <strong>IEP Summary</strong>, and the <strong>original uploaded PDF</strong>.
-        Use the <strong>CASE MGR:</strong> dropdown in the top right to filter to one teacher's caseload.
+        Upload a transfer IEP PDF to auto-extract the <strong>IEP Summary</strong> and <strong>Goals</strong> (with automatic OCR for scanned PDFs), assign a <strong>Case Manager</strong>, and click <strong>+ Add Student</strong>. Click any student's name to view their summary and PDF.
       </p>
 
       <div class="form-row">
@@ -105,7 +106,7 @@
         <button type="button" class="btn btn-primary" onclick="addRosterStudent()">+ Add Student</button>
       </div>
       <div class="form-row">
-        <textarea id="new-stu-summary" rows="2" placeholder="IEP Summary / Accommodations (optional)" style="width:100%;"></textarea>
+        <textarea id="new-stu-summary" rows="3" placeholder="IEP Summary / Accommodations (optional — auto-fills when uploading a PDF)" style="width:100%;"></textarea>
       </div>
 
       <div class="csv-box">
@@ -165,3 +166,273 @@
   </div>
 
   <script>
+    const cfg = window.SCHOOL_CONFIG || {};
+    const ROSTER_KEY = "hawthorn_roster_v1";
+    const ACTIVE_KEY = "hawthorn_active_student";
+    const pdfUrls = {}; // In-memory object URLs for uploaded PDFs during this session
+    let pendingPdfUrl = "";
+
+    if (cfg.schoolName) {
+      document.title = `${cfg.schoolName} — Staff Hub`;
+      document.getElementById("page-title").textContent = `${cfg.schoolName} — Staff Hub`;
+    }
+    if (cfg.brandColor) {
+      document.getElementById("page-header").style.background = cfg.brandColor;
+    }
+
+    function getRoster() {
+      try { return JSON.parse(localStorage.getItem(ROSTER_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveRoster(roster) {
+      localStorage.setItem(ROSTER_KEY, JSON.stringify(roster));
+      renderRoster();
+    }
+
+    function matchGoalToCheckType(goalText) {
+      const g = (goalText || "").toLowerCase();
+      if (/(two-step|two step|equation|solve for x|algebra|variable)/i.test(g)) return "2step";
+      if (/(subtract|difference|minus|borrowing|regroup)/i.test(g)) return "sub";
+      if (/(multipl|product|times table|factor)/i.test(g)) return "mult";
+      if (/(write|paragraph|essay|sentence|summary|written expression|compose)/i.test(g)) return "ela_write";
+      if (/(read|comprehen|main idea|inference|passage|vocabulary|decode)/i.test(g)) return "ela_comp";
+      return "custom";
+    }
+
+    function buildStudentGoalObjects(rawGoals) {
+      return rawGoals.map(text => ({
+        text,
+        checkType: matchGoalToCheckType(text)
+      }));
+    }
+
+    function updateActiveBadge() {
+      const active = localStorage.getItem(ACTIVE_KEY) || "Jane Doe";
+      document.getElementById("active-badge").textContent = `ACTIVE: ${active.toUpperCase()}`;
+    }
+
+    function renderRoster() {
+      const list = document.getElementById("roster-list");
+      const roster = getRoster();
+      const activeName = localStorage.getItem(ACTIVE_KEY) || "";
+
+      if (!roster.length) {
+        list.innerHTML = '<p style="font-size:13px; color:#64748b; margin:8px 0 0;">No students added yet. Add one above or upload an IEP PDF / CSV.</p>';
+        return;
+      }
+
+      list.innerHTML = roster.map((s, idx) => {
+        const goals = (s.goals || []).map(g => typeof g === "string" ? { text: g, checkType: matchGoalToCheckType(g) } : g);
+        const pills = goals.map(g =>
+          `<span class="goal-pill" title="${(g.text || "").replace(/"/g, '&quot;')}">${g.checkType !== "custom" ? "[" + g.checkType + "] " : ""}${(g.text || "").slice(0, 60)}${(g.text || "").length > 60 ? "…" : ""}</span>`
+        ).join("");
+        return `
+          <div class="roster-item ${s.name === activeName ? "active" : ""}">
+            <div style="flex:1; min-width:220px;">
+              <button type="button" class="student-name-btn" onclick="openModal(${idx})">${s.name}</button>
+              <div style="font-size:12px; color:#475569; margin-top:2px;">
+                ${s.grade ? `Grade: ${s.grade} · ` : ""}Case Manager: <strong>${s.caseManager || "Unassigned"}</strong>${s.school ? ` · From: ${s.school}` : ""}
+              </div>
+              ${pills ? `<div class="goal-pills">${pills}</div>` : ""}
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn btn-outline" onclick="setActiveStudent('${s.name.replace(/'/g, "\\'")}')">Set Active</button>
+              <button type="button" class="btn btn-danger" onclick="removeStudent(${idx})">Remove</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function addRosterStudent() {
+      const name = document.getElementById("new-stu-name").value.trim();
+      if (!name) {
+        alert("Please enter a student name or initials.");
+        return;
+      }
+      const grade = document.getElementById("new-stu-grade").value.trim();
+      const school = document.getElementById("new-stu-school").value.trim();
+      const caseManager = document.getElementById("new-stu-cm").value.trim();
+      const rawGoals = document.getElementById("new-stu-goals").value.split("|").map(s => s.trim()).filter(Boolean);
+      const summary = document.getElementById("new-stu-summary").value.trim();
+
+      const roster = getRoster();
+      const student = {
+        name,
+        grade,
+        school,
+        caseManager,
+        summary,
+        goals: buildStudentGoalObjects(rawGoals),
+        hasPdf: !!pendingPdfUrl
+      };
+      if (pendingPdfUrl) {
+        pdfUrls[name] = pendingPdfUrl;
+        pendingPdfUrl = "";
+      }
+
+      roster.push(student);
+      saveRoster(roster);
+      setActiveStudent(name);
+
+      document.getElementById("new-stu-name").value = "";
+      document.getElementById("new-stu-grade").value = "";
+      document.getElementById("new-stu-school").value = "";
+      document.getElementById("new-stu-cm").value = "";
+      document.getElementById("new-stu-goals").value = "";
+      document.getElementById("new-stu-summary").value = "";
+      document.getElementById("csv-msg").textContent = `Added ${name} to roster!`;
+    }
+
+    function removeStudent(idx) {
+      const roster = getRoster();
+      roster.splice(idx, 1);
+      saveRoster(roster);
+    }
+
+    function clearRoster() {
+      if (!confirm("Clear all students from this browser's roster?")) return;
+      localStorage.removeItem(ROSTER_KEY);
+      renderRoster();
+    }
+
+    function setActiveStudent(name) {
+      localStorage.setItem(ACTIVE_KEY, name);
+      updateActiveBadge();
+      renderRoster();
+    }
+
+    function openModal(idx) {
+      const s = getRoster()[idx];
+      if (!s) return;
+      document.getElementById("modal-name").textContent = s.name;
+      document.getElementById("modal-grade").textContent = s.grade || "—";
+      document.getElementById("modal-cm").textContent = s.caseManager || "Unassigned";
+      document.getElementById("modal-school").textContent = s.school || "—";
+      document.getElementById("modal-elig").textContent = s.eligibility || "—";
+      document.getElementById("modal-ar").textContent = s.arDate || "—";
+      document.getElementById("modal-reeval").textContent = s.reevalDate || "—";
+      document.getElementById("modal-summary").textContent = s.summary || "No IEP summary added yet.";
+
+      const goals = (s.goals || []).map(g => typeof g === "string" ? g : g.text);
+      document.getElementById("modal-goals").innerHTML = goals.length
+        ? goals.map(g => `<span class="goal-pill">${g}</span>`).join("")
+        : '<span style="font-size:12px; color:#64748b;">No goals recorded.</span>';
+
+      const pdfUrl = pdfUrls[s.name];
+      const pdfSection = document.getElementById("modal-pdf-section");
+      if (pdfUrl) {
+        pdfSection.style.display = "block";
+        document.getElementById("modal-pdf-frame").src = pdfUrl;
+        document.getElementById("modal-open-pdf-btn").onclick = () => window.open(pdfUrl, "_blank");
+      } else {
+        pdfSection.style.display = "none";
+      }
+
+      document.getElementById("modal-active-btn").onclick = () => {
+        setActiveStudent(s.name);
+        window.location.href = "scan.html";
+      };
+
+      document.getElementById("iep-modal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("iep-modal").classList.remove("open");
+    }
+
+    async function extractTextFromPdf(file, statusEl) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = "";
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        statusEl.textContent = `Reading PDF page ${i} of ${pdf.numPages}...`;
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(item => item.str).join(" ").trim();
+
+        if (pageText.length > 40) {
+          fullText += pageText + "\n\n";
+        } else if (window.Tesseract) {
+          statusEl.textContent = `Running OCR on scanned page ${i} of ${pdf.numPages}...`;
+          const viewport = page.getViewport({ scale: 2.0 });
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          const { data: { text } } = await Tesseract.recognize(canvas, "eng");
+          fullText += text + "\n\n";
+        }
+      }
+      return fullText.trim();
+    }
+
+    function parseIepText(text) {
+      const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const goalRegex = /(annual goal|goal\s*#?\d+|by\s+[a-z]+\s+\d{4},?\s+.*will\s+|given\s+.*,\s+.*will\s+)/i;
+      const goals = lines
+        .filter(l => goalRegex.test(l) && l.length > 20 && l.length < 400)
+        .map(l => l.replace(/\s+/g, " "));
+
+      const accMatch = text.match(/(?:accommodations|present levels|iep summary|services)([\s\S]{0,1200})/i);
+      const summary = accMatch ? accMatch[0].trim() : text.slice(0, 1200).trim();
+
+      return { goals: [...new Set(goals)], summary };
+    }
+
+    async function importRosterFile(event) {
+      const files = Array.from(event.target.files || []);
+      const msg = document.getElementById("csv-msg");
+      if (!files.length) return;
+
+      const file = files[0];
+      if (file.name.toLowerCase().endsWith(".pdf")) {
+        pendingPdfUrl = URL.createObjectURL(file);
+        const summaryBox = document.getElementById("new-stu-summary");
+        const goalsBox = document.getElementById("new-stu-goals");
+        msg.textContent = "Reading PDF...";
+        summaryBox.value = "Extracting text from PDF...";
+        try {
+          const rawText = await extractTextFromPdf(file, msg);
+          const parsed = parseIepText(rawText);
+          summaryBox.value = parsed.summary;
+          if (parsed.goals.length) {
+            goalsBox.value = parsed.goals.join(" | ");
+          }
+          msg.textContent = `Extracted ${parsed.goals.length} goal(s)! Review fields, add Case Manager, and click + Add Student.`;
+        } catch (err) {
+          summaryBox.value = "";
+          msg.textContent = "Could not extract text from PDF.";
+        }
+        return;
+      }
+
+      if (file.name.toLowerCase().endsWith(".csv")) {
+        const text = await file.text();
+        const rows = text.split(/\r?\n/).map(r => r.trim()).filter(Boolean);
+        const roster = getRoster();
+        let added = 0;
+        rows.slice(1).forEach(row => {
+          const cols = row.split(",").map(c => c.trim().replace(/^"|"$/g, ""));
+          if (!cols[0]) return;
+          roster.push({
+            name: cols[0],
+            grade: cols[1] || "",
+            school: cols[2] || "",
+            caseManager: cols[3] || "",
+            goals: buildStudentGoalObjects((cols[4] || "").split("|").map(g => g.trim()).filter(Boolean)),
+            summary: cols[5] || ""
+          });
+          added++;
+        });
+        saveRoster(roster);
+        msg.textContent = `Imported ${added} student(s) from CSV!`;
+      }
+    }
+
+    updateActiveBadge();
+    renderRoster();
+  </script>
+</body>
+</html>

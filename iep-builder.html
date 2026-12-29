@@ -9,15 +9,15 @@
     header { background: #4c1d95; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
     header h1 { margin: 0; font-size: 18px; }
     .badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
-    nav { background: #3b0764; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; }
+    nav { background: #3b0764; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
     nav a { color: #e9d5ff; text-decoration: none; font-weight: 600; }
-    nav a:hover { color: #fff; text-decoration: underline; }
+    nav a:hover, nav a.active { color: #fff; text-decoration: underline; }
     .container { max-width: 1050px; margin: 24px auto; padding: 0 16px 48px; display: grid; gap: 20px; }
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
     .card h2 { margin-top: 0; font-size: 17px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; background: #fff; color: #0f172a; }
     textarea { min-height: 76px; resize: vertical; }
     .btn { padding: 9px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
     .btn-primary { background: #4c1d95; color: #fff; }
@@ -41,9 +41,9 @@
       body { background: #fff; }
       .card { border: none; box-shadow: none; padding: 0; margin-bottom: 18px; page-break-inside: avoid; }
     }
-
   </style>
-  <script src="config.js"></script>
+  <script src="config.js?v=2"></script>
+  <script src="roster-filter.js?v=1"></script>
 </head>
 
 <body>
@@ -56,16 +56,24 @@
   <nav class="no-print">
     <a href="hub.html">Hub</a>
     <a href="index.html">Room Dibs</a>
-    <a href="iep-builder.html">IEP Builder</a>
-    <a href="progress-checks.html">Progress Checks</a>
-    <a href="scan.html">Scanner</a>
+    <a href="iep-builder.html" class="active">IEP Builder</a>
+    <a href="scan.html">Progress Center</a>
   </nav>
 
   <div class="container">
 
     <!-- 1. Student & Meeting Setup -->
     <div class="card">
-      <h2>1. Student & Meeting Setup (Hawthorn Academy)</h2>
+      <h2>1. Student &amp; Meeting Setup (Hawthorn Academy)</h2>
+
+      <div id="roster-filter-bar" class="no-print"></div>
+      <div class="no-print" style="margin-bottom:14px;">
+        <label for="roster-student-select">Quick-Load Student from Filtered Roster</label>
+        <select id="roster-student-select" onchange="loadSelectedRosterStudent()">
+          <option value="">-- Select a student to auto-fill --</option>
+        </select>
+      </div>
+
       <div class="grid">
         <div>
           <label for="student-name">Student (Demo Alias)</label>
@@ -110,7 +118,7 @@
         </div>
       </div>
 
-      <h3 style="font-size:14px; margin:16px 0 6px; color:#334155;">Required & Suggested EmbraceIEP Forms</h3>
+      <h3 style="font-size:14px; margin:16px 0 6px; color:#334155;">Required &amp; Suggested EmbraceIEP Forms</h3>
       <ul id="form-checklist" class="checklist"></ul>
     </div>
 
@@ -155,7 +163,7 @@
 
     <!-- 3. Service & Placement + Accommodations Matrix -->
     <div class="card">
-      <h2>3. Service & Placement + Accommodations</h2>
+      <h2>3. Service &amp; Placement + Accommodations</h2>
       <table id="services-table">
         <thead>
           <tr>
@@ -221,7 +229,7 @@
 
     <!-- 5. Universal Consent & Digital Signature -->
     <div class="card">
-      <h2>5. Consent & Digital Signature</h2>
+      <h2>5. Consent &amp; Digital Signature</h2>
       <p class="no-print" style="font-size:13px; color:#64748b; margin-top:0;">
         Draw a signature below for quick tablet/mouse consent, or leave blank and click <strong>Print / Save PDF</strong> to upload into Adobe Sign, DocuSign, or Google Workspace.
       </p>
@@ -255,7 +263,7 @@
 
     <!-- 6. Gen Ed & SpEd Accommodation Tracker -->
     <div class="card">
-      <h2>6. Daily Accommodation Tracker (Gen Ed & SpEd)</h2>
+      <h2>6. Daily Accommodation Tracker (Gen Ed &amp; SpEd)</h2>
       <p class="no-print" style="font-size:13px; color:#64748b; margin-top:0;">
         For general education and special education teachers to quickly log when accommodations are provided during class, quizzes, or tests. Exports to CSV for IEP meetings and progress checks.
       </p>
@@ -297,7 +305,7 @@
         <div>
           <label for="acc-status">Status</label>
           <select id="acc-status">
-            <option value="Provided & Used">Provided & Used</option>
+            <option value="Provided & Used">Provided &amp; Used</option>
             <option value="Offered — Student Declined">Offered — Student Declined</option>
             <option value="Not Needed for Task">Not Needed for Task</option>
           </select>
@@ -388,6 +396,38 @@
       exec_func: { type: "Executive Function", text: "By the next annual review, during a 15-minute observation during independent work time, [Student] will remain engaged in the assigned task for at least 80% of the observation period in 3 out of 4 observations." },
       transition: { type: "Transition", text: "By the next annual review, [Student] will objectively summarize a text by separating central ideas from minor details and writing a concise 2–3 sentence summary without personal opinions." }
     };
+
+    let filteredRosterCache = [];
+
+    function loadSelectedRosterStudent() {
+      const idx = document.getElementById("roster-student-select").value;
+      if (idx === "") return;
+      const entry = filteredRosterCache[Number(idx)];
+      if (!entry) return;
+      const s = entry.s;
+
+      document.getElementById("student-name").value = s.name || "";
+      if (s.grade) {
+        const gradeSel = document.getElementById("grade");
+        const match = Array.from(gradeSel.options).find(o => o.text.toLowerCase().includes(String(s.grade).toLowerCase()));
+        if (match) gradeSel.value = match.value;
+      }
+
+      // Populate any saved IEP goals from the Hub roster
+      const goalsBox = document.getElementById("added-goals");
+      if (Array.isArray(s.goals) && s.goals.length) {
+        goalsBox.innerHTML = "";
+        s.goals.forEach(g => {
+          const text = typeof g === "string" ? g : (g.text || "");
+          const type = typeof g === "string" ? "IEP Goal" : (g.checkType && g.checkType !== "custom" ? g.checkType : "IEP Goal");
+          if (!text) return;
+          const div = document.createElement("div");
+          div.className = "goal-item";
+          div.innerHTML = `<div><strong>${type}:</strong> ${text}</div><button type="button" class="btn btn-outline no-print" onclick="this.parentElement.remove()">Remove</button>`;
+          goalsBox.appendChild(div);
+        });
+      }
+    }
 
     function renderChecklist() {
       const type = document.getElementById("meeting-type").value;
@@ -554,6 +594,7 @@
     }
 
     document.getElementById("sign-date").value = new Date().toISOString().split("T")[0];
+
     // Apply white-label settings from config.js
     if (window.SCHOOL_CONFIG) {
       const cfg = window.SCHOOL_CONFIG;
@@ -581,6 +622,19 @@
         accItem.innerHTML = cfg.accommodations.map(a => `<option>${a}</option>`).join("");
       }
     }
+
+    // Mount shared roster filter bar
+    if (typeof window.mountRosterFilter === "function") {
+      window.mountRosterFilter("roster-filter-bar", (filtered) => {
+        filteredRosterCache = filtered;
+        const sel = document.getElementById("roster-student-select");
+        sel.innerHTML = filtered.length
+          ? '<option value="">-- Select a student to auto-fill --</option>' +
+            filtered.map(({ s }, i) => `<option value="${i}">${s.name}${s.grade ? " (" + s.grade + ")" : ""}${s.caseManager ? " — " + s.caseManager : ""}</option>`).join("")
+          : '<option value="">No matching students</option>';
+      });
+    }
+
     renderChecklist();
     recommendDates();
     renderAccLogs();

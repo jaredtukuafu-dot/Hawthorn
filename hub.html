@@ -8,7 +8,6 @@
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
     header { background: #4c1d95; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
     header h1 { margin: 0; font-size: 18px; }
-    .badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
     nav { background: #3b0764; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
     nav a { color: #e9d5ff; text-decoration: none; font-weight: 600; }
     nav a:hover, nav a.active { color: #fff; text-decoration: underline; }
@@ -22,12 +21,11 @@
     .tool-link p { margin: 0; font-size: 12px; color: #475569; line-height: 1.4; }
     .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     input, select, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; background: #fff; color: #0f172a; }
-    .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; }
     .btn-primary { background: #4c1d95; color: #fff; }
     .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
     .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
     .roster-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; background: #fff; }
-    .roster-item.active { background: #f5f3ff; border-color: #4c1d95; }
     .student-name-btn { background: none; border: none; padding: 0; font-size: 15px; font-weight: 700; color: #4c1d95; cursor: pointer; text-decoration: underline; font-family: inherit; }
     .student-name-btn:hover { color: #3b0764; }
     .goal-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -58,7 +56,6 @@
 
   <header id="page-header">
     <h1 id="page-title">Hawthorn Academy — Staff Hub</h1>
-    <span class="badge" id="active-badge">ACTIVE: JANE DOE</span>
   </header>
 
   <nav id="page-nav">
@@ -93,7 +90,7 @@
     <div class="card">
       <h2>Student Roster &amp; Transfer Import</h2>
       <p style="font-size:13px; color:#475569; margin-top:0;">
-        Upload a transfer IEP PDF to auto-extract the <strong>Name</strong>, <strong>School</strong>, <strong>IEP Summary</strong>, and <strong>Goals</strong> (with automatic OCR for scanned PDFs), assign a <strong>Case Manager</strong>, and click <strong>+ Add Student</strong>. Click any student's name to view their summary and PDF.
+        Upload a transfer IEP PDF to auto-extract the <strong>Name</strong>, <strong>School</strong>, <strong>IEP Summary</strong>, and <strong>Goals</strong> (with automatic OCR for scanned PDFs), assign a <strong>Case Manager</strong>, and click <strong>+ Add Student</strong>. Click any student's name to view their summary and PDF, or jump straight to their <strong>Progress Center</strong> or <strong>IEP Builder</strong>.
       </p>
 
       <div class="form-row">
@@ -168,8 +165,9 @@
         </div>
       </div>
 
-      <div style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end;">
-        <button type="button" id="modal-active-btn" class="btn btn-primary">Set Active &amp; Open Progress Center</button>
+      <div style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <a id="modal-iep-link" class="btn btn-outline" href="iep-builder.html">Open in IEP Builder</a>
+        <a id="modal-progress-link" class="btn btn-primary" href="scan.html">Open in Progress Center</a>
       </div>
     </div>
   </div>
@@ -177,7 +175,6 @@
   <script>
     const cfg = window.SCHOOL_CONFIG || {};
     const ROSTER_KEY = "hawthorn_roster_v1";
-    const ACTIVE_KEY = "hawthorn_active_student";
     const pdfUrls = {};
     let pendingPdfUrl = "";
 
@@ -226,17 +223,11 @@
       }));
     }
 
-    function updateActiveBadge() {
-      const active = localStorage.getItem(ACTIVE_KEY) || "Jane Doe";
-      document.getElementById("active-badge").textContent = `ACTIVE: ${active.toUpperCase()}`;
-    }
-
     function renderRoster(filteredItems) {
       const list = document.getElementById("roster-list");
       const items = Array.isArray(filteredItems)
         ? filteredItems
         : getRoster().map((s, idx) => ({ s, idx }));
-      const activeName = localStorage.getItem(ACTIVE_KEY) || "";
 
       if (!items.length) {
         list.innerHTML = '<p style="font-size:13px; color:#64748b; margin:8px 0 0;">No matching students found.</p>';
@@ -248,8 +239,9 @@
         const pills = goals.map(g =>
           `<span class="goal-pill" title="${(g.text || "").replace(/"/g, '&quot;')}">${g.checkType !== "custom" ? "[" + g.checkType + "] " : ""}${(g.text || "").slice(0, 60)}${(g.text || "").length > 60 ? "…" : ""}</span>`
         ).join("");
+        const encodedName = encodeURIComponent(s.name || "");
         return `
-          <div class="roster-item ${s.name === activeName ? "active" : ""}">
+          <div class="roster-item">
             <div style="flex:1; min-width:220px;">
               <button type="button" class="student-name-btn" onclick="openModal(${idx})">${s.name}</button>
               <div style="font-size:12px; color:#475569; margin-top:2px;">
@@ -257,8 +249,9 @@
               </div>
               ${pills ? `<div class="goal-pills">${pills}</div>` : ""}
             </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <button type="button" class="btn btn-outline" onclick="setActiveStudent('${s.name.replace(/'/g, "\\'")}')">Set Active</button>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <a class="btn btn-primary" href="scan.html?student=${encodedName}">Progress Center</a>
+              <a class="btn btn-outline" href="iep-builder.html?student=${encodedName}">IEP Builder</a>
               <button type="button" class="btn btn-danger" onclick="removeStudent(${idx})">Remove</button>
             </div>
           </div>`;
@@ -294,7 +287,6 @@
 
       roster.push(student);
       saveRoster(roster);
-      setActiveStudent(name);
 
       document.getElementById("new-stu-name").value = "";
       document.getElementById("new-stu-grade").value = "";
@@ -314,12 +306,6 @@
     function clearRoster() {
       if (!confirm("Clear all students from this browser's roster?")) return;
       localStorage.removeItem(ROSTER_KEY);
-      refreshRosterView();
-    }
-
-    function setActiveStudent(name) {
-      localStorage.setItem(ACTIVE_KEY, name);
-      updateActiveBadge();
       refreshRosterView();
     }
 
@@ -350,10 +336,9 @@
         pdfSection.style.display = "none";
       }
 
-      document.getElementById("modal-active-btn").onclick = () => {
-        setActiveStudent(s.name);
-        window.location.href = "scan.html";
-      };
+      const encodedName = encodeURIComponent(s.name || "");
+      document.getElementById("modal-iep-link").href = `iep-builder.html?student=${encodedName}`;
+      document.getElementById("modal-progress-link").href = `scan.html?student=${encodedName}`;
 
       document.getElementById("iep-modal").classList.add("open");
     }
@@ -462,7 +447,6 @@
       }
     }
 
-    updateActiveBadge();
     refreshRosterView();
   </script>
 </body>

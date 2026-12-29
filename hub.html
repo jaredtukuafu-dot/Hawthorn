@@ -32,13 +32,13 @@
     .student-name-btn:hover { color: #3b0764; }
     .goal-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .goal-pill { background: #e2e8f0; color: #1e293b; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
-    .csv-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+    .csv-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; justify-content: center; align-items: center; padding: 16px; z-index: 999; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { background: #fff; border-radius: 12px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .modal-card { background: #fff; border-radius: 12px; max-width: 640px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
     .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px; }
     .modal-header h3 { margin: 0; font-size: 18px; color: #4c1d95; }
-    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 13px; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 13px; }
     .summary-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; margin-top: 6px; }
   </style>
   <script src="config.js"></script>
@@ -88,9 +88,8 @@
     <div class="card">
       <h2>Student Roster &amp; Transfer Import</h2>
       <p style="font-size:13px; color:#475569; margin-top:0;">
-        Click any student's name to view their <strong>IEP Summary</strong> and <strong>Case Manager</strong>.
-        Upload a <strong>CSV</strong> or one/more text-based <strong>IEP Summary PDFs</strong>.
-        CSV columns: <code>Name, Grade, Previous School, Goals, Case Manager, IEP Summary</code> (separate multiple goals with <code>|</code>).
+        Click any student's name to view their <strong>Case Manager</strong>, <strong>Eligibility</strong>, <strong>Dates</strong>, <strong>Goals</strong>, and <strong>Accommodations</strong>.
+        Upload one or more <strong>IEP Summary PDFs</strong> or a <strong>CSV</strong>.
       </p>
 
       <div class="form-row">
@@ -108,11 +107,14 @@
       </div>
 
       <div class="csv-box">
-        <label for="roster-file" style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:6px;">
-          Or Import Transfer Roster (CSV or IEP Summary PDF)
-        </label>
-        <input type="file" id="roster-file" accept=".csv,text/csv,.pdf,application/pdf" multiple onchange="importRosterFile(event)" />
-        <span id="csv-msg" style="font-size:12px; font-weight:600; color:#059669; margin-left:8px;"></span>
+        <div>
+          <label for="roster-file" style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:6px;">
+            Import Transfer Roster (IEP Summary PDF or CSV)
+          </label>
+          <input type="file" id="roster-file" accept=".csv,text/csv,.pdf,application/pdf" multiple onchange="importRosterFile(event)" />
+          <span id="csv-msg" style="font-size:12px; font-weight:600; color:#059669; margin-left:8px;"></span>
+        </div>
+        <button type="button" class="btn btn-danger" onclick="clearRoster()">Clear Roster</button>
       </div>
 
       <div id="roster-list"></div>
@@ -131,13 +133,16 @@
         <div><strong>Grade:</strong> <span id="modal-grade">—</span></div>
         <div><strong>Case Manager:</strong> <span id="modal-cm">—</span></div>
         <div><strong>School:</strong> <span id="modal-school">—</span></div>
+        <div><strong>Eligibility:</strong> <span id="modal-elig">—</span></div>
+        <div><strong>AR Due Date:</strong> <span id="modal-ar">—</span></div>
+        <div><strong>Re-Eval Due:</strong> <span id="modal-reeval">—</span></div>
       </div>
       <div style="margin-bottom:14px;">
         <strong style="font-size:13px; color:#334155;">IEP Goals</strong>
         <div id="modal-goals" class="goal-pills"></div>
       </div>
       <div>
-        <strong style="font-size:13px; color:#334155;">IEP Summary / Accommodations</strong>
+        <strong style="font-size:13px; color:#334155;">IEP Summary / Accommodations / Strengths</strong>
         <div id="modal-summary" class="summary-box">No IEP summary added yet.</div>
       </div>
       <div style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end;">
@@ -173,6 +178,9 @@
         grade: "",
         previousSchool: "",
         caseManager: "",
+        eligibility: "",
+        arDue: "",
+        reEvalDue: "",
         summary: "",
         goals: ["Two-Step Equations"]
       }));
@@ -190,6 +198,14 @@
       localStorage.setItem("hawthorn_active_student", name);
     }
 
+    function clearRoster() {
+      if (!confirm("Clear all saved students and reset to default?")) return;
+      localStorage.removeItem(STUDENT_KEY);
+      localStorage.removeItem("hawthorn_active_student");
+      document.getElementById("csv-msg").textContent = "Roster cleared.";
+      renderRoster();
+    }
+
     function renderRoster() {
       const list = loadStudents();
       const active = getActive();
@@ -198,7 +214,7 @@
 
       const container = document.getElementById("roster-list");
       if (!list.length) {
-        container.innerHTML = '<p style="font-size:13px; color:#64748b; text-align:center;">No students in roster yet. Add one above or upload a CSV/PDF.</p>';
+        container.innerHTML = '<p style="font-size:13px; color:#64748b; text-align:center;">No students in roster yet. Add one above or upload an IEP Summary PDF/CSV.</p>';
         return;
       }
 
@@ -235,6 +251,9 @@
       document.getElementById("modal-grade").textContent = s.grade || "—";
       document.getElementById("modal-cm").textContent = s.caseManager || "Unassigned";
       document.getElementById("modal-school").textContent = s.previousSchool || "—";
+      document.getElementById("modal-elig").textContent = s.eligibility || "—";
+      document.getElementById("modal-ar").textContent = s.arDue || "—";
+      document.getElementById("modal-reeval").textContent = s.reEvalDue || "—";
       document.getElementById("modal-goals").innerHTML = normalizeGoals(s).map(g => `<span class="goal-pill">${g}</span>`).join("");
       document.getElementById("modal-summary").textContent = s.summary || "No IEP summary or accommodations added yet.";
       document.getElementById("modal-active-btn").onclick = () => {
@@ -259,6 +278,9 @@
         grade: document.getElementById("new-stu-grade").value.trim(),
         previousSchool: document.getElementById("new-stu-school").value.trim(),
         caseManager: document.getElementById("new-stu-cm").value.trim(),
+        eligibility: "",
+        arDue: "",
+        reEvalDue: "",
         summary: document.getElementById("new-stu-summary").value.trim(),
         goal: goals[0],
         goals
@@ -297,11 +319,14 @@
       let pdfCount = 0;
 
       for (const file of files) {
-        if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
+        const lowerName = file.name.toLowerCase();
+        if (lowerName.endsWith(".pdf") || file.type === "application/pdf") {
           await importIEPPDF(file);
           pdfCount++;
-        } else {
+        } else if (lowerName.endsWith(".csv") || file.type === "text/csv") {
           importRosterCSV({ target: { files: [file], value: "" } });
+        } else {
+          alert(`Unsupported file: ${file.name}. Please upload a .csv or .pdf file.`);
         }
       }
       if (pdfCount) msg.textContent = `Parsed ${pdfCount} IEP PDF(s)!`;
@@ -322,7 +347,7 @@
         fullText += content.items.map(it => it.str).join(" ") + "\n";
       }
 
-      const get = (re) => (fullText.match(re)?.[1] || "").trim();
+      const get = (re) => (fullText.match(re)?.[1] || "").replace(/\s+/g, " ").trim();
       const rawName = get(/Student Name:\s*([^\n]+?)(?:\s+IEP Date:|\s+Gender:|$)/i);
       if (!rawName) return;
 
@@ -336,40 +361,40 @@
 
       const grade = get(/Grade Placement:\s*(\d+(?:st|nd|rd|th))/i);
       const caseManager = get(/Case Manager:\s*([A-Za-z\s.'-]+?)(?:\s+Home Phone:|\s+Work Phone:|$)/i);
-      const school = get(/Home School:\s*([^\n]+?)(?:\s+Serving School:|$)/i);
+      const school = get(/Home School:\s*([^\n]+?)(?:\s+Serving School:|\s+Campus|$)/i);
       const eligibility = get(/Primary Eligibility:\s*([^|\n]+?)(?:\s+Re-Eval|\s+AR Due|$)/i);
       const arDue = get(/AR Due Date:\s*(\d{2}\/\d{2}\/\d{4})/i);
+      const reEvalDue = get(/Re-Eval Due Date:\s*(\d{2}\/\d{2}\/\d{4})/i);
+      const strengths = get(/Student Strengths:\s*([\s\S]+?)(?=Goals and Objectives|Goal Type:|$)/i);
+      const accommodations = get(/Program Modification or Supports\s*([\s\S]+?)(?=Student:|Assessments|$)/i);
 
       const goalMatches = [...fullText.matchAll(/Goal Type:\s*([A-Za-z\s]+?)(?=\s+\d+[A-Z]?:|\s+Service|$)/gi)]
         .map(m => m[1].trim())
         .filter(Boolean);
       const goals = goalMatches.length ? [...new Set(goalMatches)] : ["General IEP Goal"];
 
-      const summaryParts = [];
-      if (eligibility) summaryParts.push(`Eligibility: ${eligibility}`);
-      if (arDue) summaryParts.push(`AR Due: ${arDue}`);
-      const summary = summaryParts.join(" | ") || "Imported from IEP Summary PDF.";
+      const summaryLines = [];
+      if (strengths) summaryLines.push(`Strengths:\n${strengths}`);
+      if (accommodations) summaryLines.push(`Accommodations / Supports:\n${accommodations}`);
+      const summary = summaryLines.join("\n\n") || "Imported from IEP Summary PDF.";
 
       const list = loadStudents();
       const existing = list.find(s => s.name.toLowerCase() === displayName.toLowerCase());
-      if (existing) {
-        existing.grade = grade || existing.grade;
-        existing.previousSchool = school || existing.previousSchool;
-        existing.caseManager = caseManager || existing.caseManager;
-        existing.goals = goals;
-        existing.goal = goals[0];
-        existing.summary = summary;
-      } else {
-        list.push({
-          name: displayName,
-          grade,
-          previousSchool: school,
-          caseManager,
-          goals,
-          goal: goals[0],
-          summary
-        });
-      }
+      const entry = {
+        name: displayName,
+        grade: grade || existing?.grade || "",
+        previousSchool: school || existing?.previousSchool || "",
+        caseManager: caseManager || existing?.caseManager || "",
+        eligibility: eligibility || existing?.eligibility || "",
+        arDue: arDue || existing?.arDue || "",
+        reEvalDue: reEvalDue || existing?.reEvalDue || "",
+        goals,
+        goal: goals[0],
+        summary
+      };
+
+      if (existing) Object.assign(existing, entry);
+      else list.push(entry);
 
       storeStudents(list);
       renderRoster();
@@ -380,7 +405,12 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        const lines = ev.target.result.split(/\r?\n/).filter(l => l.trim());
+        const raw = ev.target.result || "";
+        if (raw.startsWith("%PDF") || raw.includes("\u0000")) {
+          document.getElementById("csv-msg").textContent = "Error: PDF detected — please use the PDF importer.";
+          return;
+        }
+        const lines = raw.split(/\r?\n/).filter(l => l.trim());
         if (!lines.length) return;
         const list = loadStudents();
         let added = 0;
@@ -389,7 +419,7 @@
           const cols = parseCSVLine(line);
           if (idx === 0 && cols[0].toLowerCase().includes("name")) return;
           const name = cols[0];
-          if (!name) return;
+          if (!name || name.startsWith("%PDF")) return;
           const goalsRaw = cols[3] || "Two-Step Equations";
           const goals = goalsRaw.split("|").map(g => g.trim()).filter(Boolean);
           const caseManager = cols[4] || "";
@@ -410,6 +440,9 @@
               goal: goals[0],
               goals,
               caseManager,
+              eligibility: "",
+              arDue: "",
+              reEvalDue: "",
               summary
             });
             added++;

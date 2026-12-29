@@ -42,6 +42,7 @@
     .summary-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; margin-top: 6px; }
   </style>
   <script src="config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 
@@ -88,6 +89,7 @@
       <h2>Student Roster &amp; Transfer Import</h2>
       <p style="font-size:13px; color:#475569; margin-top:0;">
         Click any student's name to view their <strong>IEP Summary</strong> and <strong>Case Manager</strong>.
+        Upload a <strong>CSV</strong> or one/more text-based <strong>IEP Summary PDFs</strong>.
         CSV columns: <code>Name, Grade, Previous School, Goals, Case Manager, IEP Summary</code> (separate multiple goals with <code>|</code>).
       </p>
 
@@ -106,10 +108,10 @@
       </div>
 
       <div class="csv-box">
-        <label for="roster-csv" style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:6px;">
-          Or Import Transfer Roster (CSV)
+        <label for="roster-file" style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:6px;">
+          Or Import Transfer Roster (CSV or IEP Summary PDF)
         </label>
-        <input type="file" id="roster-csv" accept=".csv,text/csv" onchange="importRosterCSV(event)" />
+        <input type="file" id="roster-file" accept=".csv,text/csv,.pdf,application/pdf" multiple onchange="importRosterFile(event)" />
         <span id="csv-msg" style="font-size:12px; font-weight:600; color:#059669; margin-left:8px;"></span>
       </div>
 
@@ -196,7 +198,7 @@
 
       const container = document.getElementById("roster-list");
       if (!list.length) {
-        container.innerHTML = '<p style="font-size:13px; color:#64748b; text-align:center;">No students in roster yet. Add one above or upload a CSV.</p>';
+        container.innerHTML = '<p style="font-size:13px; color:#64748b; text-align:center;">No students in roster yet. Add one above or upload a CSV/PDF.</p>';
         return;
       }
 
@@ -286,6 +288,91 @@
       }
       out.push(cur.trim());
       return out;
+    }
+
+    async function importRosterFile(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const msg = document.getElementById("csv-msg");
+      let pdfCount = 0;
+
+      for (const file of files) {
+        if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
+          await importIEPPDF(file);
+          pdfCount++;
+        } else {
+          importRosterCSV({ target: { files: [file], value: "" } });
+        }
+      }
+      if (pdfCount) msg.textContent = `Parsed ${pdfCount} IEP PDF(s)!`;
+      e.target.value = "";
+    }
+
+    async function importIEPPDF(file) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      let fullText = "";
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        fullText += content.items.map(it => it.str).join(" ") + "\n";
+      }
+
+      const get = (re) => (fullText.match(re)?.[1] || "").trim();
+      const rawName = get(/Student Name:\s*([^\n]+?)(?:\s+IEP Date:|\s+Gender:|$)/i);
+      if (!rawName) return;
+
+      // Convert "Last, First Middle" -> "First L." for FERPA-safe display
+      let displayName = rawName;
+      if (rawName.includes(",")) {
+        const [last, rest] = rawName.split(",").map(s => s.trim());
+        const first = rest.split(/\s+/)[0];
+        displayName = `${first} ${last[0]}.`;
+      }
+
+      const grade = get(/Grade Placement:\s*(\d+(?:st|nd|rd|th))/i);
+      const caseManager = get(/Case Manager:\s*([A-Za-z\s.'-]+?)(?:\s+Home Phone:|\s+Work Phone:|$)/i);
+      const school = get(/Home School:\s*([^\n]+?)(?:\s+Serving School:|$)/i);
+      const eligibility = get(/Primary Eligibility:\s*([^|\n]+?)(?:\s+Re-Eval|\s+AR Due|$)/i);
+      const arDue = get(/AR Due Date:\s*(\d{2}\/\d{2}\/\d{4})/i);
+
+      const goalMatches = [...fullText.matchAll(/Goal Type:\s*([A-Za-z\s]+?)(?=\s+\d+[A-Z]?:|\s+Service|$)/gi)]
+        .map(m => m[1].trim())
+        .filter(Boolean);
+      const goals = goalMatches.length ? [...new Set(goalMatches)] : ["General IEP Goal"];
+
+      const summaryParts = [];
+      if (eligibility) summaryParts.push(`Eligibility: ${eligibility}`);
+      if (arDue) summaryParts.push(`AR Due: ${arDue}`);
+      const summary = summaryParts.join(" | ") || "Imported from IEP Summary PDF.";
+
+      const list = loadStudents();
+      const existing = list.find(s => s.name.toLowerCase() === displayName.toLowerCase());
+      if (existing) {
+        existing.grade = grade || existing.grade;
+        existing.previousSchool = school || existing.previousSchool;
+        existing.caseManager = caseManager || existing.caseManager;
+        existing.goals = goals;
+        existing.goal = goals[0];
+        existing.summary = summary;
+      } else {
+        list.push({
+          name: displayName,
+          grade,
+          previousSchool: school,
+          caseManager,
+          goals,
+          goal: goals[0],
+          summary
+        });
+      }
+
+      storeStudents(list);
+      renderRoster();
     }
 
     function importRosterCSV(e) {

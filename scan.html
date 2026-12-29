@@ -329,17 +329,55 @@
       renderLogs();
     }
 
+    function getProblemCountFromGoal(studentName, goalType) {
+      let roster = [];
+      try { roster = JSON.parse(localStorage.getItem("hawthorn_roster_v1") || "[]"); }
+      catch { roster = []; }
+
+      const student = roster.find(s => (s.name || "").toLowerCase() === (studentName || "").toLowerCase());
+      if (!student || !Array.isArray(student.goals)) return 5;
+
+      const matchingGoal = student.goals.find(g => {
+        const type = typeof g === "string" ? "" : (g.checkType || "");
+        return type === goalType;
+      });
+      const goalText = matchingGoal
+        ? (typeof matchingGoal === "string" ? matchingGoal : matchingGoal.text || "")
+        : "";
+
+      if (!goalText) return 5;
+
+      const patterns = [
+        /given\s+(\d{1,2})\s+(?:or more\s+)?[a-z0-9\- ]*?(?:problem|equation|question|item|trial|word problem|sentence)/i,
+        /answer\s+(\d{1,2})\s+(?:comprehension\s+)?question/i,
+        /(\d{1,2})\s+(?:or more\s+)?(?:two-step|multi-digit|double-digit|word|math)?\s*(?:problem|equation|question)/i
+      ];
+
+      for (const rx of patterns) {
+        const m = goalText.match(rx);
+        if (m && Number(m[1]) >= 1 && Number(m[1]) <= 30) {
+          return Number(m[1]);
+        }
+      }
+      return 5;
+    }
+
     function generateCheck() {
       const goalType = document.getElementById("on-goal").value;
       const student = document.getElementById("on-student").value;
+      const problemCount = getProblemCountFromGoal(student, goalType);
       const box = document.getElementById("quiz-container");
       document.getElementById("print-header").innerHTML =
-        `<strong>${student}</strong> — ${GOAL_LABELS[goalType] || goalType} | Date: ${new Date().toLocaleDateString()}`;
+        `<strong>${student}</strong> — ${GOAL_LABELS[goalType] || goalType} (${problemCount} problems from IEP goal) | Date: ${new Date().toLocaleDateString()}`;
 
       if (goalType === "ela_comp") {
         const p = ELA_PASSAGES[0];
         currentQuiz = p.questions.map(item => ({ type: "mc", ...item }));
+        const note = problemCount !== p.questions.length
+          ? `<p style="font-size:12px; color:#64748b; margin-top:0;"><em>Note: IEP goal specifies ${problemCount} questions; this passage includes ${p.questions.length}.</em></p>`
+          : "";
         box.innerHTML = `
+          ${note}
           <div class="passage-box"><strong>${p.title}</strong>\n\n${p.text}</div>
           ${p.questions.map((item, i) => `
             <div class="quiz-item">
@@ -367,7 +405,7 @@
       }
 
       currentQuiz = [];
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < problemCount; i++) {
         if (goalType === "2step") {
           const a = rand(2, 9), x = rand(1, 12), b = rand(1, 15);
           currentQuiz.push({ type: "math", prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x });

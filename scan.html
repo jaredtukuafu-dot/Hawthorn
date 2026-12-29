@@ -67,7 +67,7 @@
 
   <header>
     <h1 id="page-title">Hawthorn Academy — Progress Check Center</h1>
-    <span class="badge">DEMO MODE • DEFAULT: JANE DOE</span>
+    <span class="badge" id="active-badge">DEMO MODE • DEFAULT: JANE DOE</span>
   </header>
 
   <nav id="page-nav">
@@ -92,8 +92,8 @@
         <h2>Generate &amp; Submit Progress Check (Auto-Graded)</h2>
         <div class="grid">
           <div>
-            <label for="on-student">Student (Defaults to Jane Doe)</label>
-            <input type="text" id="on-student" value="Jane Doe" />
+            <label for="on-student">Student (Synced from Hub)</label>
+            <input type="text" id="on-student" list="student-roster" value="Jane Doe" />
           </div>
           <div>
             <label for="on-goal">IEP Math Goal</label>
@@ -120,8 +120,8 @@
         </p>
         <div class="grid">
           <div>
-            <label for="qr-student">Student (Defaults to Jane Doe)</label>
-            <input type="text" id="qr-student" value="Jane Doe" oninput="generatePhoneQR()" />
+            <label for="qr-student">Student (Synced from Hub)</label>
+            <input type="text" id="qr-student" list="student-roster" value="Jane Doe" oninput="generatePhoneQR()" />
           </div>
           <div>
             <label for="qr-goal">IEP Goal Type</label>
@@ -156,8 +156,8 @@
 
         <div class="grid" style="margin-top:14px;">
           <div>
-            <label for="ph-student">Student (Defaults to Jane Doe)</label>
-            <input type="text" id="ph-student" value="Jane Doe" />
+            <label for="ph-student">Student (Synced from Hub)</label>
+            <input type="text" id="ph-student" list="student-roster" value="Jane Doe" />
           </div>
           <div>
             <label for="ph-goal">IEP Goal Type</label>
@@ -195,8 +195,8 @@
         <h2>Schedule Pull-Out Progress Check (Notify Gen Ed Teacher)</h2>
         <div class="grid">
           <div>
-            <label for="sc-student">Student (Defaults to Jane Doe)</label>
-            <input type="text" id="sc-student" value="Jane Doe" />
+            <label for="sc-student">Student (Synced from Hub)</label>
+            <input type="text" id="sc-student" list="student-roster" value="Jane Doe" />
           </div>
           <div>
             <label for="sc-gened">Gen Ed Teacher Email / Name</label>
@@ -272,6 +272,8 @@
     </div>
 
   </div>
+
+  <datalist id="student-roster"></datalist>
 
   <script>
     const LOG_KEY = "hawthorn_progress_logs_v2";
@@ -489,8 +491,31 @@
       if (cfg.navColor) document.getElementById("page-nav").style.background = cfg.navColor;
     }
 
+    // Sync student roster & active student from config.js / hub.html
+    const roster = typeof window.getStudents === "function"
+      ? window.getStudents()
+      : (window.SCHOOL_CONFIG?.students || ["Jane Doe"]).map(name => ({ name, grade: "", goal: "" }));
+
+    const activeStu = typeof window.getActiveStudent === "function"
+      ? window.getActiveStudent()
+      : (roster[0]?.name || "Jane Doe");
+
+    document.getElementById("student-roster").innerHTML = roster
+      .map(s => `<option value="${typeof s === "string" ? s : s.name}"></option>`)
+      .join("");
+
+    const badge = document.getElementById("active-badge");
+    if (badge) badge.textContent = `ACTIVE: ${activeStu.toUpperCase()}`;
+
+    const urlParams = new URLSearchParams(window.location.search);
+
+    ["on-student", "qr-student", "ph-student", "sc-student"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !urlParams.get("student")) el.value = activeStu;
+    });
+
     function generatePhoneQR() {
-      const student = document.getElementById("qr-student").value.trim() || "Jane Doe";
+      const student = document.getElementById("qr-student").value.trim() || activeStu;
       const goal = document.getElementById("qr-goal").value;
       const base = window.location.origin + window.location.pathname;
       const url = `${base}?mode=photo&student=${encodeURIComponent(student)}&goal=${encodeURIComponent(goal)}`;
@@ -500,7 +525,6 @@
       new QRCode(box, { text: url, width: 140, height: 140 });
     }
 
-    const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("mode") === "photo") {
       document.body.classList.add("phone-mode");
       const photoTabBtn = document.querySelectorAll(".tab-btn")[1];

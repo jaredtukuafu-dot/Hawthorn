@@ -47,6 +47,8 @@
     .notice-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
     .work-details summary { cursor: pointer; color: #4c1d95; font-weight: 700; font-size: 12px; }
     .work-details-body { white-space: pre-wrap; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-top: 6px; }
+    #print-header { display: none; }
+
     body.phone-mode header,
     body.phone-mode nav,
     body.phone-mode .tabs,
@@ -63,6 +65,18 @@
       width: 100%;
       padding: 14px;
       font-size: 16px;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      header, nav, .tabs, #qr-card, .btn, #history-card, #tab-online .grid, #tab-photo, #tab-schedule { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .card h2 { display: none; }
+      .quiz-item { background: #fff; border: 1px solid #999; page-break-inside: avoid; }
+      .work-input { border: none; border-bottom: 1px solid #999; min-height: 70px; resize: none; }
+      .quiz-item input[type="number"] { border: none; border-bottom: 1px solid #000; width: 120px; }
+      #print-header { display: block !important; margin-bottom: 16px; border-bottom: 2px solid #000; padding-bottom: 8px; font-size: 14px; }
     }
   </style>
   <script src="config.js"></script>
@@ -109,9 +123,15 @@
               <option value="ela_write">English: Written Expression / Summary</option>
             </select>
           </div>
-          <div style="display:flex; align-items:flex-end;">
+          <div style="display:flex; align-items:flex-end; gap:8px;">
             <button type="button" class="btn btn-primary" onclick="generateOnlineCheck()">Generate Check</button>
+            <button type="button" class="btn btn-outline" onclick="printCurrentCheck()">Print Worksheet</button>
           </div>
+        </div>
+        <div id="print-header">
+          <strong id="print-student-name">Name: ____________</strong> &nbsp;|&nbsp;
+          <strong>Date:</strong> ____________ &nbsp;|&nbsp;
+          <span id="print-goal-name"></span>
         </div>
         <div id="quiz-area"></div>
       </div>
@@ -260,7 +280,7 @@
     </div>
 
     <!-- SHARED IEP GOAL TRACKING DASHBOARD (ALWAYS VISIBLE) -->
-    <div class="card">
+    <div class="card" id="history-card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <h2 style="margin:0; border:none; padding:0;">IEP Goal Tracking History</h2>
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -323,6 +343,18 @@
       const onSel = document.getElementById("on-student");
       if (onSel) onSel.value = val;
       renderLogs();
+    }
+
+    function printCurrentCheck() {
+      if (!document.getElementById("quiz-area").innerHTML.trim()) {
+        alert("Click 'Generate Check' first so there is a worksheet to print.");
+        return;
+      }
+      const stu = document.getElementById("on-student").value || "Jane Doe";
+      const goal = document.getElementById("on-goal").selectedOptions[0].text;
+      document.getElementById("print-student-name").textContent = `Name: ${stu}`;
+      document.getElementById("print-goal-name").textContent = `Goal: ${goal}`;
+      window.print();
     }
 
     function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }

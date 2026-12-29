@@ -248,4 +248,20 @@ function mountGlobalStudentSwitcher() {
 
   if (badge) {
     badge.replaceWith(wrap);
-  } else {
+  } else if (header) {
+    header.appendChild(wrap);
+  }
+}
+
+window.refreshGlobalStudentSwitcher = function () {
+  const cmSelect = document.getElementById("global-casemanager-select");
+  if (cmSelect) populateCaseManagerOptions(cmSelect);
+  const select = document.getElementById("global-student-select");
+  if (select) populateSwitcherOptions(select);
+};
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mountGlobalStudentSwitcher);
+} else {
+  mountGlobalStudentSwitcher();
+}

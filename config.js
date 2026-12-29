@@ -30,3 +30,29 @@ window.SCHOOL_CONFIG = {
     "Student B (8th)"
   ]
 };
+
+// Shared Student Roster & IEP Sync across all Hawthorn pages
+window.STUDENT_KEY = "hawthorn_roster_v1";
+
+window.getStudents = function () {
+  const saved = JSON.parse(localStorage.getItem(window.STUDENT_KEY) || "null");
+  if (Array.isArray(saved) && saved.length) return saved;
+  return (window.SCHOOL_CONFIG?.students || ["Jane Doe"]).map(name => ({
+    name,
+    grade: "",
+    previousSchool: "",
+    goals: ["Two-Step Equations"]
+  }));
+};
+
+window.saveStudents = function (list) {
+  localStorage.setItem(window.STUDENT_KEY, JSON.stringify(list));
+};
+
+window.setActiveStudent = function (name) {
+  localStorage.setItem("hawthorn_active_student", name);
+};
+
+window.getActiveStudent = function () {
+  return localStorage.getItem("hawthorn_active_student") || window.getStudents()[0]?.name || "Jane Doe";
+};

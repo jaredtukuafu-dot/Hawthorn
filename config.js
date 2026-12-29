@@ -22,5 +22,11 @@ window.SCHOOL_CONFIG = {
     "Visual Representations / Manipulatives",
     "Scratch Paper",
     "Hard Copy of Guided Notes"
+  ],
+  // Add or remove students here (use initials/codes on public repos for FERPA)
+  students: [
+    "Jane Doe",
+    "Student A (7th)",
+    "Student B (8th)"
   ]
 };

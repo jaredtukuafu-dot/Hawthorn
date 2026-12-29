@@ -207,9 +207,21 @@
             <input type="text" id="sc-room" value="SpEd Math Room" />
           </div>
         </div>
-        <div style="margin-top:12px;">
-          <label for="sc-email">Gen Ed Teacher Email</label>
-          <input type="email" id="sc-email" placeholder="teacher@school.org" />
+        <div class="grid" style="margin-top:12px;">
+          <div>
+            <label for="sc-teacher-pick">Quick-Pick Staff</label>
+            <select id="sc-teacher-pick" onchange="pickGenEdTeacher()">
+              <option value="">-- Select Teacher --</option>
+              <option value="nage@school.org">Ms. Nage</option>
+              <option value="aquinonez@school.org">Alex Quinonez</option>
+              <option value="ward@school.org">Ward (SpEd ELA)</option>
+              <option value="allen@school.org">Allen (EE SpEd)</option>
+            </select>
+          </div>
+          <div>
+            <label for="sc-email">Gen Ed Teacher Email</label>
+            <input type="email" id="sc-email" placeholder="teacher@school.org" oninput="updateSchedulePreview()" />
+          </div>
         </div>
         <div id="sc-preview" class="notice-box"></div>
         <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
@@ -356,6 +368,13 @@
       logs.unshift(entry);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
       renderLogs();
+
+      if (API_URL) {
+        fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "saveLog", log: entry })
+        }).catch(() => {});
+      }
     }
 
     function renderLogs() {
@@ -435,7 +454,6 @@
       const g = (goalText || "").toLowerCase();
       const criteria = [];
 
-      // Sentence count from goal (e.g., "3-4 sentence", "5 sentences", "2-3 sentence")
       const sentMatch = g.match(/(\d)\s*(?:[-–to]+\s*\d)?\s*sentence/i);
       const minSentences = sentMatch ? Number(sentMatch[1]) : 3;
 
@@ -674,8 +692,17 @@
       const goal = document.getElementById("ph-goal").value || "Handwritten Check";
       const score = document.getElementById("ph-score").value || "Logged";
       const pct = Number(document.getElementById("ph-pct").value || 0);
-      addLog({ date: new Date().toLocaleDateString(), student, goal, score, pct });
+      const notes = (document.getElementById("ph-notes").value || "").trim();
+      addLog({ date: new Date().toLocaleDateString(), student, goal, score, pct, notes });
       document.getElementById("ph-msg").textContent = `Saved handwritten check for ${student}!`;
+    }
+
+    function pickGenEdTeacher() {
+      const email = document.getElementById("sc-teacher-pick").value;
+      if (email) {
+        document.getElementById("sc-email").value = email;
+        updateSchedulePreview();
+      }
     }
 
     function updateSchedulePreview() {
@@ -721,6 +748,19 @@
       if (onSel) onSel.value = urlStudent;
       if (phSel) phSel.value = urlStudent;
       onStudentSelectChange();
+    }
+
+    // Pull latest progress check logs from Google Sheet
+    if (API_URL) {
+      fetch(`${API_URL}?action=getLogs`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.ok && Array.isArray(data.logs)) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data.logs));
+            renderLogs();
+          }
+        })
+        .catch(() => {});
     }
 
     if (typeof QRCode !== "undefined" && document.getElementById("qrcode")) {

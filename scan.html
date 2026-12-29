@@ -8,7 +8,6 @@
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
     header { background: #4c1d95; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
     header h1 { margin: 0; font-size: 18px; }
-    .badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
     nav { background: #3b0764; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
     nav a { color: #e9d5ff; text-decoration: none; font-weight: 600; }
     nav a:hover, nav a.active { color: #fff; text-decoration: underline; }
@@ -22,7 +21,7 @@
     .card h2 { margin-top: 0; font-size: 17px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; color: #0f172a; background: #fff; }
     .btn { padding: 9px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
     .btn-primary { background: #4c1d95; color: #fff; }
     .btn-green { background: #059669; color: #fff; }
@@ -33,7 +32,7 @@
     .quiz-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .quiz-item input[type="number"] { width: 110px; }
     .work-input { font-size: 13px; resize: vertical; background: #fff; }
-    .upload-box { border: 2px dashed #94a3b8; border-radius: 10px; padding: 18px; text-align: center; background: #f8fafc; cursor: pointer; }
+    .upload-box { border: 2px dashed #94a3b8; border-radius: 10px; padding: 18px; text-align: center; background: #f8fafc; cursor: pointer; display: block; }
     #preview-img { max-width: 100%; max-height: 260px; margin-top: 12px; border-radius: 8px; display: none; border: 1px solid #cbd5e1; }
     .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer; }
     .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
@@ -54,18 +53,8 @@
     body.phone-mode .tabs,
     body.phone-mode #qr-card { display: none !important; }
     body.phone-mode .container { max-width: 480px; margin: 0 auto; padding: 14px; }
-    body.phone-mode .upload-box {
-      display: block;
-      padding: 36px 20px;
-      border: 3px dashed #4c1d95;
-      background: #f5f3ff;
-      font-size: 18px;
-    }
-    body.phone-mode #ph-save-btn {
-      width: 100%;
-      padding: 14px;
-      font-size: 16px;
-    }
+    body.phone-mode .upload-box { padding: 36px 20px; border: 3px dashed #4c1d95; background: #f5f3ff; font-size: 18px; }
+    body.phone-mode #ph-save-btn { width: 100%; padding: 14px; font-size: 16px; }
 
     @media print {
       body { background: #fff; color: #000; }
@@ -111,7 +100,11 @@
         <div class="grid">
           <div>
             <label for="on-student">Student</label>
-            <select id="on-student" onchange="renderLogs()"></select>
+            <select id="on-student" onchange="renderLogs()">
+              <option value="Jane Doe">Jane Doe</option>
+              <option value="Student A (7th)">Student A (7th)</option>
+              <option value="Student B (8th)">Student B (8th)</option>
+            </select>
           </div>
           <div>
             <label for="on-goal">IEP Goal Type</label>
@@ -157,7 +150,11 @@
         <div class="grid">
           <div>
             <label for="qr-student">Student</label>
-            <select id="qr-student" onchange="generatePhoneQR()"></select>
+            <select id="qr-student" onchange="generatePhoneQR()">
+              <option value="Jane Doe">Jane Doe</option>
+              <option value="Student A (7th)">Student A (7th)</option>
+              <option value="Student B (8th)">Student B (8th)</option>
+            </select>
           </div>
           <div>
             <label for="qr-goal">IEP Goal Type</label>
@@ -175,4 +172,628 @@
           <div id="phone-qr" style="padding:10px; background:#fff; border:1px solid #cbd5e1; border-radius:8px;"></div>
           <div style="font-size:12px; color:#64748b; max-width:340px;">
             <strong>Direct link encoded:</strong><br />
-            <span id="qr
+            <span id="qr-url-preview" style="word-break:break-all;"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Upload Photo of Handwritten Check &amp; Save Score</h2>
+        <label class="upload-box" for="check-photo">
+          <strong style="color:#4c1d95;">Tap to Take Photo or Upload Image</strong><br />
+          <span style="font-size:12px; color:#64748b;">Photo is saved as a thumbnail right inside the tracking table below</span>
+          <input type="file" id="check-photo" accept="image/*" capture="environment" style="display:none;" onchange="previewPhoto(event)" />
+        </label>
+        <div style="text-align:center;">
+          <img id="preview-img" alt="Handwritten check preview" />
+        </div>
+
+        <div class="grid" style="margin-top:14px;">
+          <div>
+            <label for="ph-student">Student</label>
+            <select id="ph-student" onchange="syncSelectedStudent(this.value)">
+              <option value="Jane Doe">Jane Doe</option>
+              <option value="Student A (7th)">Student A (7th)</option>
+              <option value="Student B (8th)">Student B (8th)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ph-goal">IEP Goal Type</label>
+            <select id="ph-goal">
+              <option>Two-Step Equations</option>
+              <option>Double-Digit Subtraction</option>
+              <option>2-Digit × 1-Digit Multiplication</option>
+              <option>Multi-Step Word Problems</option>
+              <option>Reading Comprehension</option>
+              <option>Written Expression / Summary</option>
+            </select>
+          </div>
+          <div>
+            <label for="ph-correct">Correct</label>
+            <input type="number" id="ph-correct" min="0" value="4" />
+          </div>
+          <div>
+            <label for="ph-total">Total Problems</label>
+            <input type="number" id="ph-total" min="1" value="5" />
+          </div>
+          <div>
+            <label for="ph-staff">Staff Initials</label>
+            <input type="text" id="ph-staff" placeholder="e.g., JT" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="button" id="ph-save-btn" class="btn btn-green" onclick="savePhotoCheck()">+ Save Score &amp; Photo to Tracker</button>
+          <span id="ph-msg" style="margin-left:10px; font-size:13px; font-weight:600; color:#059669;"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SCHEDULE & NOTIFY GEN ED -->
+    <div id="tab-schedule" class="panel">
+      <div class="card">
+        <h2>Schedule Pull-Out Progress Check (Notify Gen Ed Teacher)</h2>
+        <div class="grid">
+          <div>
+            <label for="sc-student">Student</label>
+            <select id="sc-student" onchange="syncSelectedStudent(this.value)">
+              <option value="Jane Doe">Jane Doe</option>
+              <option value="Student A (7th)">Student A (7th)</option>
+              <option value="Student B (8th)">Student B (8th)</option>
+            </select>
+          </div>
+          <div>
+            <label for="sc-gened">Gen Ed Teacher Email / Name</label>
+            <input type="text" id="sc-gened" placeholder="e.g., Ms. Nage" />
+          </div>
+          <div>
+            <label for="sc-from">From Teacher Email (Optional — picks Gmail account)</label>
+            <input type="text" id="sc-from" placeholder="e.g., you@hawthornacademy.org" />
+          </div>
+          <div>
+            <label for="sc-date">Date</label>
+            <input type="date" id="sc-date" />
+          </div>
+          <div>
+            <label for="sc-time">Time</label>
+            <input type="time" id="sc-time" value="10:15" />
+          </div>
+          <div>
+            <label for="sc-room">Send Student To (Room)</label>
+            <input type="text" id="sc-room" value="SpEd Math Room" />
+          </div>
+          <div>
+            <label for="sc-goal">Goal to Check</label>
+            <select id="sc-goal">
+              <option>Two-Step Equations</option>
+              <option>Double-Digit Subtraction</option>
+              <option>2-Digit × 1-Digit Multiplication</option>
+              <option>Multi-Step Word Problems</option>
+              <option>Reading Comprehension</option>
+              <option>Written Expression / Summary</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="scheduleCheck()">+ Add to Schedule &amp; Draft Notice</button>
+          <button type="button" class="btn" style="background:#ea4335; color:#fff;" onclick="openGmailDraft()">Open Draft in Gmail</button>
+        </div>
+        <div id="notice-output" style="display:none;">
+          <div class="notice-box" id="notice-text"></div>
+          <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="copyNotice()">Copy Message for Email / Chat</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Upcoming Scheduled Pull-Outs</h2>
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Time</th><th>Student</th><th>Gen Ed Teacher</th><th>Send To</th><th>Goal</th></tr>
+          </thead>
+          <tbody id="sched-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SHARED IEP GOAL TRACKING DASHBOARD (ALWAYS VISIBLE) -->
+    <div class="card" id="history-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0; border:none; padding:0;">IEP Goal Tracking History</h2>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:12px; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="filter-selected" checked onchange="renderLogs()" style="width:auto;" />
+            Selected student only
+          </label>
+          <button type="button" class="btn btn-blue" onclick="syncSheetScores()">Sync Sheet Scores</button>
+          <button type="button" class="btn btn-outline" onclick="exportCSV()">Export All Scores (CSV)</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Mode</th>
+            <th>Student</th>
+            <th>Goal Type</th>
+            <th class="center">Score</th>
+            <th class="center">Goal Status</th>
+            <th class="center">Work / Photo</th>
+            <th class="center">Delete</th>
+          </tr>
+        </thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzwIjnzUwPUGrIwUQJPEniq9-jevs5bUFr4yNPLmFglRUuhIIMDzoT8iBH8j02eBHim/exec";
+    const LOG_KEY = "hawthorn_progress_logs_v2";
+    const SCHED_KEY = "hawthorn_progress_sched_v1";
+    let logs = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+    let sched = JSON.parse(localStorage.getItem(SCHED_KEY) || "[]");
+    let currentQuiz = [];
+    let currentPhotoData = "";
+
+    const ELA_PASSAGES = [
+      {
+        title: "The Community Garden",
+        text: "When Maya moved into her new neighborhood, the corner lot was full of weeds and broken bricks. Every Saturday morning, she brought a shovel and cleared a small section. At first, neighbors just walked past. By week three, Mr. Davis brought tomato seeds, and two middle schoolers built wooden planter boxes. By July, the empty lot had become a lively garden where families shared fresh vegetables.",
+        questions: [
+          { q: "What is the main idea of the passage?", options: ["Maya dislikes working on weekends.", "Small individual actions can bring a community together.", "Tomatoes are the easiest vegetable to grow.", "Neighbors should avoid empty lots."], answer: 1 },
+          { q: "What happened by week three?", options: ["The garden was closed.", "Maya moved away.", "Neighbors began helping and donating supplies.", "The city cleared the lot."], answer: 2 },
+          { q: "How did the corner lot change from the beginning to the end?", options: ["It stayed full of weeds.", "It turned into a parking lot.", "It became a shared garden for families.", "It turned into a playground."], answer: 2 }
+        ]
+      }
+    ];
+
+    document.getElementById("sc-date").value = new Date().toISOString().split("T")[0];
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function syncSelectedStudent(val) {
+      const onSel = document.getElementById("on-student");
+      if (onSel) onSel.value = val;
+      renderLogs();
+    }
+
+    async function assignToStudent() {
+      const student = document.getElementById("on-student").value;
+      const goalType = document.getElementById("on-goal").value;
+      const openAt = document.getElementById("on-open").value;
+      const closeAt = document.getElementById("on-close").value;
+      const msg = document.getElementById("assign-msg");
+
+      const pin = prompt(`Enter the Student PIN for ${student} (from your Roster tab):`);
+      if (!pin) return;
+
+      msg.style.color = "#059669";
+      msg.textContent = "Assigning...";
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "assign",
+            pin: pin.trim().toUpperCase(),
+            student,
+            goalType,
+            openAt,
+            closeAt
+          })
+        });
+        msg.textContent = `Assigned to ${student}!`;
+        setTimeout(() => { msg.textContent = ""; }, 4000);
+      } catch (err) {
+        msg.style.color = "#b91c1c";
+        msg.textContent = "Error assigning. Check connection.";
+      }
+    }
+
+    async function syncSheetScores() {
+      try {
+        const res = await fetch(`${API_URL}?action=scores`);
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.scores)) {
+          alert("Could not load scores from Google Sheet.");
+          return;
+        }
+
+        let added = 0;
+        data.scores.forEach(s => {
+          const cleanDate = String(s.date).split("T")[0];
+          const exists = logs.some(l =>
+            l.date === cleanDate &&
+            l.student === s.student &&
+            l.goal === s.goal &&
+            l.score === s.score
+          );
+          if (!exists) {
+            logs.unshift({
+              date: cleanDate,
+              mode: "Student Portal",
+              student: s.student,
+              goal: s.goal,
+              score: s.score,
+              pct: Number(s.pct) || 0,
+              photo: "",
+              work: s.work || ""
+            });
+            added++;
+          }
+        });
+
+        localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+        renderLogs();
+        alert(added > 0 ? `Synced ${added} new score(s) from Google Sheet!` : "Already up to date — no new scores found.");
+      } catch (err) {
+        alert("Failed to reach Google Sheet. Try again.");
+      }
+    }
+
+    function printCurrentCheck() {
+      if (!document.getElementById("quiz-area").innerHTML.trim()) {
+        alert("Click 'Generate Check' first so there is a worksheet to print.");
+        return;
+      }
+      const stu = document.getElementById("on-student").value || "Jane Doe";
+      const goal = document.getElementById("on-goal").selectedOptions[0].text;
+      document.getElementById("print-student-name").textContent = `Name: ${stu}`;
+      document.getElementById("print-goal-name").textContent = `Goal: ${goal}`;
+      window.print();
+    }
+
+    function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function generateOnlineCheck() {
+      const type = document.getElementById("on-goal").value;
+      const area = document.getElementById("quiz-area");
+
+      if (type === "ela_comp") {
+        const p = ELA_PASSAGES[0];
+        currentQuiz = p.questions.map(item => ({ type: "mc", answer: item.answer }));
+        area.innerHTML = `
+          <div class="notice-box" style="margin-top:14px;"><strong>${p.title}</strong>\n\n${p.text}</div>
+          ${p.questions.map((item, i) => `
+            <div class="quiz-item">
+              <strong>#${i + 1}. ${item.q}</strong>
+              <div style="display:grid; gap:6px;">
+                ${item.options.map((opt, j) => `
+                  <label style="font-weight:500; display:flex; align-items:center; gap:8px; margin:0;">
+                    <input type="radio" name="mc-${i}" value="${j}" style="width:auto;" /> ${opt}
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+          <div style="margin-top:14px;">
+            <button type="button" class="btn btn-green" onclick="submitOnlineCheck()">Submit &amp; Auto-Grade</button>
+          </div>`;
+        return;
+      }
+
+      if (type === "ela_write") {
+        currentQuiz = [{ type: "rubric" }];
+        area.innerHTML = `
+          <div class="notice-box" style="margin-top:14px;">
+            <strong>Writing Prompt:</strong> Write a 3–4 sentence paragraph explaining a challenge you solved or a goal you are working toward. Include a clear topic sentence, one supporting detail, and a conclusion.
+          </div>
+          <textarea id="ela-response" rows="5" placeholder="Student response..." style="margin-top:10px;"></textarea>
+          <div class="quiz-item">
+            <strong>Teacher Rubric Check (check all met):</strong>
+            <div style="display:grid; gap:6px;">
+              <label style="font-weight:500; display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" class="ela-chk" style="width:auto;" /> Clear topic sentence</label>
+              <label style="font-weight:500; display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" class="ela-chk" style="width:auto;" /> Relevant supporting detail / evidence</label>
+              <label style="font-weight:500; display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" class="ela-chk" style="width:auto;" /> Complete conclusion sentence</label>
+              <label style="font-weight:500; display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" class="ela-chk" style="width:auto;" /> Correct grammar &amp; punctuation</label>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <button type="button" class="btn btn-green" onclick="submitOnlineCheck()">Save Written Check to Tracker</button>
+          </div>`;
+        return;
+      }
+
+      currentQuiz = [];
+      for (let i = 0; i < 5; i++) {
+        if (type === "2step") {
+          const a = rand(2, 9), x = rand(1, 12), b = rand(1, 15);
+          currentQuiz.push({ type: "math", prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x });
+        } else if (type === "sub") {
+          const b = rand(12, 48), a = b + rand(15, 45);
+          currentQuiz.push({ type: "math", prompt: `${a} − ${b} =`, answer: a - b });
+        } else {
+          const a = rand(12, 89), b = rand(2, 9);
+          currentQuiz.push({ type: "math", prompt: `${a} × ${b} =`, answer: a * b });
+        }
+      }
+      area.innerHTML =
+        currentQuiz.map((q, i) => `
+          <div class="quiz-item">
+            <div class="quiz-row">
+              <strong>#${i + 1}. ${q.prompt}</strong>
+              <input type="number" id="ans-${i}" placeholder="Answer" />
+            </div>
+            <textarea id="work-${i}" class="work-input" rows="2" placeholder="Show your work / type your steps here..."></textarea>
+          </div>
+        `).join("") +
+        `<div style="margin-top:14px;">
+          <button type="button" class="btn btn-green" onclick="submitOnlineCheck()">Submit &amp; Auto-Grade</button>
+        </div>`;
+    }
+
+    function submitOnlineCheck() {
+      let correct = 0;
+      const total = currentQuiz[0]?.type === "rubric" ? 4 : currentQuiz.length;
+      let workSummary = "";
+
+      if (currentQuiz[0]?.type === "mc") {
+        currentQuiz.forEach((q, i) => {
+          const picked = document.querySelector(`input[name="mc-${i}"]:checked`);
+          if (picked && Number(picked.value) === q.answer) correct++;
+        });
+      } else if (currentQuiz[0]?.type === "rubric") {
+        correct = document.querySelectorAll(".ela-chk:checked").length;
+        workSummary = (document.getElementById("ela-response")?.value || "").trim();
+      } else {
+        const lines = [];
+        currentQuiz.forEach((q, i) => {
+          const rawAns = document.getElementById("ans-" + i).value;
+          const workText = (document.getElementById("work-" + i)?.value || "").trim();
+          if (Number(rawAns) === q.answer) correct++;
+          lines.push(`#${i + 1}. ${q.prompt}\nWork: ${workText || "(none)"}\nAnswer: ${rawAns || "(blank)"}`);
+        });
+        workSummary = lines.join("\n\n");
+      }
+
+      const pct = Math.round((correct / total) * 100);
+      const goalLabel = document.getElementById("on-goal").selectedOptions[0].text;
+      const student = document.getElementById("on-student").value || "Jane Doe";
+
+      logs.unshift({
+        date: new Date().toISOString().split("T")[0],
+        mode: currentQuiz[0]?.type === "math" ? "Online Quiz" : "ELA Check",
+        student,
+        goal: goalLabel,
+        score: `${correct}/${total} (${pct}%)`,
+        pct,
+        photo: "",
+        work: workSummary
+      });
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+      renderLogs();
+      document.getElementById("quiz-area").innerHTML =
+        `<div class="notice-box" style="border-color:#059669; background:#ecfdf5;">
+          <strong>Submitted &amp; Saved for ${student}!</strong><br />
+          Score: ${correct}/${total} (${pct}%) — Logged to IEP Goal Tracking History below.
+        </div>`;
+    }
+
+    function previewPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        currentPhotoData = ev.target.result;
+        const img = document.getElementById("preview-img");
+        img.src = currentPhotoData;
+        img.style.display = "inline-block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function savePhotoCheck() {
+      const c = Number(document.getElementById("ph-correct").value) || 0;
+      const t = Math.max(1, Number(document.getElementById("ph-total").value) || 1);
+      const pct = Math.round((c / t) * 100);
+      const student = document.getElementById("ph-student").value || "Jane Doe";
+
+      logs.unshift({
+        date: new Date().toISOString().split("T")[0],
+        mode: "Paper / Photo",
+        student,
+        goal: document.getElementById("ph-goal").value,
+        score: `${c}/${t} (${pct}%)`,
+        pct,
+        photo: currentPhotoData,
+        work: ""
+      });
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+      renderLogs();
+      document.getElementById("ph-msg").textContent = "Saved score & photo!";
+      currentPhotoData = "";
+      document.getElementById("preview-img").style.display = "none";
+    }
+
+    function scheduleCheck() {
+      const s = {
+        student: document.getElementById("sc-student").value || "Jane Doe",
+        gened: document.getElementById("sc-gened").value.trim() || "Gen Ed Teacher",
+        date: document.getElementById("sc-date").value,
+        time: document.getElementById("sc-time").value,
+        room: document.getElementById("sc-room").value.trim() || "SpEd Classroom",
+        goal: document.getElementById("sc-goal").value
+      };
+      sched.unshift(s);
+      localStorage.setItem(SCHED_KEY, JSON.stringify(sched));
+      renderSched();
+
+      const msg = `Hi ${s.gened},\n\nQuick reminder: Please send ${s.student} to ${s.room} on ${s.date} at ${s.time} for an IEP progress check (${s.goal}).\n\nThank you!`;
+      document.getElementById("notice-text").textContent = msg;
+      document.getElementById("notice-output").style.display = "block";
+    }
+
+    function copyNotice() {
+      navigator.clipboard.writeText(document.getElementById("notice-text").textContent);
+      alert("Notification message copied! Paste it into email or staff chat.");
+    }
+
+    function openGmailDraft() {
+      const rawName = document.getElementById("sc-student").value || "Jane Doe";
+      const parts = rawName.split(/\s+/);
+      const safeName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+
+      const fromRaw = document.getElementById("sc-from").value.trim();
+      const toRaw = document.getElementById("sc-gened").value.trim();
+      const toEmail = toRaw.includes("@") ? toRaw : "";
+      const date = document.getElementById("sc-date").value;
+      const time = document.getElementById("sc-time").value;
+      const room = document.getElementById("sc-room").value.trim() || "the testing room";
+
+      const subject = `Schedule Request: ${safeName} (${date} at ${time})`;
+      const body =
+        `Hi,\n\n` +
+        `Please send ${safeName} to ${room} on ${date} at ${time} for a brief scheduled check-in.\n\n` +
+        `Thank you!`;
+
+      let url =
+        `https://mail.google.com/mail/?view=cm&fs=1` +
+        `&to=${encodeURIComponent(toEmail)}` +
+        `&su=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
+
+      if (fromRaw.includes("@")) {
+        url += `&authuser=${encodeURIComponent(fromRaw)}`;
+      }
+
+      window.open(url, "_blank");
+    }
+
+    function renderSched() {
+      const tb = document.getElementById("sched-body");
+      if (!sched.length) {
+        tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">No pull-out checks scheduled yet.</td></tr>';
+        return;
+      }
+      tb.innerHTML = sched.map(s => `
+        <tr><td>${s.date}</td><td>${s.time}</td><td>${s.student}</td><td>${s.gened}</td><td>${s.room}</td><td>${s.goal}</td></tr>
+      `).join("");
+    }
+
+    function deleteLog(origIndex) {
+      if (!confirm("Delete this progress check entry?")) return;
+      logs.splice(origIndex, 1);
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+      renderLogs();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderLogs() {
+      const tb = document.getElementById("log-body");
+      const filterOnly = document.getElementById("filter-selected")?.checked;
+      const selectedStudent = (document.getElementById("on-student")?.value || "").trim().toLowerCase();
+
+      const visible = logs
+        .map((e, i) => ({ entry: e, origIndex: i }))
+        .filter(({ entry }) => {
+          if (!filterOnly || !selectedStudent) return true;
+          return (entry.student || "").trim().toLowerCase() === selectedStudent;
+        });
+
+      if (!visible.length) {
+        const msg = filterOnly && selectedStudent
+          ? `No progress checks logged for this student yet.`
+          : `No progress checks logged yet.`;
+        tb.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b;">${msg}</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = visible.map(({ entry: e, origIndex }) => {
+        const cls = e.pct >= 80 ? "pill-met" : e.pct >= 60 ? "pill-prog" : "pill-sup";
+        const lbl = e.pct >= 80 ? "Met (≥80%)" : e.pct >= 60 ? "Progressing" : "Needs Support";
+        const img = e.photo
+          ? `<img src="${e.photo}" class="thumb" onclick="window.open().document.write('<img src=\\'${e.photo}\\' style=\\'max-width:100%\\' />')" title="Click to view full photo" />`
+          : "";
+        const workBlock = e.work
+          ? `<details class="work-details"><summary>View Work</summary><div class="work-details-body">${escapeHtml(e.work)}</div></details>`
+          : "";
+        const workOrPhoto = (img || workBlock) ? `${img}${workBlock}` : "—";
+
+        return `
+          <tr>
+            <td>${e.date}</td>
+            <td>${e.mode}</td>
+            <td>${e.student}</td>
+            <td>${e.goal}</td>
+            <td class="center"><strong>${e.score}</strong></td>
+            <td class="center"><span class="pill ${cls}">${lbl}</span></td>
+            <td class="center">${workOrPhoto}</td>
+            <td class="center">
+              <button type="button" class="btn-danger-sm" onclick="deleteLog(${origIndex})">Delete</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function exportCSV() {
+      if (!logs.length) { alert("No scores logged yet."); return; }
+      const rows = [["Date", "Mode", "Student", "Goal", "Score", "Percent", "Student Work"], ...logs.map(e => [e.date, e.mode, e.student, e.goal, e.score, e.pct + "%", e.work || ""])];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = `IEP-Progress-Logs-${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+    }
+
+    if (window.SCHOOL_CONFIG) {
+      const cfg = window.SCHOOL_CONFIG;
+      document.title = `${cfg.schoolName} — Progress Check Center`;
+      document.getElementById("page-title").textContent = `${cfg.schoolName} — Progress Check Center`;
+      if (cfg.brandColor) document.querySelector("header").style.background = cfg.brandColor;
+      if (cfg.navColor) document.getElementById("page-nav").style.background = cfg.navColor;
+    }
+
+    const roster = typeof window.getStudents === "function"
+      ? window.getStudents()
+      : (window.SCHOOL_CONFIG?.students || []).map(name => ({ name, grade: "", goal: "" }));
+
+    let studentNames = [...new Set(roster.map(s => typeof s === "string" ? s : s.name).filter(Boolean))];
+    if (!studentNames.length) studentNames = ["Jane Doe", "Student A (7th)", "Student B (8th)"];
+
+    const defaultStu = studentNames[0];
+    const urlParams = new URLSearchParams(window.location.search);
+
+    ["on-student", "qr-student", "ph-student", "sc-student"].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      sel.innerHTML = studentNames
+        .map(name => `<option value="${name}">${name}</option>`)
+        .join("");
+      const fromUrl = urlParams.get("student");
+      sel.value = (fromUrl && studentNames.includes(fromUrl)) ? fromUrl : defaultStu;
+    });
+
+    function generatePhoneQR() {
+      const student = document.getElementById("qr-student").value || defaultStu;
+      const goal = document.getElementById("qr-goal").value;
+      const base = window.location.origin + window.location.pathname;
+      const url = `${base}?mode=photo&student=${encodeURIComponent(student)}&goal=${encodeURIComponent(goal)}`;
+      document.getElementById("qr-url-preview").textContent = url;
+      const box = document.getElementById("phone-qr");
+      box.innerHTML = "";
+      new QRCode(box, { text: url, width: 140, height: 140 });
+    }
+
+    if (urlParams.get("mode") === "photo") {
+      document.body.classList.add("phone-mode");
+      const photoTabBtn = document.querySelectorAll(".tab-btn")[1];
+      if (photoTabBtn) switchTab("photo", photoTabBtn);
+      if (urlParams.get("goal")) {
+        document.getElementById("ph-goal").value = urlParams.get("goal");
+        document.getElementById("qr-goal").value = urlParams.get("goal");
+      }
+    }
+
+    generatePhoneQR();
+    renderSched();
+    renderLogs();
+  </script>
+</body>
+</html>

@@ -22,14 +22,15 @@
     .card h2 { margin-top: 0; font-size: 17px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    input, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
     .btn { padding: 9px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
     .btn-primary { background: #4c1d95; color: #fff; }
     .btn-green { background: #059669; color: #fff; }
     .btn-blue { background: #2563eb; color: #fff; }
     .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-danger-sm { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; padding: 4px 8px; font-size: 11px; border-radius: 6px; cursor: pointer; font-weight: 700; }
     .quiz-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .quiz-item input { width: 110px; }
+    .quiz-item input[type="number"] { width: 110px; }
     .upload-box { border: 2px dashed #94a3b8; border-radius: 10px; padding: 18px; text-align: center; background: #f8fafc; cursor: pointer; }
     #preview-img { max-width: 100%; max-height: 260px; margin-top: 12px; border-radius: 8px; display: none; border: 1px solid #cbd5e1; }
     .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer; }
@@ -93,18 +94,20 @@
         <div class="grid">
           <div>
             <label for="on-student">Student (Synced from Hub)</label>
-            <input type="text" id="on-student" list="student-roster" value="Jane Doe" />
+            <input type="text" id="on-student" list="student-roster" value="Jane Doe" oninput="renderLogs()" />
           </div>
           <div>
-            <label for="on-goal">IEP Math Goal</label>
+            <label for="on-goal">IEP Goal Type</label>
             <select id="on-goal">
               <option value="2step">Two-Step Equations</option>
               <option value="sub">Double-Digit Subtraction</option>
               <option value="mult">2-Digit × 1-Digit Multiplication</option>
+              <option value="ela_comp">English: Reading Comprehension</option>
+              <option value="ela_write">English: Written Expression / Summary</option>
             </select>
           </div>
           <div style="display:flex; align-items:flex-end;">
-            <button type="button" class="btn btn-primary" onclick="generateOnlineCheck()">Generate 5 Problems</button>
+            <button type="button" class="btn btn-primary" onclick="generateOnlineCheck()">Generate Check</button>
           </div>
         </div>
         <div id="quiz-area"></div>
@@ -131,6 +134,7 @@
               <option>2-Digit × 1-Digit Multiplication</option>
               <option>Multi-Step Word Problems</option>
               <option>Reading Comprehension</option>
+              <option>Written Expression / Summary</option>
             </select>
           </div>
         </div>
@@ -157,7 +161,7 @@
         <div class="grid" style="margin-top:14px;">
           <div>
             <label for="ph-student">Student (Synced from Hub)</label>
-            <input type="text" id="ph-student" list="student-roster" value="Jane Doe" />
+            <input type="text" id="ph-student" list="student-roster" value="Jane Doe" oninput="syncSelectedStudent(this.value)" />
           </div>
           <div>
             <label for="ph-goal">IEP Goal Type</label>
@@ -167,6 +171,7 @@
               <option>2-Digit × 1-Digit Multiplication</option>
               <option>Multi-Step Word Problems</option>
               <option>Reading Comprehension</option>
+              <option>Written Expression / Summary</option>
             </select>
           </div>
           <div>
@@ -196,7 +201,7 @@
         <div class="grid">
           <div>
             <label for="sc-student">Student (Synced from Hub)</label>
-            <input type="text" id="sc-student" list="student-roster" value="Jane Doe" />
+            <input type="text" id="sc-student" list="student-roster" value="Jane Doe" oninput="syncSelectedStudent(this.value)" />
           </div>
           <div>
             <label for="sc-gened">Gen Ed Teacher Email / Name</label>
@@ -225,6 +230,8 @@
               <option>Double-Digit Subtraction</option>
               <option>2-Digit × 1-Digit Multiplication</option>
               <option>Multi-Step Word Problems</option>
+              <option>Reading Comprehension</option>
+              <option>Written Expression / Summary</option>
             </select>
           </div>
         </div>
@@ -253,7 +260,13 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <h2 style="margin:0; border:none; padding:0;">IEP Goal Tracking History</h2>
-        <button type="button" class="btn btn-outline" onclick="exportCSV()">Export All Scores (CSV)</button>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:12px; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="filter-selected" checked onchange="renderLogs()" style="width:auto;" />
+            Selected student only
+          </label>
+          <button type="button" class="btn btn-outline" onclick="exportCSV()">Export All Scores (CSV)</button>
+        </div>
       </div>
       <table>
         <thead>
@@ -265,6 +278,7 @@
             <th class="center">Score</th>
             <th class="center">Goal Status</th>
             <th class="center">Photo</th>
+            <th class="center">Delete</th>
           </tr>
         </thead>
         <tbody id="log-body"></tbody>
@@ -283,6 +297,18 @@
     let currentQuiz = [];
     let currentPhotoData = "";
 
+    const ELA_PASSAGES = [
+      {
+        title: "The Community Garden",
+        text: "When Maya moved into her new neighborhood, the corner lot was full of weeds and broken bricks. Every Saturday morning, she brought a shovel and cleared a small section. At first, neighbors just walked past. By week three, Mr. Davis brought tomato seeds, and two middle schoolers built wooden planter boxes. By July, the empty lot had become a lively garden where families shared fresh vegetables.",
+        questions: [
+          { q: "What is the main idea of the passage?", options: ["Maya dislikes working on weekends.", "Small individual actions can bring a community together.", "Tomatoes are the easiest vegetable to grow.", "Neighbors should avoid empty lots."], answer: 1 },
+          { q: "What happened by week three?", options: ["The garden was closed.", "Maya moved away.", "Neighbors began helping and donating supplies.", "The city cleared the lot."], answer: 2 },
+          { q: "How did the corner lot change from the beginning to the end?", options: ["It stayed full of weeds.", "It turned into a parking lot.", "It became a shared garden for families.", "It turned into a playground."], answer: 2 }
+        ]
+      }
+    ];
+
     document.getElementById("sc-date").value = new Date().toISOString().split("T")[0];
 
     function switchTab(name, btn) {
@@ -292,24 +318,76 @@
       btn.classList.add("active");
     }
 
+    function syncSelectedStudent(val) {
+      document.getElementById("on-student").value = val;
+      renderLogs();
+    }
+
     function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
     function generateOnlineCheck() {
       const type = document.getElementById("on-goal").value;
+      const area = document.getElementById("quiz-area");
+
+      if (type === "ela_comp") {
+        const p = ELA_PASSAGES[0];
+        currentQuiz = p.questions.map(item => ({ type: "mc", answer: item.answer }));
+        area.innerHTML = `
+          <div class="notice-box" style="margin-top:14px;"><strong>${p.title}</strong>\n\n${p.text}</div>
+          ${p.questions.map((item, i) => `
+            <div class="quiz-item" style="display:block;">
+              <strong>#${i + 1}. ${item.q}</strong>
+              <div style="margin-top:8px; display:grid; gap:6px;">
+                ${item.options.map((opt, j) => `
+                  <label style="font-weight:500; display:flex; align-items:center; gap:8px; margin:0;">
+                    <input type="radio" name="mc-${i}" value="${j}" style="width:auto;" /> ${opt}
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+          <div style="margin-top:14px;">
+            <button type="button" class="btn btn-green" onclick="submitOnlineCheck()">Submit &amp; Auto-Grade</button>
+          </div>`;
+        return;
+      }
+
+      if (type === "ela_write") {
+        currentQuiz = [{ type: "rubric" }];
+        area.innerHTML = `
+          <div class="notice-box" style="margin-top:14px;">
+            <strong>Writing Prompt:</strong> Write a 3–4 sentence paragraph explaining a challenge you solved or a goal you are working toward. Include a clear topic sentence, one supporting detail, and a conclusion.
+          </div>
+          <textarea id="ela-response" rows="5" placeholder="Student response..." style="margin-top:10px;"></textarea>
+          <div class="quiz-item" style="display:block;">
+            <strong>Teacher Rubric Check (check all met):</strong>
+            <div style="margin-top:8px; display:grid; gap:6px;">
+              <label style="font-weight:500; display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" class="ela-chk" style="width:auto;" /> Clear topic sentence</label>
+              <label style="font-weight:500; display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" class="ela-chk" style="width:auto;" /> Relevant supporting detail / evidence</label>
+              <label style="font-weight:500; display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" class="ela-chk" style="width:auto;" /> Complete conclusion sentence</label>
+              <label style="font-weight:500; display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" class="ela-chk" style="width:auto;" /> Correct grammar &amp; punctuation</label>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <button type="button" class="btn btn-green" onclick="submitOnlineCheck()">Save Written Check to Tracker</button>
+          </div>`;
+        return;
+      }
+
       currentQuiz = [];
       for (let i = 0; i < 5; i++) {
         if (type === "2step") {
           const a = rand(2, 9), x = rand(1, 12), b = rand(1, 15);
-          currentQuiz.push({ prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x });
+          currentQuiz.push({ type: "math", prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x });
         } else if (type === "sub") {
           const b = rand(12, 48), a = b + rand(15, 45);
-          currentQuiz.push({ prompt: `${a} − ${b} =`, answer: a - b });
+          currentQuiz.push({ type: "math", prompt: `${a} − ${b} =`, answer: a - b });
         } else {
           const a = rand(12, 89), b = rand(2, 9);
-          currentQuiz.push({ prompt: `${a} × ${b} =`, answer: a * b });
+          currentQuiz.push({ type: "math", prompt: `${a} × ${b} =`, answer: a * b });
         }
       }
-      document.getElementById("quiz-area").innerHTML =
+      area.innerHTML =
         currentQuiz.map((q, i) => `
           <div class="quiz-item">
             <strong>#${i + 1}. ${q.prompt}</strong>
@@ -323,18 +401,29 @@
 
     function submitOnlineCheck() {
       let correct = 0;
-      currentQuiz.forEach((q, i) => {
-        const val = Number(document.getElementById("ans-" + i).value);
-        if (val === q.answer) correct++;
-      });
-      const total = currentQuiz.length;
+      const total = currentQuiz[0]?.type === "rubric" ? 4 : currentQuiz.length;
+
+      if (currentQuiz[0]?.type === "mc") {
+        currentQuiz.forEach((q, i) => {
+          const picked = document.querySelector(`input[name="mc-${i}"]:checked`);
+          if (picked && Number(picked.value) === q.answer) correct++;
+        });
+      } else if (currentQuiz[0]?.type === "rubric") {
+        correct = document.querySelectorAll(".ela-chk:checked").length;
+      } else {
+        currentQuiz.forEach((q, i) => {
+          const val = Number(document.getElementById("ans-" + i).value);
+          if (val === q.answer) correct++;
+        });
+      }
+
       const pct = Math.round((correct / total) * 100);
       const goalLabel = document.getElementById("on-goal").selectedOptions[0].text;
       const student = document.getElementById("on-student").value.trim() || "Jane Doe";
 
       logs.unshift({
         date: new Date().toISOString().split("T")[0],
-        mode: "Online Quiz",
+        mode: currentQuiz[0]?.type === "math" ? "Online Quiz" : "ELA Check",
         student,
         goal: goalLabel,
         score: `${correct}/${total} (${pct}%)`,
@@ -450,16 +539,39 @@
       `).join("");
     }
 
+    function deleteLog(origIndex) {
+      if (!confirm("Delete this progress check entry?")) return;
+      logs.splice(origIndex, 1);
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+      renderLogs();
+    }
+
     function renderLogs() {
       const tb = document.getElementById("log-body");
-      if (!logs.length) {
-        tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">No progress checks logged yet.</td></tr>';
+      const filterOnly = document.getElementById("filter-selected")?.checked;
+      const selectedStudent = (document.getElementById("on-student")?.value || "").trim().toLowerCase();
+
+      const visible = logs
+        .map((e, i) => ({ entry: e, origIndex: i }))
+        .filter(({ entry }) => {
+          if (!filterOnly || !selectedStudent) return true;
+          return (entry.student || "").trim().toLowerCase() === selectedStudent;
+        });
+
+      if (!visible.length) {
+        const msg = filterOnly && selectedStudent
+          ? `No progress checks logged for this student yet.`
+          : `No progress checks logged yet.`;
+        tb.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b;">${msg}</td></tr>`;
         return;
       }
-      tb.innerHTML = logs.map(e => {
+
+      tb.innerHTML = visible.map(({ entry: e, origIndex }) => {
         const cls = e.pct >= 80 ? "pill-met" : e.pct >= 60 ? "pill-prog" : "pill-sup";
         const lbl = e.pct >= 80 ? "Met (≥80%)" : e.pct >= 60 ? "Progressing" : "Needs Support";
-        const img = e.photo ? `<img src="${e.photo}" class="thumb" onclick="window.open().document.write('<img src=\\'${e.photo}\\' style=\\'max-width:100%\\' />')" title="Click to view full photo" />` : "—";
+        const img = e.photo
+          ? `<img src="${e.photo}" class="thumb" onclick="window.open().document.write('<img src=\\'${e.photo}\\' style=\\'max-width:100%\\' />')" title="Click to view full photo" />`
+          : "—";
         return `
           <tr>
             <td>${e.date}</td>
@@ -469,6 +581,9 @@
             <td class="center"><strong>${e.score}</strong></td>
             <td class="center"><span class="pill ${cls}">${lbl}</span></td>
             <td class="center">${img}</td>
+            <td class="center">
+              <button type="button" class="btn-danger-sm" onclick="deleteLog(${origIndex})">Delete</button>
+            </td>
           </tr>`;
       }).join("");
     }
@@ -491,21 +606,32 @@
       if (cfg.navColor) document.getElementById("page-nav").style.background = cfg.navColor;
     }
 
-    // Sync student roster & active student from config.js / hub.html
+    // Sync student roster & multi-active students from config.js / hub.html
     const roster = typeof window.getStudents === "function"
       ? window.getStudents()
       : (window.SCHOOL_CONFIG?.students || ["Jane Doe"]).map(name => ({ name, grade: "", goal: "" }));
 
-    const activeStu = typeof window.getActiveStudent === "function"
-      ? window.getActiveStudent()
-      : (roster[0]?.name || "Jane Doe");
+    const activeList = typeof window.getActiveStudents === "function"
+      ? window.getActiveStudents()
+      : [typeof window.getActiveStudent === "function" ? window.getActiveStudent() : (roster[0]?.name || "Jane Doe")];
 
-    document.getElementById("student-roster").innerHTML = roster
-      .map(s => `<option value="${typeof s === "string" ? s : s.name}"></option>`)
+    const activeStu = activeList[0] || "Jane Doe";
+
+    const orderedNames = [...new Set([
+      ...activeList,
+      ...roster.map(s => typeof s === "string" ? s : s.name)
+    ])];
+
+    document.getElementById("student-roster").innerHTML = orderedNames
+      .map(name => `<option value="${name}"></option>`)
       .join("");
 
     const badge = document.getElementById("active-badge");
-    if (badge) badge.textContent = `ACTIVE: ${activeStu.toUpperCase()}`;
+    if (badge) {
+      badge.textContent = activeList.length === 1
+        ? `ACTIVE: ${activeList[0].toUpperCase()}`
+        : `ACTIVE: ${activeList.length} STUDENTS`;
+    }
 
     const urlParams = new URLSearchParams(window.location.search);
 

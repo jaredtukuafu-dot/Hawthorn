@@ -74,6 +74,7 @@ window.getStudents = function () {
 
 window.saveStudents = function (list) {
   localStorage.setItem(window.STUDENT_KEY, JSON.stringify(list));
+  window.refreshGlobalStudentSwitcher();
 };
 
 window.getActiveStudents = function () {
@@ -90,18 +91,76 @@ window.toggleActiveStudent = function (name) {
   else active.push(name);
   localStorage.setItem(window.ACTIVE_LIST_KEY, JSON.stringify(active));
   if (active.length) localStorage.setItem("hawthorn_active_student", active[0]);
+  window.refreshGlobalStudentSwitcher();
   return active;
 };
 
-window.setActiveStudent = function (name) {
+window.setActiveStudent = function (name, reloadPage = false) {
   localStorage.setItem("hawthorn_active_student", name);
   const active = window.getActiveStudents();
   if (!active.includes(name)) {
-    active.push(name);
+    active.unshift(name);
     localStorage.setItem(window.ACTIVE_LIST_KEY, JSON.stringify(active));
+  } else {
+    // Move the selected student to index 0 so getActiveStudent() returns them first
+    const reordered = [name, ...active.filter(n => n !== name)];
+    localStorage.setItem(window.ACTIVE_LIST_KEY, JSON.stringify(reordered));
   }
+  window.refreshGlobalStudentSwitcher();
+  window.dispatchEvent(new CustomEvent("hawthorn:studentChanged", { detail: { name } }));
+  if (reloadPage) window.location.reload();
 };
 
 window.getActiveStudent = function () {
   return window.getActiveStudents()[0] || window.getStudents()[0]?.name || "Jane Doe";
 };
+
+// Global Header Student Switcher (replaces #active-badge on every page)
+function populateSwitcherOptions(select) {
+  const list = window.getStudents();
+  const active = window.getActiveStudent();
+  select.innerHTML = "";
+  list.forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s.name;
+    opt.textContent = s.grade ? `${s.name} (${s.grade})` : s.name;
+    opt.style.color = "#0f172a";
+    if (s.name === active) opt.selected = true;
+    select.appendChild(opt);
+  });
+}
+
+function mountGlobalStudentSwitcher() {
+  const badge = document.getElementById("active-badge");
+  if (!badge) return;
+
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex; align-items:center; gap:8px;";
+
+  const label = document.createElement("span");
+  label.textContent = "ACTIVE:";
+  label.style.cssText = "font-size:11px; font-weight:700; letter-spacing:0.5px; opacity:0.85;";
+
+  const select = document.createElement("select");
+  select.id = "global-student-select";
+  select.style.cssText =
+    "background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.35); " +
+    "border-radius:999px; padding:4px 10px; font-size:12px; font-weight:700; cursor:pointer;";
+
+  populateSwitcherOptions(select);
+
+  select.addEventListener("change", () => {
+    window.setActiveStudent(select.value, true);
+  });
+
+  wrap.appendChild(label);
+  wrap.appendChild(select);
+  badge.replaceWith(wrap);
+}
+
+window.refreshGlobalStudentSwitcher = function () {
+  const select = document.getElementById("global-student-select");
+  if (select) populateSwitcherOptions(select);
+};
+
+document.addEventListener("DOMContentLoaded", mountGlobalStudentSwitcher);

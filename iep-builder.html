@@ -413,7 +413,6 @@
         if (match) gradeSel.value = match.value;
       }
 
-      // Populate any saved IEP goals from the Hub roster
       const goalsBox = document.getElementById("added-goals");
       if (Array.isArray(s.goals) && s.goals.length) {
         goalsBox.innerHTML = "";
@@ -633,6 +632,16 @@
             filtered.map(({ s }, i) => `<option value="${i}">${s.name}${s.grade ? " (" + s.grade + ")" : ""}${s.caseManager ? " — " + s.caseManager : ""}</option>`).join("")
           : '<option value="">No matching students</option>';
       });
+    }
+
+    // Auto-select student passed via ?student=... link from Hub
+    const urlStudent = new URLSearchParams(window.location.search).get("student");
+    if (urlStudent) {
+      const matchIdx = filteredRosterCache.findIndex(({ s }) => s.name === urlStudent);
+      if (matchIdx >= 0) {
+        document.getElementById("roster-student-select").value = String(matchIdx);
+        loadSelectedRosterStudent();
+      }
     }
 
     renderChecklist();

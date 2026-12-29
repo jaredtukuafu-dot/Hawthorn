@@ -69,7 +69,7 @@
 
     @media print {
       body { background: #fff; color: #000; }
-      header, nav, .tabs, #qr-card, .btn, #history-card, #tab-online .grid, #tab-photo, #tab-schedule { display: none !important; }
+      header, nav, .tabs, #qr-card, .btn, #history-card, #tab-online .grid, #tab-photo, #tab-schedule, #assign-row { display: none !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; }
       .card h2 { display: none; }
@@ -107,7 +107,7 @@
     <!-- TAB 1: GENERATE & TAKE ONLINE -->
     <div id="tab-online" class="panel active">
       <div class="card">
-        <h2>Generate &amp; Submit Progress Check (Auto-Graded)</h2>
+        <h2>Generate, Print, or Assign Progress Check</h2>
         <div class="grid">
           <div>
             <label for="on-student">Student</label>
@@ -123,10 +123,20 @@
               <option value="ela_write">English: Written Expression / Summary</option>
             </select>
           </div>
-          <div style="display:flex; align-items:flex-end; gap:8px;">
-            <button type="button" class="btn btn-primary" onclick="generateOnlineCheck()">Generate Check</button>
-            <button type="button" class="btn btn-outline" onclick="printCurrentCheck()">Print Worksheet</button>
+          <div>
+            <label for="on-open">Available From (Optional)</label>
+            <input type="datetime-local" id="on-open" />
           </div>
+          <div>
+            <label for="on-close">Available Until (Optional)</label>
+            <input type="datetime-local" id="on-close" />
+          </div>
+        </div>
+        <div id="assign-row" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="btn btn-primary" onclick="generateOnlineCheck()">Generate Check</button>
+          <button type="button" class="btn btn-outline" onclick="printCurrentCheck()">Print Worksheet</button>
+          <button type="button" class="btn btn-blue" onclick="assignToStudent()">Assign to Student Portal</button>
+          <span id="assign-msg" style="align-self:center; font-size:13px; font-weight:600; color:#059669;"></span>
         </div>
         <div id="print-header">
           <strong id="print-student-name">Name: ____________</strong> &nbsp;|&nbsp;
@@ -283,11 +293,12 @@
     <div class="card" id="history-card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <h2 style="margin:0; border:none; padding:0;">IEP Goal Tracking History</h2>
-        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:12px; font-weight:600; cursor:pointer;">
             <input type="checkbox" id="filter-selected" checked onchange="renderLogs()" style="width:auto;" />
             Selected student only
           </label>
+          <button type="button" class="btn btn-blue" onclick="syncSheetScores()">Sync Sheet Scores</button>
           <button type="button" class="btn btn-outline" onclick="exportCSV()">Export All Scores (CSV)</button>
         </div>
       </div>
@@ -311,6 +322,7 @@
   </div>
 
   <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzwIjnzUwPUGrIwUQJPEniq9-jevs5bUFr4yNPLmFglRUuhIIMDzoT8iBH8j02eBHim/exec";
     const LOG_KEY = "hawthorn_progress_logs_v2";
     const SCHED_KEY = "hawthorn_progress_sched_v1";
     let logs = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
@@ -345,6 +357,78 @@
       renderLogs();
     }
 
+    async function assignToStudent() {
+      const student = document.getElementById("on-student").value;
+      const goalType = document.getElementById("on-goal").value;
+      const openAt = document.getElementById("on-open").value;
+      const closeAt = document.getElementById("on-close").value;
+      const msg = document.getElementById("assign-msg");
+
+      const pin = prompt(`Enter the Student PIN for ${student} (from your Roster tab):`);
+      if (!pin) return;
+
+      msg.textContent = "Assigning...";
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "assign",
+            pin: pin.trim().toUpperCase(),
+            student,
+            goalType,
+            openAt,
+            closeAt
+          })
+        });
+        msg.textContent = `Assigned to ${student}!`;
+        setTimeout(() => { msg.textContent = ""; }, 4000);
+      } catch (err) {
+        msg.style.color = "#b91c1c";
+        msg.textContent = "Error assigning. Check connection.";
+      }
+    }
+
+    async function syncSheetScores() {
+      try {
+        const res = await fetch(`${API_URL}?action=scores`);
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.scores)) {
+          alert("Could not load scores from Google Sheet.");
+          return;
+        }
+
+        let added = 0;
+        data.scores.forEach(s => {
+          const cleanDate = String(s.date).split("T")[0];
+          const exists = logs.some(l =>
+            l.date === cleanDate &&
+            l.student === s.student &&
+            l.goal === s.goal &&
+            l.score === s.score
+          );
+          if (!exists) {
+            logs.unshift({
+              date: cleanDate,
+              mode: "Student Portal",
+              student: s.student,
+              goal: s.goal,
+              score: s.score,
+              pct: Number(s.pct) || 0,
+              photo: "",
+              work: s.work || ""
+            });
+            added++;
+          }
+        });
+
+        localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+        renderLogs();
+        alert(added > 0 ? `Synced ${added} new score(s) from Google Sheet!` : "Already up to date — no new scores found.");
+      } catch (err) {
+        alert("Failed to reach Google Sheet. Try again.");
+      }
+    }
+
     function printCurrentCheck() {
       if (!document.getElementById("quiz-area").innerHTML.trim()) {
         alert("Click 'Generate Check' first so there is a worksheet to print.");
@@ -370,7 +454,7 @@
           <div class="notice-box" style="margin-top:14px;"><strong>${p.title}</strong>\n\n${p.text}</div>
           ${p.questions.map((item, i) => `
             <div class="quiz-item">
-              <strong>#${i + 1}. ${item.q}</strong>
+              <strong>#${i + 1}.${item.q}</strong>
               <div style="display:grid; gap:6px;">
                 ${item.options.map((opt, j) => `
                   <label style="font-weight:500; display:flex; align-items:center; gap:8px; margin:0;">
@@ -554,159 +638,4 @@
       const time = document.getElementById("sc-time").value;
       const room = document.getElementById("sc-room").value.trim() || "the testing room";
 
-      const subject = `Schedule Request: ${safeName} (${date} at ${time})`;
-      const body =
-        `Hi,\n\n` +
-        `Please send ${safeName} to ${room} on ${date} at ${time} for a brief scheduled check-in.\n\n` +
-        `Thank you!`;
-
-      let url =
-        `https://mail.google.com/mail/?view=cm&fs=1` +
-        `&to=${encodeURIComponent(toEmail)}` +
-        `&su=${encodeURIComponent(subject)}` +
-        `&body=${encodeURIComponent(body)}`;
-
-      if (fromRaw.includes("@")) {
-        url += `&authuser=${encodeURIComponent(fromRaw)}`;
-      }
-
-      window.open(url, "_blank");
-    }
-
-    function renderSched() {
-      const tb = document.getElementById("sched-body");
-      if (!sched.length) {
-        tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">No pull-out checks scheduled yet.</td></tr>';
-        return;
-      }
-      tb.innerHTML = sched.map(s => `
-        <tr><td>${s.date}</td><td>${s.time}</td><td>${s.student}</td><td>${s.gened}</td><td>${s.room}</td><td>${s.goal}</td></tr>
-      `).join("");
-    }
-
-    function deleteLog(origIndex) {
-      if (!confirm("Delete this progress check entry?")) return;
-      logs.splice(origIndex, 1);
-      localStorage.setItem(LOG_KEY, JSON.stringify(logs));
-      renderLogs();
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
-    function renderLogs() {
-      const tb = document.getElementById("log-body");
-      const filterOnly = document.getElementById("filter-selected")?.checked;
-      const selectedStudent = (document.getElementById("on-student")?.value || "").trim().toLowerCase();
-
-      const visible = logs
-        .map((e, i) => ({ entry: e, origIndex: i }))
-        .filter(({ entry }) => {
-          if (!filterOnly || !selectedStudent) return true;
-          return (entry.student || "").trim().toLowerCase() === selectedStudent;
-        });
-
-      if (!visible.length) {
-        const msg = filterOnly && selectedStudent
-          ? `No progress checks logged for this student yet.`
-          : `No progress checks logged yet.`;
-        tb.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b;">${msg}</td></tr>`;
-        return;
-      }
-
-      tb.innerHTML = visible.map(({ entry: e, origIndex }) => {
-        const cls = e.pct >= 80 ? "pill-met" : e.pct >= 60 ? "pill-prog" : "pill-sup";
-        const lbl = e.pct >= 80 ? "Met (≥80%)" : e.pct >= 60 ? "Progressing" : "Needs Support";
-        const img = e.photo
-          ? `<img src="${e.photo}" class="thumb" onclick="window.open().document.write('<img src=\\'${e.photo}\\' style=\\'max-width:100%\\' />')" title="Click to view full photo" />`
-          : "";
-        const workBlock = e.work
-          ? `<details class="work-details"><summary>View Work</summary><div class="work-details-body">${escapeHtml(e.work)}</div></details>`
-          : "";
-        const workOrPhoto = (img || workBlock) ? `${img}${workBlock}` : "—";
-
-        return `
-          <tr>
-            <td>${e.date}</td>
-            <td>${e.mode}</td>
-            <td>${e.student}</td>
-            <td>${e.goal}</td>
-            <td class="center"><strong>${e.score}</strong></td>
-            <td class="center"><span class="pill ${cls}">${lbl}</span></td>
-            <td class="center">${workOrPhoto}</td>
-            <td class="center">
-              <button type="button" class="btn-danger-sm" onclick="deleteLog(${origIndex})">Delete</button>
-            </td>
-          </tr>`;
-      }).join("");
-    }
-
-    function exportCSV() {
-      if (!logs.length) { alert("No scores logged yet."); return; }
-      const rows = [["Date", "Mode", "Student", "Goal", "Score", "Percent", "Student Work"], ...logs.map(e => [e.date, e.mode, e.student, e.goal, e.score, e.pct + "%", e.work || ""])];
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = `IEP-Progress-Logs-${new Date().toISOString().split("T")[0]}.csv`;
-      a.click();
-    }
-
-    if (window.SCHOOL_CONFIG) {
-      const cfg = window.SCHOOL_CONFIG;
-      document.title = `${cfg.schoolName} — Progress Check Center`;
-      document.getElementById("page-title").textContent = `${cfg.schoolName} — Progress Check Center`;
-      if (cfg.brandColor) document.querySelector("header").style.background = cfg.brandColor;
-      if (cfg.navColor) document.getElementById("page-nav").style.background = cfg.navColor;
-    }
-
-    // Populate ALL student dropdowns directly from full roster (no active student needed)
-    const roster = typeof window.getStudents === "function"
-      ? window.getStudents()
-      : (window.SCHOOL_CONFIG?.students || ["Jane Doe"]).map(name => ({ name, grade: "", goal: "" }));
-
-    const studentNames = [...new Set(roster.map(s => typeof s === "string" ? s : s.name))];
-    const defaultStu = studentNames[0] || "Jane Doe";
-    const urlParams = new URLSearchParams(window.location.search);
-
-    ["on-student", "qr-student", "ph-student", "sc-student"].forEach(id => {
-      const sel = document.getElementById(id);
-      if (!sel) return;
-      sel.innerHTML = studentNames
-        .map(name => `<option value="${name}">${name}</option>`)
-        .join("");
-      const fromUrl = urlParams.get("student");
-      if (fromUrl && studentNames.includes(fromUrl)) {
-        sel.value = fromUrl;
-      } else {
-        sel.value = defaultStu;
-      }
-    });
-
-    function generatePhoneQR() {
-      const student = document.getElementById("qr-student").value || defaultStu;
-      const goal = document.getElementById("qr-goal").value;
-      const base = window.location.origin + window.location.pathname;
-      const url = `${base}?mode=photo&student=${encodeURIComponent(student)}&goal=${encodeURIComponent(goal)}`;
-      document.getElementById("qr-url-preview").textContent = url;
-      const box = document.getElementById("phone-qr");
-      box.innerHTML = "";
-      new QRCode(box, { text: url, width: 140, height: 140 });
-    }
-
-    if (urlParams.get("mode") === "photo") {
-      document.body.classList.add("phone-mode");
-      const photoTabBtn = document.querySelectorAll(".tab-btn")[1];
-      if (photoTabBtn) switchTab("photo", photoTabBtn);
-      if (urlParams.get("goal")) {
-        document.getElementById("ph-goal").value = urlParams.get("goal");
-        document.getElementById("qr-goal").value = urlParams.get("goal");
-      }
-    }
-
-    generatePhoneQR();
-    renderSched();
-    renderLogs();
-  </script>
-</body>
-</html>
+      const subject =

@@ -37,6 +37,7 @@ window.SCHOOL_CONFIG = {
 // Shared Student Roster, Caseloads, Multi-Active & Verbatim IEP Goals Sync across all Hawthorn pages
 window.STUDENT_KEY = "hawthorn_roster_v1";
 window.ACTIVE_LIST_KEY = "hawthorn_active_students";
+window.CM_KEY = "hawthorn_active_case_manager";
 
 window.DEFAULT_CASE_MANAGERS = [
   "Jared Tukuafu",
@@ -80,6 +81,40 @@ window.saveStudents = function (list) {
   window.refreshGlobalStudentSwitcher();
 };
 
+// Case Manager filter helpers
+window.getActiveCaseManager = function () {
+  return localStorage.getItem(window.CM_KEY) || "ALL";
+};
+
+window.setActiveCaseManager = function (cm, reloadPage = false) {
+  localStorage.setItem(window.CM_KEY, cm || "ALL");
+
+  const filtered = window.getFilteredStudents();
+  const current = window.getActiveStudent();
+  if (filtered.length && !filtered.some(s => s.name === current)) {
+    window.setActiveStudent(filtered[0].name, false);
+  }
+
+  window.refreshGlobalStudentSwitcher();
+  window.dispatchEvent(new CustomEvent("hawthorn:caseManagerChanged", { detail: { caseManager: cm } }));
+  if (reloadPage) window.location.reload();
+};
+
+window.getCaseManagerList = function () {
+  const fromDefaults = window.DEFAULT_CASE_MANAGERS || [];
+  const fromRoster = window.getStudents()
+    .map(s => (s.caseManager || "").trim())
+    .filter(Boolean);
+  return Array.from(new Set([...fromDefaults, ...fromRoster]));
+};
+
+window.getFilteredStudents = function () {
+  const list = window.getStudents();
+  const cm = window.getActiveCaseManager();
+  if (!cm || cm === "ALL") return list;
+  return list.filter(s => (s.caseManager || "").trim().toLowerCase() === cm.trim().toLowerCase());
+};
+
 window.getActiveStudents = function () {
   const saved = JSON.parse(localStorage.getItem(window.ACTIVE_LIST_KEY) || "null");
   if (Array.isArray(saved) && saved.length) return saved;
@@ -105,7 +140,6 @@ window.setActiveStudent = function (name, reloadPage = false) {
     active.unshift(name);
     localStorage.setItem(window.ACTIVE_LIST_KEY, JSON.stringify(active));
   } else {
-    // Move the selected student to index 0 so getActiveStudent() returns them first
     const reordered = [name, ...active.filter(n => n !== name)];
     localStorage.setItem(window.ACTIVE_LIST_KEY, JSON.stringify(reordered));
   }
@@ -118,11 +152,42 @@ window.getActiveStudent = function () {
   return window.getActiveStudents()[0] || window.getStudents()[0]?.name || "Jane Doe";
 };
 
-// Global Header Student Switcher (replaces #active-badge on every page)
+// Global Header Case Manager + Student Switcher (mounts automatically on all staff tabs)
+function populateCaseManagerOptions(cmSelect) {
+  const activeCM = window.getActiveCaseManager();
+  cmSelect.innerHTML = "";
+
+  const allOpt = document.createElement("option");
+  allOpt.value = "ALL";
+  allOpt.textContent = "All Staff";
+  allOpt.style.color = "#0f172a";
+  if (activeCM === "ALL") allOpt.selected = true;
+  cmSelect.appendChild(allOpt);
+
+  window.getCaseManagerList().forEach(cm => {
+    const opt = document.createElement("option");
+    opt.value = cm;
+    opt.textContent = cm;
+    opt.style.color = "#0f172a";
+    if (cm === activeCM) opt.selected = true;
+    cmSelect.appendChild(opt);
+  });
+}
+
 function populateSwitcherOptions(select) {
-  const list = window.getStudents();
+  const list = window.getFilteredStudents();
   const active = window.getActiveStudent();
   select.innerHTML = "";
+
+  if (!list.length) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "No students assigned";
+    opt.style.color = "#0f172a";
+    select.appendChild(opt);
+    return;
+  }
+
   list.forEach(s => {
     const opt = document.createElement("option");
     opt.value = s.name;
@@ -134,36 +199,53 @@ function populateSwitcherOptions(select) {
 }
 
 function mountGlobalStudentSwitcher() {
+  // Hide staff switcher on the student-facing portal
+  if (window.location.pathname.toLowerCase().includes("student.html")) return;
+
   const badge = document.getElementById("active-badge");
-  if (!badge) return;
+  const header = document.querySelector("header");
+  if (!badge && !header) return;
+  if (document.getElementById("global-switcher-wrap")) return;
 
   const wrap = document.createElement("div");
-  wrap.style.cssText = "display:flex; align-items:center; gap:8px;";
+  wrap.id = "global-switcher-wrap";
+  wrap.style.cssText = "display:flex; align-items:center; gap:8px; flex-wrap:wrap;";
 
+  // Case Manager dropdown
+  const cmLabel = document.createElement("span");
+  cmLabel.textContent = "CASE MGR:";
+  cmLabel.style.cssText = "font-size:11px; font-weight:700; letter-spacing:0.5px; opacity:0.85;";
+
+  const cmSelect = document.createElement("select");
+  cmSelect.id = "global-casemanager-select";
+  cmSelect.style.cssText =
+    "background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.35); " +
+    "border-radius:999px; padding:4px 10px; font-size:12px; font-weight:700; cursor:pointer;";
+  populateCaseManagerOptions(cmSelect);
+  cmSelect.addEventListener("change", () => {
+    window.setActiveCaseManager(cmSelect.value, true);
+  });
+
+  // Active Student dropdown
   const label = document.createElement("span");
   label.textContent = "ACTIVE:";
-  label.style.cssText = "font-size:11px; font-weight:700; letter-spacing:0.5px; opacity:0.85;";
+  label.style.cssText = "font-size:11px; font-weight:700; letter-spacing:0.5px; opacity:0.85; margin-left:4px;";
 
   const select = document.createElement("select");
   select.id = "global-student-select";
   select.style.cssText =
     "background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.35); " +
     "border-radius:999px; padding:4px 10px; font-size:12px; font-weight:700; cursor:pointer;";
-
   populateSwitcherOptions(select);
-
   select.addEventListener("change", () => {
-    window.setActiveStudent(select.value, true);
+    if (select.value) window.setActiveStudent(select.value, true);
   });
 
+  wrap.appendChild(cmLabel);
+  wrap.appendChild(cmSelect);
   wrap.appendChild(label);
   wrap.appendChild(select);
-  badge.replaceWith(wrap);
-}
 
-window.refreshGlobalStudentSwitcher = function () {
-  const select = document.getElementById("global-student-select");
-  if (select) populateSwitcherOptions(select);
-};
-
-document.addEventListener("DOMContentLoaded", mountGlobalStudentSwitcher);
+  if (badge) {
+    badge.replaceWith(wrap);
+  } else {

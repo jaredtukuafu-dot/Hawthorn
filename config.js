@@ -5,6 +5,8 @@ window.SCHOOL_CONFIG = {
   brandColor: "#4c1d95",
   navColor: "#3b0764",
   apiUrl: "https://script.google.com/macros/s/AKfycbzwIjnzUwPUGrIwUQJPEniq9-jevs5bUFr4yNPLmFglRUuhIIMDzoT8iBH8j02eBHim/exec",
+  defaultRoom: "SpEd Math Room",
+  teacherEmailPlaceholder: "e.g., you@yourschool.org",
   stateTests: ["RISE ELA", "RISE Math", "RISE Science", "RISE Writing"],
   participationCodes: ["SA", "PA", "PAA"],
   classes: [

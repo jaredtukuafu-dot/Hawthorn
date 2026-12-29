@@ -21,7 +21,7 @@
     .tool-link h3 { margin: 0 0 6px; font-size: 15px; color: #4c1d95; }
     .tool-link p { margin: 0; font-size: 12px; color: #475569; line-height: 1.4; }
     .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    input, select, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
+    input, select, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; background: #fff; color: #0f172a; }
     .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
     .btn-primary { background: #4c1d95; color: #fff; }
     .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
@@ -92,14 +92,21 @@
     <div class="card">
       <h2>Student Roster &amp; Transfer Import</h2>
       <p style="font-size:13px; color:#475569; margin-top:0;">
-        Upload a transfer IEP PDF to auto-extract the <strong>IEP Summary</strong> and <strong>Goals</strong> (with automatic OCR for scanned PDFs), assign a <strong>Case Manager</strong>, and click <strong>+ Add Student</strong>. Click any student's name to view their summary and PDF.
+        Upload a transfer IEP PDF to auto-extract the <strong>Name</strong>, <strong>School</strong>, <strong>IEP Summary</strong>, and <strong>Goals</strong> (with automatic OCR for scanned PDFs), assign a <strong>Case Manager</strong>, and click <strong>+ Add Student</strong>. Click any student's name to view their summary and PDF.
       </p>
 
       <div class="form-row">
         <input type="text" id="new-stu-name" placeholder="Student name or initials (FERPA-safe)" style="flex:1; min-width:180px;" />
         <input type="text" id="new-stu-grade" placeholder="Grade (e.g., 7th)" style="width:105px;" />
         <input type="text" id="new-stu-school" placeholder="Previous School" style="min-width:150px;" />
-        <input type="text" id="new-stu-cm" placeholder="Case Manager" style="min-width:140px;" />
+        <select id="new-stu-cm" style="min-width:180px;">
+          <option value="">-- Assign Case Manager --</option>
+          <option value="Tukuafu">Tukuafu (SpEd Math)</option>
+          <option value="Ward">Ward (SpEd ELA)</option>
+          <option value="Quinonez">Quinonez (SpEd)</option>
+          <option value="Nage">Nage (SpEd / Resource)</option>
+          <option value="Allen">Allen (EE SpEd)</option>
+        </select>
       </div>
       <div class="form-row">
         <input type="text" id="new-stu-goals" placeholder="Goals (separate with |)" style="flex:1; min-width:220px;" />
@@ -169,7 +176,7 @@
     const cfg = window.SCHOOL_CONFIG || {};
     const ROSTER_KEY = "hawthorn_roster_v1";
     const ACTIVE_KEY = "hawthorn_active_student";
-    const pdfUrls = {}; // In-memory object URLs for uploaded PDFs during this session
+    const pdfUrls = {};
     let pendingPdfUrl = "";
 
     if (cfg.schoolName) {
@@ -369,16 +376,28 @@
     }
 
     function parseIepText(text) {
-      const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
-      const goalRegex = /(annual goal|goal\s*#?\d+|by\s+[a-z]+\s+\d{4},?\s+.*will\s+|given\s+.*,\s+.*will\s+)/i;
-      const goals = lines
-        .filter(l => goalRegex.test(l) && l.length > 20 && l.length < 400)
-        .map(l => l.replace(/\s+/g, " "));
+      const flat = text.replace(/\s+/g, " ").trim();
 
-      const accMatch = text.match(/(?:accommodations|present levels|iep summary|services)([\s\S]{0,1200})/i);
-      const summary = accMatch ? accMatch[0].trim() : text.slice(0, 1200).trim();
+      // 1. Student name (looks for "Student: LAST, FIRST ...")
+      const stuMatch = flat.match(/Student:\s*([A-Z][A-Za-z' -]+,\s*[A-Za-z' -]+?)(?=\s+(?:D\.?O\.?B\.?|Date|Grade|ID|Conference|$))/i);
+      const name = stuMatch ? stuMatch[1].trim() : "";
 
-      return { goals: [...new Set(goals)], summary };
+      // 2. Previous School / District
+      const schoolMatch = flat.match(/([A-Za-z ]+School District|[A-Za-z ]+(?:Middle School|Junior High|High School|Elementary|Academy))/i);
+      const school = schoolMatch ? schoolMatch[1].trim() : "";
+
+      // 3. Goals (split on sentence endings or "Goal #" since PDF.js often collapses newlines)
+      const chunks = flat.split(/(?=Goal\s*#?\d+|Annual Goal|\.\s+)/i).map(c => c.trim()).filter(Boolean);
+      const goalRegex = /(annual goal|goal\s*#?\d+|will\s+(?:solve|demonstrate|write|read|identify|increase|improve|use|complete|correctly|accurately)|given\s+.*,\s+.*will\s+)/i;
+      const goals = chunks
+        .filter(c => goalRegex.test(c) && c.length > 20 && c.length < 350)
+        .map(c => c.replace(/^\.\s*/, "").trim());
+
+      // 4. Summary / Services / Accommodations
+      const accMatch = flat.match(/(Special Education Services|Accommodations|Program Modification|Present Levels)([\s\S]{0,1800})/i);
+      const summary = accMatch ? accMatch[0].trim() : flat.slice(0, 1800).trim();
+
+      return { name, school, goals: [...new Set(goals)], summary };
     }
 
     async function importRosterFile(event) {
@@ -396,11 +415,13 @@
         try {
           const rawText = await extractTextFromPdf(file, msg);
           const parsed = parseIepText(rawText);
+          if (parsed.name) document.getElementById("new-stu-name").value = parsed.name;
+          if (parsed.school) document.getElementById("new-stu-school").value = parsed.school;
           summaryBox.value = parsed.summary;
           if (parsed.goals.length) {
             goalsBox.value = parsed.goals.join(" | ");
           }
-          msg.textContent = `Extracted ${parsed.goals.length} goal(s)! Review fields, add Case Manager, and click + Add Student.`;
+          msg.textContent = `Extracted ${parsed.goals.length} goal(s)! Review fields, pick Case Manager, and click + Add Student.`;
         } catch (err) {
           summaryBox.value = "";
           msg.textContent = "Could not extract text from PDF.";

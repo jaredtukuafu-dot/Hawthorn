@@ -32,6 +32,11 @@
     .quiz-item input[type="number"] { width: 110px; }
     .work-input { font-size: 13px; resize: vertical; background: #fff; }
     .passage-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; font-size: 14px; line-height: 1.55; margin-bottom: 12px; white-space: pre-wrap; }
+    .rubric-box { background: #f5f3ff; border: 1px solid #c4b5fd; border-radius: 8px; padding: 12px; font-size: 13px; margin-bottom: 12px; }
+    .rubric-box ul { margin: 6px 0 0; padding-left: 18px; }
+    .grade-result { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 13px; }
+    .grade-result .miss { color: #991b1b; }
+    .grade-result .hit { color: #166534; }
     .mc-option { font-weight: 500; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; cursor: pointer; }
     .mc-option input[type="radio"] { width: auto; }
     .upload-box { border: 2px dashed #94a3b8; border-radius: 10px; padding: 18px; text-align: center; background: #f8fafc; cursor: pointer; display: block; }
@@ -57,7 +62,7 @@
 
     @media print {
       body { background: #fff; color: #000; }
-      header, nav, .tabs, #roster-filter-bar, #qr-card, .btn, #history-card, #tab-online .grid, #tab-photo, #tab-schedule, #assign-row { display: none !important; }
+      header, nav, .tabs, #roster-filter-bar, #qr-card, .btn, #history-card, #tab-online .grid, #tab-photo, #tab-schedule, #assign-row, .grade-result { display: none !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; }
       .card h2 { display: none; }
@@ -263,14 +268,75 @@
         questions: [
           { q: "What is the main idea of the passage?", options: ["Maya dislikes working on weekends.", "Small individual actions can bring a community together.", "Tomatoes are the easiest vegetable to grow.", "Neighbors should avoid empty lots."], answer: 1 },
           { q: "What happened by week three?", options: ["The garden was closed.", "Maya moved away.", "Neighbors began helping and donating supplies.", "The city cleared the lot."], answer: 2 },
-          { q: "How did the corner lot change from the beginning to the end?", options: ["It stayed full of weeds.", "It turned into a parking lot.", "It became a shared garden for families.", "It turned into a playground."], answer: 2 }
+          { q: "How did the corner lot change from the beginning to the end?", options: ["It stayed full of weeds.", "It turned into a parking lot.", "It became a shared garden for families.", "It turned into a playground."], answer: 2 },
+          { q: "Which word best describes Maya?", options: ["Impatient", "Determined", "Forgetful", "Careless"], answer: 1 },
+          { q: "What inference can you make about the neighbors at the end?", options: ["They were proud to share the harvest.", "They refused to use the garden.", "They moved to a new city.", "They wanted to plant only flowers."], answer: 0 }
+        ]
+      },
+      {
+        title: "The School Robot",
+        text: "Liam and Priya spent six weeks building a small robot for the science fair. Their goal was to make it follow a black tape line on the gym floor. On the first test run, the robot spun in circles and bumped into a chair. Instead of quitting, they checked the light sensor wiring and adjusted the code. On fair day, the robot glided smoothly around the entire track, earning a ribbon for persistence.",
+        questions: [
+          { q: "What was the robot designed to do?", options: ["Clean the gym floor.", "Follow a black tape line.", "Pick up chairs.", "Play loud music."], answer: 1 },
+          { q: "What went wrong during the first test run?", options: ["The battery was missing.", "The gym was closed.", "The robot spun in circles and hit a chair.", "The tape peeled off the floor."], answer: 2 },
+          { q: "How did Liam and Priya solve the problem?", options: ["They bought a new robot.", "They checked the sensor wiring and adjusted the code.", "They skipped the science fair.", "They removed the tape."], answer: 1 },
+          { q: "What is the main theme of this passage?", options: ["Robots always work on the first try.", "Science fairs are too difficult.", "Troubleshooting and persistence lead to success.", "Working alone is faster than teamwork."], answer: 2 },
+          { q: "Why did they win a ribbon for persistence?", options: ["They gave up after one test.", "They kept improving their design after it failed.", "They finished in five minutes.", "They had the largest poster."], answer: 1 }
+        ]
+      },
+      {
+        title: "The Desert Trail",
+        text: "Before sunrise, Sofia packed two water bottles, a wide-brimmed hat, and a small map for her hike in the red rock canyon. By 10 a.m., the air grew warm and the trail climbed steeply past twisted juniper trees. Sofia stopped every twenty minutes in the shade to drink water and check her map. When she reached the overlook, she could see the entire valley stretching quietly below.",
+        questions: [
+          { q: "Why did Sofia start her hike before sunrise?", options: ["To avoid the hottest part of the day.", "Because the trail closed at noon.", "To meet a large crowd.", "To test her flashlight."], answer: 0 },
+          { q: "What did Sofia do every twenty minutes?", options: ["Turned around.", "Called a friend.", "Rested in the shade to drink water and check her map.", "Ate all of her snacks."], answer: 2 },
+          { q: "What could Sofia see from the overlook?", options: ["An ocean shoreline.", "A busy highway.", "The entire valley below.", "A snowy mountain peak."], answer: 2 },
+          { q: "Which detail shows Sofia planned ahead for safety?", options: ["She wore heavy winter boots.", "She packed water, a hat, and a map.", "She left her backpack at home.", "She hiked without checking the trail."], answer: 1 },
+          { q: "What is the best title for the passage?", options: ["Lost in the City", "A Well-Prepared Canyon Hike", "Building a Treehouse", "Rainy Day Inside"], answer: 1 }
+        ]
+      },
+      {
+        title: "The Community Bike Repair Day",
+        text: "Every spring, the town library hosts a free bike repair afternoon in its parking lot. High school volunteers bring air pumps, wrenches, and spare inner tubes. Younger kids learn how to check their brake pads and oil a squeaky chain. By the end of the afternoon, dozens of bikes are safe to ride again, and students leave with more confidence in fixing things themselves.",
+        questions: [
+          { q: "Where does the bike repair afternoon take place?", options: ["At a grocery store.", "In the town library parking lot.", "Inside a basketball gym.", "At the train station."], answer: 1 },
+          { q: "What do the high school volunteers bring?", options: ["New bicycles.", "Paint and brushes.", "Air pumps, wrenches, and spare tubes.", "Textbooks and notebooks."], answer: 2 },
+          { q: "What skill do younger kids learn?", options: ["How to drive a car.", "How to check brakes and oil a chain.", "How to build a frame from scratch.", "How to paint helmets."], answer: 1 },
+          { q: "What is the main idea of this passage?", options: ["Library books are expensive.", "Community volunteers help kids ride safely and learn practical skills.", "Bicycles should never be ridden in spring.", "Only adults can fix bikes."], answer: 1 },
+          { q: "How do students likely feel when they leave?", options: ["More confident about taking care of their bikes.", "Angry that they waited.", "Scared to ride outside.", "Tired of reading."], answer: 0 }
         ]
       }
     ];
 
+    const ELA_WRITING_PROMPTS = [
+      "Write a paragraph explaining a challenge you solved or a goal you are working toward. Include a clear topic sentence, supporting details, and a conclusion.",
+      "Write a paragraph about a place in your school or community that matters to you. Explain why it is important using specific details.",
+      "Write a paragraph describing a skill you would like to improve this year and two steps you can take to practice it.",
+      "Write a paragraph summarizing a story, movie, or lesson you remember well. Stick to the main events and include a clear closing sentence."
+    ];
+
     let currentQuiz = [];
+    let currentRubric = [];
+    let lastPassageIdx = -1;
+    let lastPromptIdx = -1;
 
     function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickDifferentIndex(len, lastIdx) {
+      if (len <= 1) return 0;
+      let idx = Math.floor(Math.random() * len);
+      while (idx === lastIdx) idx = Math.floor(Math.random() * len);
+      return idx;
+    }
 
     function switchTab(name, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -329,22 +395,25 @@
       renderLogs();
     }
 
-    function getProblemCountFromGoal(studentName, goalType) {
+    function getMatchingGoalText(studentName, goalType) {
       let roster = [];
       try { roster = JSON.parse(localStorage.getItem("hawthorn_roster_v1") || "[]"); }
       catch { roster = []; }
 
       const student = roster.find(s => (s.name || "").toLowerCase() === (studentName || "").toLowerCase());
-      if (!student || !Array.isArray(student.goals)) return 5;
+      if (!student || !Array.isArray(student.goals)) return "";
 
       const matchingGoal = student.goals.find(g => {
         const type = typeof g === "string" ? "" : (g.checkType || "");
         return type === goalType;
       });
-      const goalText = matchingGoal
+      return matchingGoal
         ? (typeof matchingGoal === "string" ? matchingGoal : matchingGoal.text || "")
         : "";
+    }
 
+    function getProblemCountFromGoal(studentName, goalType) {
+      const goalText = getMatchingGoalText(studentName, goalType);
       if (!goalText) return 5;
 
       const patterns = [
@@ -362,24 +431,88 @@
       return 5;
     }
 
+    function buildWritingRubric(goalText) {
+      const g = (goalText || "").toLowerCase();
+      const criteria = [];
+
+      // Sentence count from goal (e.g., "3-4 sentence", "5 sentences", "2-3 sentence")
+      const sentMatch = g.match(/(\d)\s*(?:[-–to]+\s*\d)?\s*sentence/i);
+      const minSentences = sentMatch ? Number(sentMatch[1]) : 3;
+
+      criteria.push({
+        label: `At least ${minSentences} complete sentences`,
+        test: (txt) => {
+          const sents = txt.split(/[.!?]+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 3);
+          return sents.length >= minSentences;
+        }
+      });
+
+      if (/topic/i.test(g) || !goalText) {
+        criteria.push({
+          label: "Starts with a clear topic sentence (capitalized & 5+ words)",
+          test: (txt) => {
+            const first = (txt.split(/[.!?]+/)[0] || "").trim();
+            return first.split(/\s+/).length >= 5 && /^[A-Z]/.test(first);
+          }
+        });
+      }
+
+      if (/evidence|detail|support|reason|example/i.test(g) || !goalText) {
+        criteria.push({
+          label: "Includes supporting detail / example words",
+          test: (txt) => /(because|for example|first|also|for instance|showed|when|since|reason|detail|in addition)/i.test(txt) || txt.split(/\s+/).length >= 25
+        });
+      }
+
+      if (/conclu|closing|transition|summary|summarize/i.test(g) || !goalText) {
+        criteria.push({
+          label: "Ends with a concluding sentence",
+          test: (txt) => {
+            const sents = txt.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
+            return sents.length >= Math.max(2, minSentences - 1);
+          }
+        });
+      }
+
+      criteria.push({
+        label: "Uses capitalization and ending punctuation",
+        test: (txt) => /^[A-Z]/.test(txt.trim()) && /[.!?]\s*$/.test(txt.trim())
+      });
+
+      return criteria;
+    }
+
     function generateCheck() {
       const goalType = document.getElementById("on-goal").value;
       const student = document.getElementById("on-student").value;
       const problemCount = getProblemCountFromGoal(student, goalType);
+      const goalText = getMatchingGoalText(student, goalType);
       const box = document.getElementById("quiz-container");
+      document.getElementById("assign-msg").textContent = "";
+
       document.getElementById("print-header").innerHTML =
-        `<strong>${student}</strong> — ${GOAL_LABELS[goalType] || goalType} (${problemCount} problems from IEP goal) | Date: ${new Date().toLocaleDateString()}`;
+        `<strong>${student}</strong> — ${GOAL_LABELS[goalType] || goalType} (${problemCount} items from IEP goal) | Date: ${new Date().toLocaleDateString()}`;
 
       if (goalType === "ela_comp") {
-        const p = ELA_PASSAGES[0];
-        currentQuiz = p.questions.map(item => ({ type: "mc", ...item }));
-        const note = problemCount !== p.questions.length
-          ? `<p style="font-size:12px; color:#64748b; margin-top:0;"><em>Note: IEP goal specifies ${problemCount} questions; this passage includes ${p.questions.length}.</em></p>`
-          : "";
+        lastPassageIdx = pickDifferentIndex(ELA_PASSAGES.length, lastPassageIdx);
+        const p = ELA_PASSAGES[lastPassageIdx];
+        const qCount = Math.min(problemCount, p.questions.length);
+
+        currentQuiz = shuffle(p.questions).slice(0, qCount).map(item => {
+          const correctText = item.options[item.answer];
+          const shuffledOpts = shuffle(item.options);
+          return {
+            type: "mc",
+            q: item.q,
+            options: shuffledOpts,
+            answer: shuffledOpts.indexOf(correctText)
+          };
+        });
+
         box.innerHTML = `
-          ${note}
+          ${goalText ? `<div class="rubric-box"><strong>IEP Goal:</strong> ${goalText}</div>` : ""}
           <div class="passage-box"><strong>${p.title}</strong>\n\n${p.text}</div>
-          ${p.questions.map((item, i) => `
+          ${currentQuiz.map((item, i) => `
             <div class="quiz-item">
               <strong>#${i + 1}. ${item.q}</strong>
               <div style="display:grid; gap:6px;">
@@ -391,30 +524,51 @@
               </div>
             </div>
           `).join("")}
-          <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Score &amp; Log Check</button>`;
+          <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Score &amp; Log Check</button>
+          <div id="grade-feedback"></div>`;
         return;
       }
 
       if (goalType === "ela_write") {
+        lastPromptIdx = pickDifferentIndex(ELA_WRITING_PROMPTS.length, lastPromptIdx);
+        const promptText = ELA_WRITING_PROMPTS[lastPromptIdx];
+        currentRubric = buildWritingRubric(goalText);
         currentQuiz = [{ type: "ela_write" }];
+
         box.innerHTML = `
-          <div class="passage-box"><strong>Writing Prompt:</strong> Write a 3–4 sentence paragraph explaining a challenge you solved or a goal you are working toward. Include a clear topic sentence, one supporting detail, and a conclusion.</div>
+          <div class="rubric-box">
+            <strong>Auto-Grading Criteria (from IEP Goal):</strong>
+            ${goalText ? `<div style="font-size:12px; color:#475569; margin-top:4px;"><em>${goalText}</em></div>` : ""}
+            <ul>
+              ${currentRubric.map(c => `<li>${c.label}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="passage-box"><strong>Writing Prompt:</strong> ${promptText}</div>
           <textarea id="ela-response" class="work-input" rows="6" placeholder="Type response here..."></textarea>
-          <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Log Writing Submission</button>`;
+          <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Score Against IEP Goal &amp; Log</button>
+          <div id="grade-feedback"></div>`;
         return;
       }
 
       currentQuiz = [];
-      for (let i = 0; i < problemCount; i++) {
+      const seenPrompts = new Set();
+      let attempts = 0;
+      while (currentQuiz.length < problemCount && attempts < problemCount * 20) {
+        attempts++;
+        let item;
         if (goalType === "2step") {
           const a = rand(2, 9), x = rand(1, 12), b = rand(1, 15);
-          currentQuiz.push({ type: "math", prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x });
+          item = { type: "math", prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x };
         } else if (goalType === "sub") {
           const b = rand(12, 48), a = b + rand(15, 45);
-          currentQuiz.push({ type: "math", prompt: `${a} − ${b} =`, answer: a - b });
+          item = { type: "math", prompt: `${a} − ${b} =`, answer: a - b };
         } else {
           const a = rand(12, 89), b = rand(2, 9);
-          currentQuiz.push({ type: "math", prompt: `${a} × ${b} =`, answer: a * b });
+          item = { type: "math", prompt: `${a} × ${b} =`, answer: a * b };
+        }
+        if (!seenPrompts.has(item.prompt)) {
+          seenPrompts.add(item.prompt);
+          currentQuiz.push(item);
         }
       }
 
@@ -426,7 +580,7 @@
           </div>
           <textarea id="work-${i}" class="work-input" rows="2" placeholder="Show work here..."></textarea>
         </div>
-      `).join("") + `<button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Score &amp; Log Check</button>`;
+      `).join("") + `<button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Score &amp; Log Check</button><div id="grade-feedback"></div>`;
     }
 
     function printCheck() {
@@ -438,6 +592,7 @@
       const student = document.getElementById("on-student").value;
       const goalType = document.getElementById("on-goal").value;
       const goalLabel = GOAL_LABELS[goalType] || goalType;
+      const feedbackEl = document.getElementById("grade-feedback");
       let scoreText = "";
       let pct = 0;
 
@@ -449,9 +604,26 @@
         });
         pct = Math.round((correct / currentQuiz.length) * 100);
         scoreText = `${correct}/${currentQuiz.length} (${pct}%)`;
+        if (feedbackEl) {
+          feedbackEl.innerHTML = `<div class="grade-result"><strong>Reading Comprehension Score:</strong> ${scoreText}</div>`;
+        }
       } else if (currentQuiz[0]?.type === "ela_write") {
-        scoreText = "Pending Review";
-        pct = 0;
+        const responseText = (document.getElementById("ela-response")?.value || "").trim();
+        if (!responseText) {
+          alert("Please enter a writing response before scoring.");
+          return;
+        }
+        let passed = 0;
+        const rows = currentRubric.map(c => {
+          const ok = c.test(responseText);
+          if (ok) passed++;
+          return `<div class="${ok ? "hit" : "miss"}">${ok ? "✓" : "✗"} ${c.label}</div>`;
+        }).join("");
+        pct = Math.round((passed / currentRubric.length) * 100);
+        scoreText = `${passed}/${currentRubric.length} (${pct}%)`;
+        if (feedbackEl) {
+          feedbackEl.innerHTML = `<div class="grade-result"><strong>Auto-Graded Against IEP Writing Goal: ${scoreText}</strong><div style="margin-top:6px;">${rows}</div></div>`;
+        }
       } else {
         let correct = 0;
         currentQuiz.forEach((q, i) => {
@@ -460,6 +632,9 @@
         });
         pct = Math.round((correct / currentQuiz.length) * 100);
         scoreText = `${correct}/${currentQuiz.length} (${pct}%)`;
+        if (feedbackEl) {
+          feedbackEl.innerHTML = `<div class="grade-result"><strong>Score:</strong> ${scoreText}</div>`;
+        }
       }
 
       addLog({ date: new Date().toLocaleDateString(), student, goal: goalLabel, score: scoreText, pct });

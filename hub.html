@@ -21,16 +21,25 @@
     .tool-link h3 { margin: 0 0 6px; font-size: 15px; color: #4c1d95; }
     .tool-link p { margin: 0; font-size: 12px; color: #475569; line-height: 1.4; }
     .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    input, select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
+    input, select, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
     .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
     .btn-primary { background: #4c1d95; color: #fff; }
     .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
     .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
     .roster-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; background: #fff; }
     .roster-item.active { background: #f5f3ff; border-color: #4c1d95; }
+    .student-name-btn { background: none; border: none; padding: 0; font-size: 15px; font-weight: 700; color: #4c1d95; cursor: pointer; text-decoration: underline; font-family: inherit; }
+    .student-name-btn:hover { color: #3b0764; }
     .goal-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .goal-pill { background: #e2e8f0; color: #1e293b; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
     .csv-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; justify-content: center; align-items: center; padding: 16px; z-index: 999; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #fff; border-radius: 12px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px; }
+    .modal-header h3 { margin: 0; font-size: 18px; color: #4c1d95; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 13px; }
+    .summary-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; margin-top: 6px; }
   </style>
   <script src="config.js"></script>
 </head>
@@ -78,16 +87,22 @@
     <div class="card">
       <h2>Student Roster &amp; Transfer Import</h2>
       <p style="font-size:13px; color:#475569; margin-top:0;">
-        Add a student manually or upload a CSV (columns: <code>Name, Grade, Previous School, Goals</code> — separate multiple goals with <code>|</code>).
-        The <strong>Active</strong> student syncs to <code>scan.html</code> on this device.
+        Click any student's name to view their <strong>IEP Summary</strong> and <strong>Case Manager</strong>.
+        CSV columns: <code>Name, Grade, Previous School, Goals, Case Manager, IEP Summary</code> (separate multiple goals with <code>|</code>).
       </p>
 
       <div class="form-row">
         <input type="text" id="new-stu-name" placeholder="Student name or initials (FERPA-safe)" style="flex:1; min-width:180px;" />
-        <input type="text" id="new-stu-grade" placeholder="Grade (e.g., 7th)" style="width:110px;" />
+        <input type="text" id="new-stu-grade" placeholder="Grade (e.g., 7th)" style="width:105px;" />
         <input type="text" id="new-stu-school" placeholder="Previous School" style="min-width:150px;" />
-        <input type="text" id="new-stu-goals" placeholder="Goals (separate with |)" style="flex:1; min-width:200px;" />
+        <input type="text" id="new-stu-cm" placeholder="Case Manager" style="min-width:140px;" />
+      </div>
+      <div class="form-row">
+        <input type="text" id="new-stu-goals" placeholder="Goals (separate with |)" style="flex:1; min-width:220px;" />
         <button type="button" class="btn btn-primary" onclick="addRosterStudent()">+ Add Student</button>
+      </div>
+      <div class="form-row">
+        <textarea id="new-stu-summary" rows="2" placeholder="IEP Summary / Accommodations (optional)" style="width:100%;"></textarea>
       </div>
 
       <div class="csv-box">
@@ -101,6 +116,32 @@
       <div id="roster-list"></div>
     </div>
 
+  </div>
+
+  <!-- IEP SUMMARY MODAL -->
+  <div id="iep-modal" class="modal-backdrop" onclick="if(event.target === this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-name">Student IEP Summary</h3>
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Close</button>
+      </div>
+      <div class="meta-grid">
+        <div><strong>Grade:</strong> <span id="modal-grade">—</span></div>
+        <div><strong>Case Manager:</strong> <span id="modal-cm">—</span></div>
+        <div><strong>School:</strong> <span id="modal-school">—</span></div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <strong style="font-size:13px; color:#334155;">IEP Goals</strong>
+        <div id="modal-goals" class="goal-pills"></div>
+      </div>
+      <div>
+        <strong style="font-size:13px; color:#334155;">IEP Summary / Accommodations</strong>
+        <div id="modal-summary" class="summary-box">No IEP summary added yet.</div>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" id="modal-active-btn" class="btn btn-primary">Set Active &amp; Open Progress Center</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -129,6 +170,8 @@
         name,
         grade: "",
         previousSchool: "",
+        caseManager: "",
+        summary: "",
         goals: ["Two-Step Equations"]
       }));
     }
@@ -161,14 +204,17 @@
         const isActive = s.name === active;
         const goals = normalizeGoals(s);
         const pills = goals.map(g => `<span class="goal-pill">${g}</span>`).join("");
+        const cmText = s.caseManager ? ` • Case Manager: ${s.caseManager}` : "";
         return `
           <div class="roster-item ${isActive ? 'active' : ''}">
             <div style="flex:1;">
-              <strong>${s.name}</strong>${s.grade ? ` (${s.grade})` : ""}
-              ${s.previousSchool ? `<span style="color:#64748b; font-size:12px;"> • From: ${s.previousSchool}</span>` : ""}
+              <button type="button" class="student-name-btn" onclick="openIEPModal(${i})" title="Click to view IEP Summary">${s.name}</button>${s.grade ? ` (${s.grade})` : ""}
+              <span style="color:#64748b; font-size:12px;">${cmText}</span>
+              ${s.previousSchool ? `<span style="color:#64748b; font-size:12px;"> • ${s.previousSchool}</span>` : ""}
               <div class="goal-pills">${pills}</div>
             </div>
             <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline" onclick="openIEPModal(${i})">View IEP</button>
               <button type="button" class="btn ${isActive ? 'btn-primary' : 'btn-outline'}" onclick="selectRosterStudent(${i})">
                 ${isActive ? "Active ✓" : "Set Active"}
               </button>
@@ -177,6 +223,27 @@
           </div>
         `;
       }).join("");
+    }
+
+    function openIEPModal(idx) {
+      const list = loadStudents();
+      const s = list[idx];
+      if (!s) return;
+      document.getElementById("modal-name").textContent = `${s.name} — IEP Summary`;
+      document.getElementById("modal-grade").textContent = s.grade || "—";
+      document.getElementById("modal-cm").textContent = s.caseManager || "Unassigned";
+      document.getElementById("modal-school").textContent = s.previousSchool || "—";
+      document.getElementById("modal-goals").innerHTML = normalizeGoals(s).map(g => `<span class="goal-pill">${g}</span>`).join("");
+      document.getElementById("modal-summary").textContent = s.summary || "No IEP summary or accommodations added yet.";
+      document.getElementById("modal-active-btn").onclick = () => {
+        setActive(s.name);
+        window.location.href = "scan.html";
+      };
+      document.getElementById("iep-modal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("iep-modal").classList.remove("open");
     }
 
     function addRosterStudent() {
@@ -189,16 +256,36 @@
         name,
         grade: document.getElementById("new-stu-grade").value.trim(),
         previousSchool: document.getElementById("new-stu-school").value.trim(),
+        caseManager: document.getElementById("new-stu-cm").value.trim(),
+        summary: document.getElementById("new-stu-summary").value.trim(),
         goal: goals[0],
         goals
       });
       storeStudents(list);
       setActive(name);
-      document.getElementById("new-stu-name").value = "";
-      document.getElementById("new-stu-grade").value = "";
-      document.getElementById("new-stu-school").value = "";
-      document.getElementById("new-stu-goals").value = "";
+      ["new-stu-name", "new-stu-grade", "new-stu-school", "new-stu-cm", "new-stu-goals", "new-stu-summary"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
       renderRoster();
+    }
+
+    function parseCSVLine(line) {
+      const out = [];
+      let cur = "", inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          out.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
     }
 
     function importRosterCSV(e) {
@@ -212,25 +299,31 @@
         let added = 0;
 
         lines.forEach((line, idx) => {
-          const cols = line.split(",").map(c => c.replace(/^"|"$/g, "").trim());
+          const cols = parseCSVLine(line);
           if (idx === 0 && cols[0].toLowerCase().includes("name")) return;
           const name = cols[0];
           if (!name) return;
           const goalsRaw = cols[3] || "Two-Step Equations";
           const goals = goalsRaw.split("|").map(g => g.trim()).filter(Boolean);
+          const caseManager = cols[4] || "";
+          const summary = cols[5] || "";
           const existing = list.find(s => s.name.toLowerCase() === name.toLowerCase());
           if (existing) {
             existing.grade = cols[1] || existing.grade;
             existing.previousSchool = cols[2] || existing.previousSchool;
             existing.goal = goals[0];
             existing.goals = goals;
+            existing.caseManager = caseManager || existing.caseManager || "";
+            existing.summary = summary || existing.summary || "";
           } else {
             list.push({
               name,
               grade: cols[1] || "",
               previousSchool: cols[2] || "",
               goal: goals[0],
-              goals
+              goals,
+              caseManager,
+              summary
             });
             added++;
           }
@@ -238,7 +331,7 @@
 
         storeStudents(list);
         renderRoster();
-        document.getElementById("csv-msg").textContent = `Imported ${added} student(s)!`;
+        document.getElementById("csv-msg").textContent = `Imported/updated ${added} new student(s)!`;
         e.target.value = "";
       };
       reader.readAsText(file);

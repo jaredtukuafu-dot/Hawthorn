@@ -243,6 +243,7 @@
             <th>Goal</th>
             <th>Score</th>
             <th>Status</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody id="log-body"></tbody>
@@ -383,19 +384,42 @@
       }
     }
 
+    function deleteLog(indexInAllLogs) {
+      const logs = getLogs();
+      const entry = logs[indexInAllLogs];
+      if (!entry) return;
+      if (!confirm(`Delete "${entry.goal}" (${entry.score}) for ${entry.student}?`)) return;
+
+      logs.splice(indexInAllLogs, 1);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      renderLogs();
+
+      if (API_URL) {
+        fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "deleteLog", log: entry })
+        })
+          .then(() => console.log("Deleted from Google Sheet:", entry))
+          .catch(err => console.error("Delete sync error:", err));
+      }
+    }
+
     function renderLogs() {
       const body = document.getElementById("log-body");
       const selectedStudent = document.getElementById("on-student")?.value || "";
       const allLogs = getLogs();
-      const logs = selectedStudent
-        ? allLogs.filter(l => (l.student || "").toLowerCase() === selectedStudent.toLowerCase())
-        : allLogs;
+      const rows = allLogs
+        .map((l, idx) => ({ l, idx }))
+        .filter(({ l }) => !selectedStudent || (l.student || "").toLowerCase() === selectedStudent.toLowerCase());
 
-      if (!logs.length) {
-        body.innerHTML = '<tr><td colspan="5" style="color:#64748b; text-align:center;">No progress checks logged yet.</td></tr>';
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="6" style="color:#64748b; text-align:center;">No progress checks logged yet.</td></tr>';
         return;
       }
-      body.innerHTML = logs.map(l => {
+
+      body.innerHTML = rows.map(({ l, idx }) => {
         const pct = Number(l.pct || 0);
         const pill = pct >= 80 ? '<span class="pill pill-met">Met (80%+)</span>'
                    : l.score === "Pending Review" ? '<span class="pill pill-prog">Pending Review</span>'
@@ -407,6 +431,7 @@
           <td>${l.goal}</td>
           <td>${l.score}</td>
           <td>${pill}</td>
+          <td><button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:11px; color:#991b1b; border-color:#fca5a5;" onclick="deleteLog(${idx})">Delete</button></td>
         </tr>`;
       }).join("");
     }

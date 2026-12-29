@@ -26,8 +26,10 @@
     .btn-primary { background: #4c1d95; color: #fff; }
     .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
     .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-    .roster-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; background: #fff; }
+    .roster-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; background: #fff; }
     .roster-item.active { background: #f5f3ff; border-color: #4c1d95; }
+    .goal-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .goal-pill { background: #e2e8f0; color: #1e293b; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
     .csv-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
   </style>
   <script src="config.js"></script>
@@ -76,21 +78,15 @@
     <div class="card">
       <h2>Student Roster &amp; Transfer Import</h2>
       <p style="font-size:13px; color:#475569; margin-top:0;">
-        Add a transferred student manually or upload a CSV from their previous school
-        (columns: <code>Name, Grade, Previous School, Goal</code>). The <strong>Active</strong> student automatically syncs to <code>scan.html</code> on this device.
+        Add a student manually or upload a CSV (columns: <code>Name, Grade, Previous School, Goals</code> — separate multiple goals with <code>|</code>).
+        The <strong>Active</strong> student syncs to <code>scan.html</code> on this device.
       </p>
 
       <div class="form-row">
         <input type="text" id="new-stu-name" placeholder="Student name or initials (FERPA-safe)" style="flex:1; min-width:180px;" />
-        <input type="text" id="new-stu-grade" placeholder="Grade (e.g., 7th)" style="width:120px;" />
-        <input type="text" id="new-stu-school" placeholder="Previous School" style="min-width:160px;" />
-        <select id="new-stu-goal" style="min-width:180px;">
-          <option>Two-Step Equations</option>
-          <option>Double-Digit Subtraction</option>
-          <option>2-Digit × 1-Digit Multiplication</option>
-          <option>Multi-Step Word Problems</option>
-          <option>Reading Comprehension</option>
-        </select>
+        <input type="text" id="new-stu-grade" placeholder="Grade (e.g., 7th)" style="width:110px;" />
+        <input type="text" id="new-stu-school" placeholder="Previous School" style="min-width:150px;" />
+        <input type="text" id="new-stu-goals" placeholder="Goals (separate with |)" style="flex:1; min-width:200px;" />
         <button type="button" class="btn btn-primary" onclick="addRosterStudent()">+ Add Student</button>
       </div>
 
@@ -116,40 +112,37 @@
       if (cfg.navColor) document.getElementById("page-nav").style.background = cfg.navColor;
     }
 
-    // Safe fallbacks if config.js helpers haven't been pasted yet
     const STUDENT_KEY = window.STUDENT_KEY || "hawthorn_roster_v1";
 
+    function normalizeGoals(s) {
+      if (Array.isArray(s.goals) && s.goals.length) return s.goals;
+      if (typeof s.goal === "string" && s.goal.trim()) {
+        return s.goal.split("|").map(g => g.trim()).filter(Boolean);
+      }
+      return ["Two-Step Equations"];
+    }
+
     function loadStudents() {
-      if (typeof window.getStudents === "function") return window.getStudents();
       const saved = JSON.parse(localStorage.getItem(STUDENT_KEY) || "null");
       if (Array.isArray(saved) && saved.length) return saved;
       return (window.SCHOOL_CONFIG?.students || ["Jane Doe"]).map(name => ({
         name,
         grade: "",
         previousSchool: "",
-        goal: "Two-Step Equations"
+        goals: ["Two-Step Equations"]
       }));
     }
 
     function storeStudents(list) {
-      if (typeof window.saveStudents === "function") {
-        window.saveStudents(list);
-      } else {
-        localStorage.setItem(STUDENT_KEY, JSON.stringify(list));
-      }
+      localStorage.setItem(STUDENT_KEY, JSON.stringify(list));
     }
 
     function getActive() {
-      if (typeof window.getActiveStudent === "function") return window.getActiveStudent();
       return localStorage.getItem("hawthorn_active_student") || loadStudents()[0]?.name || "Jane Doe";
     }
 
     function setActive(name) {
-      if (typeof window.setActiveStudent === "function") {
-        window.setActiveStudent(name);
-      } else {
-        localStorage.setItem("hawthorn_active_student", name);
-      }
+      localStorage.setItem("hawthorn_active_student", name);
     }
 
     function renderRoster() {
@@ -166,12 +159,14 @@
 
       container.innerHTML = list.map((s, i) => {
         const isActive = s.name === active;
+        const goals = normalizeGoals(s);
+        const pills = goals.map(g => `<span class="goal-pill">${g}</span>`).join("");
         return `
           <div class="roster-item ${isActive ? 'active' : ''}">
-            <div>
+            <div style="flex:1;">
               <strong>${s.name}</strong>${s.grade ? ` (${s.grade})` : ""}
               ${s.previousSchool ? `<span style="color:#64748b; font-size:12px;"> • From: ${s.previousSchool}</span>` : ""}
-              — <span style="color:#475569; font-size:12px;">${s.goal || "General"}</span>
+              <div class="goal-pills">${pills}</div>
             </div>
             <div style="display:flex; gap:6px;">
               <button type="button" class="btn ${isActive ? 'btn-primary' : 'btn-outline'}" onclick="selectRosterStudent(${i})">
@@ -187,18 +182,22 @@
     function addRosterStudent() {
       const name = document.getElementById("new-stu-name").value.trim();
       if (!name) return;
+      const goalsRaw = document.getElementById("new-stu-goals").value.trim();
+      const goals = goalsRaw ? goalsRaw.split("|").map(g => g.trim()).filter(Boolean) : ["Two-Step Equations"];
       const list = loadStudents();
       list.push({
         name,
         grade: document.getElementById("new-stu-grade").value.trim(),
         previousSchool: document.getElementById("new-stu-school").value.trim(),
-        goal: document.getElementById("new-stu-goal").value
+        goal: goals[0],
+        goals
       });
       storeStudents(list);
       setActive(name);
       document.getElementById("new-stu-name").value = "";
       document.getElementById("new-stu-grade").value = "";
       document.getElementById("new-stu-school").value = "";
+      document.getElementById("new-stu-goals").value = "";
       renderRoster();
     }
 
@@ -217,12 +216,21 @@
           if (idx === 0 && cols[0].toLowerCase().includes("name")) return;
           const name = cols[0];
           if (!name) return;
-          if (!list.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+          const goalsRaw = cols[3] || "Two-Step Equations";
+          const goals = goalsRaw.split("|").map(g => g.trim()).filter(Boolean);
+          const existing = list.find(s => s.name.toLowerCase() === name.toLowerCase());
+          if (existing) {
+            existing.grade = cols[1] || existing.grade;
+            existing.previousSchool = cols[2] || existing.previousSchool;
+            existing.goal = goals[0];
+            existing.goals = goals;
+          } else {
             list.push({
               name,
               grade: cols[1] || "",
               previousSchool: cols[2] || "",
-              goal: cols[3] || "Two-Step Equations"
+              goal: goals[0],
+              goals
             });
             added++;
           }

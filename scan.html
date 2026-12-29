@@ -27,14 +27,15 @@
     .btn-green { background: #059669; color: #fff; }
     .btn-blue { background: #2563eb; color: #fff; }
     .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
-    .btn-danger-sm { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; padding: 4px 8px; font-size: 11px; border-radius: 6px; cursor: pointer; font-weight: 700; }
     .quiz-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .quiz-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .quiz-item input[type="number"] { width: 110px; }
     .work-input { font-size: 13px; resize: vertical; background: #fff; }
+    .passage-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; font-size: 14px; line-height: 1.55; margin-bottom: 12px; white-space: pre-wrap; }
+    .mc-option { font-weight: 500; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; cursor: pointer; }
+    .mc-option input[type="radio"] { width: auto; }
     .upload-box { border: 2px dashed #94a3b8; border-radius: 10px; padding: 18px; text-align: center; background: #f8fafc; cursor: pointer; display: block; }
     #preview-img { max-width: 100%; max-height: 260px; margin-top: 12px; border-radius: 8px; display: none; border: 1px solid #cbd5e1; }
-    .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer; }
     .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .pill-met { background: #dcfce7; color: #166534; }
     .pill-prog { background: #fef3c7; color: #92400e; }
@@ -42,10 +43,7 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; vertical-align: top; }
     th { background: #f8fafc; font-weight: 700; color: #334155; }
-    td.center, th.center { text-align: center; }
     .notice-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
-    .work-details summary { cursor: pointer; color: #4c1d95; font-weight: 700; font-size: 12px; }
-    .work-details-body { white-space: pre-wrap; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-top: 6px; }
     #print-header { display: none; }
 
     body.phone-mode header,
@@ -73,7 +71,7 @@
 </head>
 <body>
 
-  <header>
+  <header id="page-header">
     <h1 id="page-title">Hawthorn Academy — Progress Check Center</h1>
     <span id="active-badge"></span>
   </header>
@@ -82,7 +80,6 @@
     <a href="hub.html">Hub</a>
     <a href="index.html">Room Dibs</a>
     <a href="iep-builder.html">IEP Builder</a>
-    <a href="progress-checks.html">Print Checks</a>
     <a href="scan.html" class="active">Progress Center</a>
   </nav>
 
@@ -113,4 +110,373 @@
               <option value="2step">Two-Step Equations</option>
               <option value="sub">Double-Digit Subtraction</option>
               <option value="mult">2-Digit × 1-Digit Multiplication</option>
-              <option value="ela_comp
+              <option value="ela_comp">English: Reading Comprehension</option>
+              <option value="ela_write">English: Written Expression / Summary</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="assign-row" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+          <button type="button" class="btn btn-primary" onclick="generateCheck()">Generate Check</button>
+          <button type="button" class="btn btn-outline" onclick="printCheck()">Print Worksheet</button>
+          <button type="button" class="btn btn-blue" onclick="assignToPortal()">Assign to Student Portal</button>
+        </div>
+        <p id="assign-msg" style="font-size:13px; font-weight:600; color:#059669; margin:8px 0 0;"></p>
+
+        <div id="print-header"></div>
+        <div id="quiz-container" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PHOTO / HANDWRITTEN CHECK -->
+    <div id="tab-photo" class="panel">
+      <div id="qr-card" class="card">
+        <h2>Upload From Your Phone (QR Code)</h2>
+        <p style="font-size:13px; color:#475569; margin-top:0;">Scan with your phone camera to open mobile upload mode and snap a photo of handwritten student work.</p>
+        <div id="qrcode" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Log Photo / Handwritten Check</h2>
+        <div class="grid">
+          <div>
+            <label for="ph-student">Student</label>
+            <select id="ph-student">
+              <option value="Jane Doe">Jane Doe</option>
+              <option value="Student A (7th)">Student A (7th)</option>
+              <option value="Student B (8th)">Student B (8th)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ph-goal">Goal Label</label>
+            <input type="text" id="ph-goal" value="Two-Step Equations" />
+          </div>
+          <div>
+            <label for="ph-score">Score (e.g. 4/5)</label>
+            <input type="text" id="ph-score" placeholder="4/5 (80%)" />
+          </div>
+          <div>
+            <label for="ph-pct">Percent (%)</label>
+            <input type="number" id="ph-pct" min="0" max="100" placeholder="80" />
+          </div>
+        </div>
+
+        <label class="upload-box" style="margin-top:14px;">
+          <input type="file" id="ph-file" accept="image/*" capture="environment" style="display:none;" onchange="previewPhoto(event)" />
+          Tap to Take Photo or Upload Image of Student Work
+        </label>
+        <img id="preview-img" alt="Student work preview" />
+
+        <div style="margin-top:12px;">
+          <label for="ph-notes">Notes</label>
+          <textarea id="ph-notes" rows="2" placeholder="Optional teacher observations..."></textarea>
+        </div>
+
+        <button type="button" id="ph-save-btn" class="btn btn-green" style="margin-top:12px;" onclick="savePhotoCheck()">Save Check</button>
+        <p id="ph-msg" style="font-size:13px; font-weight:600; color:#059669; margin:8px 0 0;"></p>
+      </div>
+    </div>
+
+    <!-- TAB 3: SCHEDULE & NOTIFY GEN ED -->
+    <div id="tab-schedule" class="panel">
+      <div class="card">
+        <h2>Schedule Check-In &amp; Notify Gen Ed Teacher</h2>
+        <div class="grid">
+          <div>
+            <label for="sc-student">Student Initials / Name</label>
+            <input type="text" id="sc-student" value="Jane D." />
+          </div>
+          <div>
+            <label for="sc-date">Date</label>
+            <input type="date" id="sc-date" />
+          </div>
+          <div>
+            <label for="sc-time">Time</label>
+            <input type="time" id="sc-time" value="10:15" />
+          </div>
+          <div>
+            <label for="sc-room">Location / Room</label>
+            <input type="text" id="sc-room" value="SpEd Math Room" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="sc-email">Gen Ed Teacher Email</label>
+          <input type="email" id="sc-email" placeholder="teacher@school.org" />
+        </div>
+        <div id="sc-preview" class="notice-box"></div>
+        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="updateSchedulePreview()">Update Message</button>
+          <a id="sc-gmail-btn" class="btn btn-blue" target="_blank" rel="noopener" style="text-decoration:none;">Open in Gmail</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY TABLE -->
+    <div id="history-card" class="card">
+      <h2>IEP Goal Tracking History</h2>
+      <p style="font-size:12px; color:#64748b; margin-top:0;">Logs are saved locally in this browser and synced to your Google Sheet when configured.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Student</th>
+            <th>Goal</th>
+            <th>Score</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    const cfg = window.SCHOOL_CONFIG || {};
+    const API_URL = cfg.apiUrl || "";
+    const BRAND_COLOR = cfg.brandColor || "#4c1d95";
+    const STORAGE_KEY = "hawthorn_progress_logs_v1";
+
+    if (cfg.schoolName) {
+      document.title = `${cfg.schoolName} — Progress Check Center`;
+      document.getElementById("page-title").textContent = `${cfg.schoolName} — Progress Check Center`;
+    }
+    if (cfg.brandColor) {
+      document.getElementById("page-header").style.background = BRAND_COLOR;
+    }
+
+    const GOAL_LABELS = {
+      "2step": "Two-Step Equations",
+      "sub": "Double-Digit Subtraction",
+      "mult": "2-Digit × 1-Digit Multiplication",
+      "ela_comp": "English: Reading Comprehension",
+      "ela_write": "English: Written Expression / Summary"
+    };
+
+    const ELA_PASSAGES = [
+      {
+        title: "The Community Garden",
+        text: "When Maya moved into her new neighborhood, the corner lot was full of weeds and broken bricks. Every Saturday morning, she brought a shovel and cleared a small section. At first, neighbors just walked past. By week three, Mr. Davis brought tomato seeds, and two middle schoolers built wooden planter boxes. By July, the empty lot had become a lively garden where families shared fresh vegetables.",
+        questions: [
+          { q: "What is the main idea of the passage?", options: ["Maya dislikes working on weekends.", "Small individual actions can bring a community together.", "Tomatoes are the easiest vegetable to grow.", "Neighbors should avoid empty lots."], answer: 1 },
+          { q: "What happened by week three?", options: ["The garden was closed.", "Maya moved away.", "Neighbors began helping and donating supplies.", "The city cleared the lot."], answer: 2 },
+          { q: "How did the corner lot change from the beginning to the end?", options: ["It stayed full of weeds.", "It turned into a parking lot.", "It became a shared garden for families.", "It turned into a playground."], answer: 2 }
+        ]
+      }
+    ];
+
+    let currentQuiz = [];
+
+    function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const panel = document.getElementById("tab-" + name);
+      if (panel) panel.classList.add("active");
+    }
+
+    function getLogs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function addLog(entry) {
+      const logs = getLogs();
+      logs.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const body = document.getElementById("log-body");
+      const logs = getLogs();
+      if (!logs.length) {
+        body.innerHTML = '<tr><td colspan="5" style="color:#64748b; text-align:center;">No progress checks logged yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = logs.map(l => {
+        const pct = Number(l.pct || 0);
+        const pill = pct >= 80 ? '<span class="pill pill-met">Met (80%+)</span>'
+                   : l.score === "Pending Review" ? '<span class="pill pill-prog">Pending Review</span>'
+                   : pct >= 60 ? '<span class="pill pill-prog">Progressing</span>'
+                   : '<span class="pill pill-sup">Needs Support</span>';
+        return `<tr>
+          <td>${l.date}</td>
+          <td>${l.student}</td>
+          <td>${l.goal}</td>
+          <td>${l.score}</td>
+          <td>${pill}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function generateCheck() {
+      const goalType = document.getElementById("on-goal").value;
+      const student = document.getElementById("on-student").value;
+      const box = document.getElementById("quiz-container");
+      document.getElementById("print-header").innerHTML =
+        `<strong>${student}</strong> — ${GOAL_LABELS[goalType] || goalType} | Date: ${new Date().toLocaleDateString()}`;
+
+      if (goalType === "ela_comp") {
+        const p = ELA_PASSAGES[0];
+        currentQuiz = p.questions.map(item => ({ type: "mc", ...item }));
+        box.innerHTML = `
+          <div class="passage-box"><strong>${p.title}</strong>\n\n${p.text}</div>
+          ${p.questions.map((item, i) => `
+            <div class="quiz-item">
+              <strong>#${i + 1}. ${item.q}</strong>
+              <div style="display:grid; gap:6px;">
+                ${item.options.map((opt, j) => `
+                  <label class="mc-option">
+                    <input type="radio" name="mc-${i}" value="${j}" /> ${opt}
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+          <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Score &amp; Log Check</button>`;
+        return;
+      }
+
+      if (goalType === "ela_write") {
+        currentQuiz = [{ type: "ela_write" }];
+        box.innerHTML = `
+          <div class="passage-box"><strong>Writing Prompt:</strong> Write a 3–4 sentence paragraph explaining a challenge you solved or a goal you are working toward. Include a clear topic sentence, one supporting detail, and a conclusion.</div>
+          <textarea id="ela-response" class="work-input" rows="6" placeholder="Type response here..."></textarea>
+          <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Log Writing Submission</button>`;
+        return;
+      }
+
+      currentQuiz = [];
+      for (let i = 0; i < 5; i++) {
+        if (goalType === "2step") {
+          const a = rand(2, 9), x = rand(1, 12), b = rand(1, 15);
+          currentQuiz.push({ type: "math", prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x });
+        } else if (goalType === "sub") {
+          const b = rand(12, 48), a = b + rand(15, 45);
+          currentQuiz.push({ type: "math", prompt: `${a} − ${b} =`, answer: a - b });
+        } else {
+          const a = rand(12, 89), b = rand(2, 9);
+          currentQuiz.push({ type: "math", prompt: `${a} × ${b} =`, answer: a * b });
+        }
+      }
+
+      box.innerHTML = currentQuiz.map((q, i) => `
+        <div class="quiz-item">
+          <div class="quiz-row">
+            <strong>#${i + 1}. ${q.prompt}</strong>
+            <input type="number" id="ans-${i}" placeholder="Answer" />
+          </div>
+          <textarea id="work-${i}" class="work-input" rows="2" placeholder="Show work here..."></textarea>
+        </div>
+      `).join("") + `<button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Score &amp; Log Check</button>`;
+    }
+
+    function printCheck() {
+      if (!currentQuiz.length) generateCheck();
+      window.print();
+    }
+
+    async function gradeOnlineCheck() {
+      const student = document.getElementById("on-student").value;
+      const goalType = document.getElementById("on-goal").value;
+      const goalLabel = GOAL_LABELS[goalType] || goalType;
+      let scoreText = "";
+      let pct = 0;
+
+      if (currentQuiz[0]?.type === "mc") {
+        let correct = 0;
+        currentQuiz.forEach((q, i) => {
+          const picked = document.querySelector(`input[name="mc-${i}"]:checked`);
+          if (picked && Number(picked.value) === q.answer) correct++;
+        });
+        pct = Math.round((correct / currentQuiz.length) * 100);
+        scoreText = `${correct}/${currentQuiz.length} (${pct}%)`;
+      } else if (currentQuiz[0]?.type === "ela_write") {
+        scoreText = "Pending Review";
+        pct = 0;
+      } else {
+        let correct = 0;
+        currentQuiz.forEach((q, i) => {
+          const val = document.getElementById("ans-" + i)?.value;
+          if (val !== "" && Number(val) === q.answer) correct++;
+        });
+        pct = Math.round((correct / currentQuiz.length) * 100);
+        scoreText = `${correct}/${currentQuiz.length} (${pct}%)`;
+      }
+
+      addLog({ date: new Date().toLocaleDateString(), student, goal: goalLabel, score: scoreText, pct });
+      document.getElementById("assign-msg").textContent = `Logged ${scoreText} for ${student}!`;
+    }
+
+    async function assignToPortal() {
+      const student = document.getElementById("on-student").value;
+      const goalType = document.getElementById("on-goal").value;
+      const msg = document.getElementById("assign-msg");
+      if (!API_URL) {
+        msg.textContent = "Add your Apps Script apiUrl to config.js to assign checks online.";
+        return;
+      }
+      msg.textContent = "Assigning...";
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "assign", student, goalType })
+        });
+        msg.textContent = `Assigned ${GOAL_LABELS[goalType] || goalType} to ${student}'s portal!`;
+      } catch (e) {
+        msg.textContent = "Could not reach server. Check your Apps Script deployment.";
+      }
+    }
+
+    function previewPhoto(event) {
+      const file = event.target.files?.[0];
+      const img = document.getElementById("preview-img");
+      if (!file) return;
+      img.src = URL.createObjectURL(file);
+      img.style.display = "block";
+    }
+
+    function savePhotoCheck() {
+      const student = document.getElementById("ph-student").value;
+      const goal = document.getElementById("ph-goal").value || "Handwritten Check";
+      const score = document.getElementById("ph-score").value || "Logged";
+      const pct = Number(document.getElementById("ph-pct").value || 0);
+      addLog({ date: new Date().toLocaleDateString(), student, goal, score, pct });
+      document.getElementById("ph-msg").textContent = `Saved handwritten check for ${student}!`;
+    }
+
+    function updateSchedulePreview() {
+      const student = document.getElementById("sc-student").value || "Student";
+      const date = document.getElementById("sc-date").value || new Date().toISOString().split("T")[0];
+      const time = document.getElementById("sc-time").value || "10:15";
+      const room = document.getElementById("sc-room").value || "SpEd Math Room";
+      const to = document.getElementById("sc-email").value || "";
+      const subject = `Schedule Request: ${student} (${date} at ${time})`;
+      const body = `Hi,\n\nPlease send ${student} to ${room} on ${date} at ${time} for a brief scheduled check-in.\n\nThank you!`;
+      document.getElementById("sc-preview").textContent = `Subject: ${subject}\n\n${body}`;
+      document.getElementById("sc-gmail-btn").href =
+        `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    // Init
+    if (new URLSearchParams(window.location.search).get("mode") === "phone") {
+      document.body.classList.add("phone-mode");
+      switchTab("photo");
+    }
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("sc-date").value = today;
+    updateSchedulePreview();
+    renderLogs();
+    if (typeof QRCode !== "undefined" && document.getElementById("qrcode")) {
+      new QRCode(document.getElementById("qrcode"), {
+        text: `${window.location.href.split("?")[0]}?mode=phone`,
+        width: 150,
+        height: 150
+      });
+    }
+  </script>
+</body>
+</html>

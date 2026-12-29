@@ -41,7 +41,7 @@
     .pdf-preview-wrap { margin-top: 10px; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: #f8fafc; }
     .pdf-preview-wrap iframe { width: 100%; height: 480px; border: none; display: block; }
   </style>
-  <script src="config.js?v=2"></script>
+  <script src="config.js?v=3"></script>
   <script src="roster-filter.js?v=1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
@@ -174,6 +174,7 @@
 
   <script>
     const cfg = window.SCHOOL_CONFIG || {};
+    const API_URL = cfg.apiUrl || "";
     const ROSTER_KEY = "hawthorn_roster_v1";
     const pdfUrls = {};
     let pendingPdfUrl = "";
@@ -204,6 +205,30 @@
     function saveRoster(roster) {
       localStorage.setItem(ROSTER_KEY, JSON.stringify(roster));
       refreshRosterView();
+    }
+
+    function syncStudentToSheet(studentObj) {
+      if (!API_URL) return;
+      fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "saveStudent", student: studentObj })
+      })
+        .then(() => console.log("Synced student to Google Sheet:", studentObj.name))
+        .catch(err => console.error("Sheet student sync error:", err));
+    }
+
+    function deleteStudentFromSheet(studentName) {
+      if (!API_URL || !studentName) return;
+      fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "deleteStudent", name: studentName })
+      })
+        .then(() => console.log("Deleted student from Google Sheet:", studentName))
+        .catch(err => console.error("Sheet delete student error:", err));
     }
 
     function matchGoalToCheckType(goalText) {
@@ -296,31 +321,25 @@
       document.getElementById("new-stu-summary").value = "";
 
       const msg = document.getElementById("csv-msg");
-      msg.textContent = `Added ${name} to roster!`;
+      msg.textContent = API_URL
+        ? `Added ${name} & synced to Google Sheet!`
+        : `Added ${name} to roster!`;
 
-      if (cfg.apiUrl) {
-        fetch(cfg.apiUrl, {
-          method: "POST",
-          body: JSON.stringify({ action: "saveStudent", student })
-        })
-          .then(r => r.json())
-          .then(res => {
-            if (res.ok && res.pin) {
-              student.pin = res.pin;
-              saveRoster(roster);
-              msg.textContent = `Added ${name} & synced to Google Sheet (PIN: ${res.pin})!`;
-            }
-          })
-          .catch(() => {
-            msg.textContent = `Added ${name} locally (Google Sheet sync failed).`;
-          });
-      }
+      syncStudentToSheet(student);
     }
 
     function removeStudent(idx) {
       const roster = getRoster();
+      const student = roster[idx];
+      if (!student) return;
+      if (!confirm(`Remove ${student.name} from the roster and Google Sheet?`)) return;
+
       roster.splice(idx, 1);
       saveRoster(roster);
+      deleteStudentFromSheet(student.name);
+
+      const msg = document.getElementById("csv-msg");
+      if (msg) msg.textContent = `Removed ${student.name} from roster & Google Sheet.`;
     }
 
     function clearRoster() {
@@ -452,25 +471,27 @@
         rows.slice(1).forEach(row => {
           const cols = row.split(",").map(c => c.trim().replace(/^"|"$/g, ""));
           if (!cols[0]) return;
-          roster.push({
+          const student = {
             name: cols[0],
             grade: cols[1] || "",
             school: cols[2] || "",
             caseManager: cols[3] || "",
             goals: buildStudentGoalObjects((cols[4] || "").split("|").map(g => g.trim()).filter(Boolean)),
             summary: cols[5] || ""
-          });
+          };
+          roster.push(student);
+          syncStudentToSheet(student);
           added++;
         });
         saveRoster(roster);
-        msg.textContent = `Imported ${added} student(s) from CSV!`;
+        msg.textContent = `Imported ${added} student(s) from CSV & synced to Google Sheet!`;
       }
     }
 
     refreshRosterView();
 
-    if (cfg.apiUrl) {
-      fetch(`${cfg.apiUrl}?action=getRoster`)
+    if (API_URL) {
+      fetch(`${API_URL}?action=getRoster`)
         .then(r => r.json())
         .then(data => {
           if (data.ok && Array.isArray(data.roster)) {

@@ -2,8 +2,8 @@
 window.SCHOOL_CONFIG = {
   schoolName: "Hawthorn Academy",
   campus: "West Jordan Campus",
-  brandColor: "#4c1d95",
-  navColor: "#3b0764",
+  brandColor: "#1e293b",   // Clean dark slate (simple & high contrast)
+  navColor: "#0f172a",
   apiUrl: "https://script.google.com/macros/s/AKfycbzwIjnzUwPUGrIwUQJPEniq9-jevs5bUFr4yNPLmFglRUuhIIMDzoT8iBH8j02eBHim/exec",
   defaultRoom: "SpEd Math Room",
   teacherEmailPlaceholder: "e.g., you@yourschool.org",
@@ -33,6 +33,15 @@ window.SCHOOL_CONFIG = {
     "Student B (8th)"
   ]
 };
+
+// Unified Navigation Links across all staff tabs
+window.NAV_LINKS = [
+  { label: "Hub", href: "hub.html" },
+  { label: "Room Dibs", href: "index.html" },
+  { label: "IEP Builder", href: "iep-builder.html" },
+  { label: "Progress Center", href: "scan.html" },
+  { label: "Student Portal ↗", href: "student.html", external: true }
+];
 
 // Shared Student Roster, Caseloads, Multi-Active & Verbatim IEP Goals Sync across all Hawthorn pages
 window.STUDENT_KEY = "hawthorn_roster_v1";
@@ -152,6 +161,111 @@ window.getActiveStudent = function () {
   return window.getActiveStudents()[0] || window.getStudents()[0]?.name || "Jane Doe";
 };
 
+// Shared light, high-contrast theme + unified navigation bar
+function injectSharedThemeAndNav() {
+  const path = window.location.pathname.toLowerCase();
+  const isStudent = path.includes("student.html");
+  const currentFile = path.split("/").pop() || "index.html";
+
+  if (!document.getElementById("hawthorn-shared-css")) {
+    const style = document.createElement("style");
+    style.id = "hawthorn-shared-css";
+    style.textContent = `
+      :root {
+        --ha-accent: #2563eb;      /* One clear blue accent for buttons & active tab */
+        --ha-bg: #f8fafc;          /* Soft off-white page background */
+        --ha-surface: #ffffff;     /* Clean white cards & nav bar */
+        --ha-border: #e2e8f0;      /* Subtle dividers */
+        --ha-text: #0f172a;        /* High-contrast dark text */
+        --ha-muted: #64748b;       /* Secondary labels */
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--ha-bg);
+        color: var(--ha-text);
+      }
+      header {
+        background: var(--ha-surface) !important;
+        color: var(--ha-text) !important;
+        border-bottom: 1px solid var(--ha-border);
+        padding: 12px 20px;
+      }
+      .ha-nav-strip {
+        background: var(--ha-surface);
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--ha-border);
+      }
+      .ha-nav-link {
+        color: var(--ha-muted);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 12px 14px;
+        border-bottom: 3px solid transparent;
+        white-space: nowrap;
+        transition: color 0.15s ease, border-color 0.15s ease;
+      }
+      .ha-nav-link:hover {
+        color: var(--ha-text);
+      }
+      .ha-nav-link.active {
+        color: var(--ha-accent);
+        border-bottom-color: var(--ha-accent);
+      }
+      .ha-nav-link.external {
+        margin-left: auto;
+        color: var(--ha-accent);
+      }
+      /* Ensure global switcher dropdowns are crisp on the light header */
+      #global-switcher-wrap select {
+        background: var(--ha-bg) !important;
+        color: var(--ha-text) !important;
+        border: 1px solid var(--ha-border) !important;
+      }
+      #global-switcher-wrap span {
+        color: var(--ha-muted) !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // Keep Student Portal distraction-free (no staff nav bar)
+  if (isStudent) return;
+
+  if (!document.getElementById("ha-unified-nav")) {
+    const header = document.querySelector("header");
+    const nav = document.createElement("nav");
+    nav.id = "ha-unified-nav";
+    nav.className = "ha-nav-strip";
+
+    window.NAV_LINKS.forEach(link => {
+      const a = document.createElement("a");
+      a.href = link.href;
+      a.textContent = link.label;
+      a.className = "ha-nav-link";
+      if (link.external) {
+        a.classList.add("external");
+        a.target = "_blank";
+        a.rel = "noopener";
+      } else if (currentFile === link.href.toLowerCase()) {
+        a.classList.add("active");
+      }
+      nav.appendChild(a);
+    });
+
+    if (header && header.parentNode) {
+      header.insertAdjacentElement("afterend", nav);
+    } else {
+      document.body.prepend(nav);
+    }
+  }
+}
+
 // Global Header Case Manager + Student Switcher (mounts automatically on all staff tabs)
 function populateCaseManagerOptions(cmSelect) {
   const activeCM = window.getActiveCaseManager();
@@ -214,12 +328,11 @@ function mountGlobalStudentSwitcher() {
   // Case Manager dropdown
   const cmLabel = document.createElement("span");
   cmLabel.textContent = "CASE MGR:";
-  cmLabel.style.cssText = "font-size:11px; font-weight:700; letter-spacing:0.5px; opacity:0.85;";
+  cmLabel.style.cssText = "font-size:11px; font-weight:700; letter-spacing:0.5px;";
 
   const cmSelect = document.createElement("select");
   cmSelect.id = "global-casemanager-select";
   cmSelect.style.cssText =
-    "background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.35); " +
     "border-radius:999px; padding:4px 10px; font-size:12px; font-weight:700; cursor:pointer;";
   populateCaseManagerOptions(cmSelect);
   cmSelect.addEventListener("change", () => {
@@ -229,12 +342,11 @@ function mountGlobalStudentSwitcher() {
   // Active Student dropdown
   const label = document.createElement("span");
   label.textContent = "ACTIVE:";
-  label.style.cssText = "font-size:11px; font-weight:700; letter-spacing:0.5px; opacity:0.85; margin-left:4px;";
+  label.style.cssText = "font-size:11px; font-weight:700; letter-spacing:0.5px; margin-left:4px;";
 
   const select = document.createElement("select");
   select.id = "global-student-select";
   select.style.cssText =
-    "background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.35); " +
     "border-radius:999px; padding:4px 10px; font-size:12px; font-weight:700; cursor:pointer;";
   populateSwitcherOptions(select);
   select.addEventListener("change", () => {
@@ -260,8 +372,13 @@ window.refreshGlobalStudentSwitcher = function () {
   if (select) populateSwitcherOptions(select);
 };
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", mountGlobalStudentSwitcher);
-} else {
+function initHawthornShell() {
+  injectSharedThemeAndNav();
   mountGlobalStudentSwitcher();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initHawthornShell);
+} else {
+  initHawthornShell();
 }

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Built · Hawthorn Academy — Service Minutes</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M18 18c13-1 26 2 42 11 16-9 29-12 42-11v52c-13-1-26 2-42 11-16-9-29-12-42-11V18z' fill='%23fff' stroke='%23163783' stroke-width='6' stroke-linejoin='round'/%3E%3Cpolygon points='34,62 60,75 60,67 34,54' fill='%23F59E0B'/%3E%3Cpolygon points='60,75 86,62 86,54 60,67' fill='%23163783'/%3E%3Cpolygon points='39,52 60,63 60,55 39,44' fill='%23163783'/%3E%3Cpolygon points='60,63 81,52 81,44 60,55' fill='%23F59E0B'/%3E%3C/svg%3E">
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
+    header { background: #ffffff; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .tb-brand { display: flex; align-items: center; gap: 12px; }
+    .tb-logo { height: 42px; width: auto; flex-shrink: 0; object-fit: contain; }
+    .tb-pill { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #163783; background: #fef3c7; border: 1px solid #fcd34d; padding: 2px 8px; border-radius: 999px; }
+    .tb-sub { font-size: 11px; color: #64748b; font-weight: 500; margin-left: 6px; }
+    header h1 { margin: 2px 0 0; font-size: 18px; color: #0f172a; }
+    nav { background: #163783; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
+    nav a { color: #e2e8f0; text-decoration: none; font-weight: 600; }
+    nav a:hover, nav a.active { color: #F59E0B; text-decoration: underline; }
+    .container { max-width: 1100px; margin: 20px auto; padding: 0 16px 48px; display: grid; gap: 18px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .card h2 { margin: 0 0 12px; font-size: 17px; color: #163783; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    input, select, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-family: inherit; background: #fff; color: #0f172a; box-sizing: border-box; }
+    textarea { width: 100%; min-height: 76px; resize: vertical; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; transition: opacity 0.15s; }
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: #163783; color: #fff; }
+    .btn-gold { background: #F59E0B; color: #0f172a; }
+    .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .btn-sm { padding: 5px 9px; font-size: 11px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
+    .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+    .stat-val { font-size: 22px; font-weight: 800; color: #163783; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; background: #f8fafc; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-miss { background: #fee2e2; color: #991b1b; }
+    .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sub-tab { padding: 7px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .sub-tab.active { background: #163783; color: #fff; border-color: #163783; }
+    .hidden { display: none !important; }
+    .note-box { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #475569; margin-bottom: 12px; }
+  </style>
+  <script src="config.js?v=3"></script>
+</head>
+<body>
+  <header>
+    <div class="tb-brand">
+      <img src="TBlogo.webp" alt="Teacher Built logo" class="tb-logo" />
+      <div>
+        <div>
+          <span class="tb-pill">Teacher Built</span>
+          <span class="tb-sub">By Educators &bull; For Educators</span>
+        </div>
+        <h1>Hawthorn Academy — Service Minutes</h1>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <a href="hub.html">Hub</a>
+    <a href="index.html">Room Dibs</a>
+    <a href="accommodations.html">Accommodations</a>
+    <a href="iep-builder.html">IEP Builder</a>
+    <a href="scan.html">Progress Center</a>
+    <a href="lesson-plans.html">Lesson Plans</a>
+    <a href="service-minutes.html" class="active">Service Minutes</a>
+  </nav>
+
+  <div class="container">
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab active" onclick="switchTab('bulk', this)">Bulk Entry &amp; Templates</button>
+      <button type="button" class="sub-tab" onclick="switchTab('targets', this)">IEP Targets &amp; Monthly Math</button>
+      <button type="button" class="sub-tab" onclick="switchTab('history', this)">Service History &amp; Report</button>
+    </div>
+
+    <!-- TAB 1: BULK ENTRY & TEMPLATES -->
+    <div id="tab-bulk" class="card">
+      <h2>
+        <span>Log Service Time — Bulk Entry</span>
+        <span style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="tpl-name" placeholder="Template name (e.g., SpEd A-Day)" style="width:210px;" />
+          <button type="button" class="btn btn-gold btn-sm" onclick="saveBulkTemplate()">&#9733; Save Template</button>
+        </span>
+      </h2>
+
+      <div class="form-row">
+        <select id="load-tpl-select" style="min-width:210px;">
+          <option value="">-- Load Saved Template --</option>
+        </select>
+        <button type="button" class="btn btn-outline" onclick="loadBulkTemplate()">Load Template</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelectedTemplate()">Delete Template</button>
+        <button type="button" class="btn btn-outline" onclick="addBulkRow()">+ Add Row</button>
+      </div>
+
+      <div class="note-box">
+        <strong>Apply Status to All Rows:</strong>
+        <select id="bulk-all-status" style="margin:0 6px;">
+          <option value="Delivered">Delivered</option>
+          <option value="Not Delivered">Not Delivered</option>
+        </select>
+        <input type="text" id="bulk-all-reason" placeholder="Reason (e.g., Teacher Absent, Field Trip)" style="width:230px; margin-right:6px;" />
+        <button type="button" class="btn btn-outline btn-sm" onclick="applyStatusToAll()">Apply to All Rows</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Min</th>
+              <th>Service Type</th>
+              <th>Session</th>
+              <th>Student(s)</th>
+              <th>Status</th>
+              <th>Reason / Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="bulk-rows-body">
+            <tr><td colspan="10" style="color:#64748b;">No rows added yet. Click <strong>+ Add Row</strong> or load a saved template.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="form-row" style="margin-top:14px; margin-bottom:0; justify-content:space-between;">
+        <span id="bulk-msg" style="font-size:12px; font-weight:700; color:#059669;"></span>
+        <button type="button" class="btn btn-primary" onclick="commitBulkRows()">Save All Rows to Service History</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: IEP TARGETS & AUTO MONTHLY-TO-DAILY MATH -->
+    <div id="tab-targets" class="card hidden">
+      <h2>
+        <span>IEP Service Targets &amp; Auto Monthly Math</span>
+        <label style="font-size:12px; font-weight:600; color:#475569;">
+          School Days/Mo:
+          <input type="number" id="school-days-mo" value="20" min="5" max="25" style="width:60px; margin-left:4px;" onchange="renderTargets()" />
+          &nbsp;A-Days/Mo:
+          <input type="number" id="ab-days-mo" value="10" min="3" max="15" style="width:60px; margin-left:4px;" onchange="renderTargets()" />
+        </label>
+      </h2>
+
+      <div class="note-box">
+        <strong>Paste IEP Service Line (Auto-Extract):</strong> Paste any line from an IEP (e.g., <em>"300 minutes per month Specialized Math"</em> or <em>"45 min daily Resource ELA"</em>) and click Extract to auto-fill the row below.
+        <div class="form-row" style="margin-top:8px; margin-bottom:0;">
+          <textarea id="iep-paste-box" placeholder="Paste IEP service description text here..."></textarea>
+          <button type="button" class="btn btn-gold" onclick="parseIepText()">Auto-Extract Minutes</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <select id="t-student" style="min-width:190px;"><option value="">-- Select Student --</option></select>
+        <input type="text" id="t-student-custom" placeholder="Or type student name" style="width:165px;" />
+        <input type="text" id="t-service" value="Specially Designed Instruction - Math" placeholder="Service Type" style="flex:1; min-width:190px;" />
+        <input type="number" id="t-mins" min="5" max="3000" value="300" style="width:90px;" />
+        <select id="t-freq">
+          <option value="month">per Month</option>
+          <option value="week">per Week</option>
+          <option value="day">per Day</option>
+        </select>
+        <button type="button" class="btn btn-primary" onclick="saveTarget()">+ Save Target</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Service Type</th>
+              <th>IEP Target</th>
+              <th>Daily Target (Auto)</th>
+              <th>A/B-Day Target (Auto)</th>
+              <th>Delivered (This Mo)</th>
+              <th>Remaining</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="targets-body">
+            <tr><td colspan="8" style="color:#64748b;">No IEP targets saved yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: SERVICE HISTORY & REPORT -->
+    <div id="tab-history" class="card hidden">
+      <h2>
+        <span>Service History &amp; Compliance Summary</span>
+        <span style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportCsv()">Export CSV</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearLogs()">Clear All Logs</button>
+        </span>
+      </h2>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">Total Minutes Delivered</div><div class="stat-val" id="stat-total-mins">0</div></div>
+        <div class="stat-box"><div class="stat-label">Sessions Recorded</div><div class="stat-val" id="stat-sessions">0</div></div>
+        <div class="stat-box"><div class="stat-label">Students Served</div><div class="stat-val" id="stat-students">0</div></div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Min</th>
+              <th>Service Type</th>
+              <th>Session</th>
+              <th>Student(s)</th>
+              <th>Status</th>
+              <th>Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="9" style="color:#64748b;">No service minutes logged yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer style="margin-top:48px; background:#ffffff; border-top:1px solid #e2e8f0;">
+    <div style="max-width:1100px; margin:0 auto; padding:20px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="TBlogo.webp" alt="Teacher Built" style="height:28px; width:auto; object-fit:contain;" />
+        <div style="line-height:1.2;">
+          <span style="font-size:12px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#163783;">Teacher Built</span>
+          <span style="font-size:11px; color:#94a3b8; display:block;">By Educators &bull; For Educators</span>
+        </div>
+      </div>
+      <p style="font-size:11px; color:#64748b; margin:0;">Hawthorn Academy Suite &bull; Built for real classrooms &bull; &copy; 2026 Teacher Built</p>
+    </div>
+  </footer>
+
+  <script>
+    const ROSTER_KEY = "hawthorn_roster_v1";
+    const LOG_KEY = "hawthorn_service_minutes_v2";
+    const TPL_KEY = "hawthorn_sm_templates_v1";
+    const TARGET_KEY = "hawthorn_sm_targets_v1";
+
+    let bulkRows = [];
+    const todayIso = new Date().toISOString().split("T")[0];
+
+    function getJson(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } }
+    function setJson(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["bulk", "targets", "history"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== id));
+      if (id === "targets") renderTargets();
+      if (id === "history") renderHistory();
+    }
+
+    function populateRoster() {
+      const roster = getJson(ROSTER_KEY);
+      const sel = document.getElementById("t-student");
+      roster.forEach(s => {
+        if (!s.name) return;
+        const opt = document.createElement("option");
+        opt.value = s.name;
+        opt.textContent = s.name + (s.grade ? ` (${s.grade})` : "");
+        sel.appendChild(opt);
+      });
+    }
+
+    function calcMins(start, end) {
+      if (!start || !end) return 0;
+      const [sh, sm] = start.split(":").map(Number);
+      const [eh, em] = end.split(":").map(Number);
+      return Math.max(0, (eh * 60 + em) - (sh * 60 + sm));
+    }
+
+    function addBulkRow(prefill) {
+      bulkRows.push(prefill || {
+        date: todayIso, start: "11:00", end: "11:20",
+        service: "Specially Designed Instruction - Math",
+        session: "GROUP", students: "", status: "Delivered", notes: ""
+      });
+      renderBulkRows();
+    }
+
+    function renderBulkRows() {
+      const tbody = document.getElementById("bulk-rows-body");
+      if (!bulkRows.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="color:#64748b;">No rows added yet. Click <strong>+ Add Row</strong> or load a saved template.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = bulkRows.map((r, i) => `
+        <tr>
+          <td><input type="date" value="${r.date}" onchange="bulkRows[${i}].date=this.value" style="width:128px;"></td>
+          <td><input type="time" value="${r.start}" onchange="bulkRows[${i}].start=this.value; renderBulkRows()" style="width:105px;"></td>
+          <td><input type="time" value="${r.end}" onchange="bulkRows[${i}].end=this.value; renderBulkRows()" style="width:105px;"></td>
+          <td><strong>${calcMins(r.start, r.end)}m</strong></td>
+          <td><input type="text" value="${r.service}" onchange="bulkRows[${i}].service=this.value" style="width:175px;"></td>
+          <td>
+            <select onchange="bulkRows[${i}].session=this.value">
+              <option value="GROUP" ${r.session === 'GROUP' ? 'selected' : ''}>GROUP</option>
+              <option value="1:1" ${r.session === '1:1' ? 'selected' : ''}>1:1</option>
+            </select>
+          </td>
+          <td><input type="text" value="${r.students}" placeholder="Comma-separated" onchange="bulkRows[${i}].students=this.value" style="width:150px;"></td>
+          <td>
+            <select onchange="bulkRows[${i}].status=this.value">
+              <option value="Delivered" ${r.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+              <option value="Not Delivered" ${r.status === 'Not Delivered' ? 'selected' : ''}>Not Delivered</option>
+            </select>
+          </td>
+          <td><input type="text" value="${r.notes}" placeholder="Reason/notes" onchange="bulkRows[${i}].notes=this.value" style="width:130px;"></td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="bulkRows.splice(${i},1); renderBulkRows()">X</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function applyStatusToAll() {
+      const status = document.getElementById("bulk-all-status").value;
+      const reason = document.getElementById("bulk-all-reason").value.trim();
+      bulkRows.forEach(r => { r.status = status; if (reason) r.notes = reason; });
+      renderBulkRows();
+    }
+
+    function refreshTemplateList() {
+      const tpls = getJson(TPL_KEY);
+      const sel = document.getElementById("load-tpl-select");
+      sel.innerHTML = '<option value="">-- Load Saved Template --</option>' + tpls.map((t, i) => `<option value="${i}">${t.name} (${t.rows.length} rows)</option>`).join("");
+    }
+
+    function saveBulkTemplate() {
+      const name = document.getElementById("tpl-name").value.trim();
+      if (!name || !bulkRows.length) { alert("Add at least 1 row and enter a template name."); return; }
+      const tpls = getJson(TPL_KEY).filter(t => t.name !== name);
+      tpls.push({ name, rows: bulkRows.map(r => ({ ...r, date: todayIso })) });
+      setJson(TPL_KEY, tpls);
+      document.getElementById("tpl-name").value = "";
+      refreshTemplateList();
+      document.getElementById("bulk-msg").textContent = `Saved template "${name}"!`;
+    }
+
+    function loadBulkTemplate() {
+      const idx = document.getElementById("load-tpl-select").value;
+      if (idx === "") return;
+      const tpl = getJson(TPL_KEY)[idx];
+      if (!tpl) return;
+      bulkRows = tpl.rows.map(r => ({ ...r, date: todayIso }));
+      renderBulkRows();
+    }
+
+    function deleteSelectedTemplate() {
+      const idx = document.getElementById("load-tpl-select").value;
+      if (idx === "") return;
+      const tpls = getJson(TPL_KEY);
+      tpls.splice(idx, 1);
+      setJson(TPL_KEY, tpls);
+      refreshTemplateList();
+    }
+
+    function commitBulkRows() {
+      if (!bulkRows.length) { alert("Add at least one row first."); return; }
+      const logs = getJson(LOG_KEY);
+      bulkRows.forEach(r => {
+        logs.unshift({ id: Date.now() + Math.random(), ...r, minutes: calcMins(r.start, r.end) });
+      });
+      setJson(LOG_KEY, logs);
+      bulkRows = [];
+      renderBulkRows();
+      document.getElementById("bulk-msg").textContent = "All rows saved to Service History!";
+    }
+
+    function parseIepText() {
+      const txt = document.getElementById("iep-paste-box").value;
+      const m = txt.match(/(\d+)\s*(?:min|minute|minutes)\s*(?:per\s+|\/\s*)?(day|daily|week|weekly|month|monthly)/i);
+      if (m) {
+        document.getElementById("t-mins").value = m[1];
+        const f = m[2].toLowerCase();
+        document.getElementById("t-freq").value = f.startsWith("d") ? "day" : f.startsWith("w") ? "week" : "month";
+      } else {
+        alert("Could not find a pattern like '300 minutes per month' or '45 min daily'.");
+      }
+    }
+
+    function saveTarget() {
+      const student = document.getElementById("t-student-custom").value.trim() || document.getElementById("t-student").value;
+      if (!student) { alert("Select or type a student name."); return; }
+      const targets = getJson(TARGET_KEY);
+      targets.push({
+        id: Date.now(), student,
+        service: document.getElementById("t-service").value.trim(),
+        mins: parseInt(document.getElementById("t-mins").value, 10) || 0,
+        freq: document.getElementById("t-freq").value
+      });
+      setJson(TARGET_KEY, targets);
+      document.getElementById("t-student-custom").value = "";
+      renderTargets();
+    }
+
+    function renderTargets() {
+      const targets = getJson(TARGET_KEY);
+      const logs = getJson(LOG_KEY);
+      const schoolDays = Number(document.getElementById("school-days-mo").value) || 20;
+      const abDays = Number(document.getElementById("ab-days-mo").value) || 10;
+      const curMo = todayIso.slice(0, 7);
+      const tbody = document.getElementById("targets-body");
+
+      if (!targets.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="color:#64748b;">No IEP targets saved yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = targets.map(t => {
+        const monthlyTotal = t.freq === "month" ? t.mins : t.freq === "week" ? t.mins * 4 : t.mins * schoolDays;
+        const perDay = (monthlyTotal / schoolDays).toFixed(1);
+        const perAb = (monthlyTotal / abDays).toFixed(1);
+        const delivered = logs
+          .filter(l => l.date && l.date.startsWith(curMo) && l.status === "Delivered" && (l.students || "").toLowerCase().includes(t.student.toLowerCase()))
+          .reduce((s, l) => s + (Number(l.minutes) || 0), 0);
+        const rem = Math.max(0, monthlyTotal - delivered);
+        return `
+          <tr>
+            <td><strong>${t.student}</strong></td>
+            <td>${t.service}</td>
+            <td>${t.mins} min / ${t.freq}</td>
+            <td><span class="badge badge-ok">${perDay} min/day</span></td>
+            <td><span class="badge badge-warn">${perAb} min/A-Day</span></td>
+            <td>${delivered} min</td>
+            <td><strong>${rem} min</strong></td>
+            <td><button type="button" class="btn btn-danger btn-sm" onclick="setJson('${TARGET_KEY}', getJson('${TARGET_KEY}').filter(x=>x.id!==${t.id})); renderTargets()">Delete</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderHistory() {
+      const logs = getJson(LOG_KEY);
+      const delivered = logs.filter(l => l.status === "Delivered");
+      document.getElementById("stat-total-mins").textContent = delivered.reduce((s, l) => s + (Number(l.minutes) || 0), 0);
+      document.getElementById("stat-sessions").textContent = logs.length;
+      document.getElementById("stat-students").textContent = new Set(logs.map(l => l.students).filter(Boolean)).size;
+
+      const tbody = document.getElementById("history-body");
+      if (!logs.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="color:#64748b;">No service minutes logged yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.map(l => `
+        <tr>
+          <td>${l.date}</td>
+          <td>${l.start}–${l.end}</td>
+          <td><strong>${l.minutes}m</strong></td>
+          <td>${l.service}</td>
+          <td>${l.session}</td>
+          <td>${l.students || "—"}</td>
+          <td><span class="badge ${l.status === 'Delivered' ? 'badge-ok' : 'badge-miss'}">${l.status}</span></td>
+          <td>${l.notes || "—"}</td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="setJson('${LOG_KEY}', getJson('${LOG_KEY}').filter(x=>x.id!==${l.id})); renderHistory()">X</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const logs = getJson(LOG_KEY);
+      if (!logs.length) { alert("No logs to export yet."); return; }
+      const rows = [["Date", "Start", "End", "Minutes", "Service", "Session", "Students", "Status", "Notes"]];
+      logs.forEach(l => rows.push([l.date, l.start, l.end, l.minutes, l.service, l.session, (l.students || "").replace(/,/g, ";"), l.status, (l.notes || "").replace(/,/g, ";")]));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" }));
+      a.download = `service-minutes-${todayIso}.csv`;
+      a.click();
+    }
+
+    function clearLogs() {
+      if (!confirm("Clear all locally saved service-minute logs?")) return;
+      setJson(LOG_KEY, []);
+      renderHistory();
+    }
+
+    populateRoster();
+    refreshTemplateList();
+  </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 // config.js — Change this ONE file to rebrand for a new school
 window.SCHOOL_CONFIG = {
+  platformName: "Teacher Built",
   schoolName: "Hawthorn Academy",
   campus: "West Jordan Campus",
   brandColor: "#1e293b",   // Clean dark slate (simple & high contrast)
@@ -243,6 +244,14 @@ function injectSharedThemeAndNav() {
     nav.id = "ha-unified-nav";
     nav.className = "ha-nav-strip";
 
+    // Platform brand badge on the left of the nav bar
+    const brand = document.createElement("span");
+    brand.textContent = window.SCHOOL_CONFIG?.platformName || "Teacher Built";
+    brand.style.cssText =
+      "font-weight:800; font-size:13px; color:#0f172a; padding-right:14px; " +
+      "margin-right:8px; border-right:1px solid #e2e8f0; white-space:nowrap;";
+    nav.appendChild(brand);
+
     window.NAV_LINKS.forEach(link => {
       const a = document.createElement("a");
       a.href = link.href;
@@ -359,26 +368,3 @@ function mountGlobalStudentSwitcher() {
   wrap.appendChild(select);
 
   if (badge) {
-    badge.replaceWith(wrap);
-  } else if (header) {
-    header.appendChild(wrap);
-  }
-}
-
-window.refreshGlobalStudentSwitcher = function () {
-  const cmSelect = document.getElementById("global-casemanager-select");
-  if (cmSelect) populateCaseManagerOptions(cmSelect);
-  const select = document.getElementById("global-student-select");
-  if (select) populateSwitcherOptions(select);
-};
-
-function initHawthornShell() {
-  injectSharedThemeAndNav();
-  mountGlobalStudentSwitcher();
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initHawthornShell);
-} else {
-  initHawthornShell();
-}

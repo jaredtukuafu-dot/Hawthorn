@@ -999,7 +999,10 @@ function addWorkSpace(text = "") {
       document.getElementById("f-why").value = saved.why || meta.why || preset.why || `See how ${meta.title} is used in real-world problem solving.`;
       document.getElementById("f-how").value = saved.how || `I can correctly solve at least 4 out of 5 independent practice problems and score 2 out of 2 on my Exit Ticket.`;
       document.getElementById("f-vocab").value = saved.vocab || preset.vocab || "";
-     document.getElementById("f-bell").value = addWorkSpace(saved.bell || "Problem A (from yesterday):\n\nProblem B (from yesterday):");
+const bellText = saved.bell && !/Quick warm-up:/i.test(saved.bell)
+  ? saved.bell
+  : "A. Review prior skill:\nB. Vocabulary / setup check:";
+document.getElementById("f-bell").value = addWorkSpace(bellText);
 document.getElementById("f-exit").value = addWorkSpace(saved.exit || "1. \n\n2. ");
       document.getElementById("b-ido").value = saved.ido || "Start:\n\nStep 1:\n\nStep 2:\n\nAnswer:";
       document.getElementById("b-wedo").value = saved.wedo || "Start:\n\nStep 1:\n\nStep 2:\n\nAnswer:";

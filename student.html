@@ -61,6 +61,7 @@
     let studentInfo = null;
     let activeAssignment = null;
     let currentQuiz = [];
+    let timerHandle = null;
 
     const GOAL_LABELS = {
       "1step": "One-Step Equations",
@@ -135,6 +136,30 @@
       return Number(s);
     }
 
+    function startTimer(minutes) {
+      if (timerHandle) clearInterval(timerHandle);
+      if (!minutes || minutes <= 0) return;
+
+      let remaining = minutes * 60;
+      const badge = document.createElement("div");
+      badge.id = "timer-badge";
+      badge.style.cssText = "font-weight:700; color:#b91c1c; background:#fee2e2; padding:8px 12px; border-radius:6px; margin-bottom:10px; display:inline-block;";
+      document.getElementById("quiz-area").prepend(badge);
+
+      const tick = () => {
+        const m = Math.floor(remaining / 60);
+        const s = String(remaining % 60).padStart(2, "0");
+        badge.textContent = `Time Remaining: ${m}:${s}`;
+        if (remaining <= 0) {
+          clearInterval(timerHandle);
+          submitCheck(true);
+        }
+        remaining--;
+      };
+      tick();
+      timerHandle = setInterval(tick, 1000);
+    }
+
     async function login() {
       const pin = document.getElementById("pin-input").value.trim();
       const msg = document.getElementById("login-msg");
@@ -171,14 +196,17 @@
         box.innerHTML = "<p>You have no assigned progress checks right now.</p>";
         return;
       }
-      box.innerHTML = studentInfo.pending.map(a => `
+      box.innerHTML = studentInfo.pending.map(a => {
+        const mins = Number(a.timeLimit || 0);
+        const timeTag = mins > 0 ? ` <span style="font-size:12px; color:#64748b; font-weight:600;">(${mins} min)</span>` : "";
+        return `
         <div class="quiz-item">
           <div class="quiz-row">
-            <strong>${GOAL_LABELS[a.goalType] || a.goalType}</strong>
-            <button type="button" class="btn" style="background:${BRAND_COLOR};" onclick="startCheck('${a.id}', '${a.goalType}')">Start</button>
+            <strong>${GOAL_LABELS[a.goalType] || a.goalType}${timeTag}</strong>
+            <button type="button" class="btn" style="background:${BRAND_COLOR};" onclick="startCheck('${a.id}', '${a.goalType}', ${mins})">Start</button>
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     }
 
     function buildMathQuestion(goalType) {
@@ -266,8 +294,8 @@
       return { type: "math", prompt: `${a} × ${b} =`, answer: a * b };
     }
 
-    function startCheck(id, goalType) {
-      activeAssignment = { id, goalType };
+    function startCheck(id, goalType, timeLimit = 0) {
+      activeAssignment = { id, goalType, timeLimit };
       const titleEl = document.getElementById("quiz-title");
       const areaEl = document.getElementById("quiz-area");
       document.getElementById("active-quiz-card").style.display = "block";
@@ -291,6 +319,7 @@
             </div>
           `).join("")}
           <button type="button" class="btn btn-green" style="margin-top:14px;" onclick="submitCheck()">Submit Check</button>`;
+        startTimer(timeLimit);
         return;
       }
 
@@ -302,6 +331,7 @@
           <p style="font-size:13px; color:#475569; margin:6px 0;">Rewrite the passage below with all spelling, punctuation, capitalization, and grammar errors fixed:</p>
           <textarea id="ela-response" rows="6" placeholder="Type your corrected passage here..."></textarea>
           <button type="button" class="btn btn-green" style="margin-top:10px;" onclick="submitCheck()">Submit Corrections</button>`;
+        startTimer(timeLimit);
         return;
       }
 
@@ -315,6 +345,7 @@
           <textarea id="ela-response" rows="7" placeholder="Type your response here..."></textarea>
           <p style="font-size:12px; color:#64748b; margin-top:8px;">Your teacher will review and score your writing using the rubric.</p>
           <button type="button" class="btn btn-green" style="margin-top:10px;" onclick="submitCheck()">Submit Writing</button>`;
+        startTimer(timeLimit);
         return;
       }
 
@@ -324,6 +355,7 @@
           <div class="passage-box"><strong>Check-In:</strong> Enter your notes, reflection, or portfolio update below for your teacher to review.</div>
           <textarea id="ela-response" rows="5" placeholder="Type your response here..."></textarea>
           <button type="button" class="btn btn-green" style="margin-top:10px;" onclick="submitCheck()">Submit</button>`;
+        startTimer(timeLimit);
         return;
       }
 
@@ -357,9 +389,12 @@
             </div>`;
         }).join("") +
         `<button type="button" class="btn btn-green" style="margin-top:14px;" onclick="submitCheck()">Submit Check</button>`;
+      startTimer(timeLimit);
     }
 
-    async function submitCheck() {
+    async function submitCheck(isAuto = false) {
+      if (timerHandle) clearInterval(timerHandle);
+
       let scoreText = "";
       let pct = 0;
       let workSummary = "";
@@ -383,13 +418,13 @@
         confirmMsg = `<p><strong>Submitted!</strong> Your score (${correct}/${currentQuiz.length}) has been sent to your teacher.</p>`;
       } else if (kind === "ela_write" || kind === "ela_edit") {
         const text = (document.getElementById("ela-response")?.value || "").trim();
-        if (!text) {
+        if (!text && !isAuto) {
           alert("Please enter your response before submitting.");
           return;
         }
         scoreText = "Pending Review";
         pct = 0;
-        workSummary = text;
+        workSummary = text || "(blank - time expired)";
         confirmMsg = `<p><strong>Submitted!</strong> Your work has been sent to your teacher for review.</p>`;
       } else {
         let correct = 0;

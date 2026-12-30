@@ -112,8 +112,17 @@
         <label style="flex:1; min-width:260px;"><strong>Day:</strong>
           <select id="sel-day" onchange="loadDay()" style="width:100%; max-width:520px;"></select>
         </label>
-        <button type="button" class="btn btn-sm" style="background:#fee2e2; color:#991b1b;" onclick="toggleSkipCurrentDay()">Skip / Flex Day</button>
+<button type="button" class="btn btn-sm" style="background:#fee2e2; color:#991b1b;" onclick="toggleSkipCurrentDay()">Skip / Flex Day</button>
         <span id="save-msg" class="saved-msg"></span>
+      </div>
+      <div class="form-row" style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1; align-items:center;">
+        <label style="font-size:12px;"><strong>Upload Week / Quarter (.json or .csv):</strong>
+          <input type="file" id="upload-lessons-file" accept=".json,.csv" onchange="uploadLessonsFile(event)" style="font-size:12px; margin-left:4px;" />
+        </label>
+        <label style="font-size:12px;"><strong>Start at Day:</strong>
+          <input type="number" id="upload-start-day" min="1" max="40" value="1" style="width:62px; padding:4px 6px;" title="For weekly uploads without Day numbers, start placing lessons on this Quarter Day." />
+        </label>
+        <button type="button" class="btn btn-sm" style="background:#e2e8f0; color:#0f172a;" onclick="downloadCsvTemplate()">Download CSV Template</button>
       </div>
     </div>
 
@@ -388,7 +397,104 @@ function toggleTeacherPrint() {
       a.download = `Grade${grade}-${quarter}-OnePagers.json`;
       a.click();
     }
+function downloadCsvTemplate() {
+      const headers = [
+        "quarter","qDay","what","why","how","vocab",
+        "bell","exit","ido","wedo","p1","p2","p3","p4","p5",
+        "manip","keyFront","keyBack","errors","prompts"
+      ];
+      const sampleRow = [
+        "Q1","1",
+        "Solve two-step equations using inverse operations.",
+        "Calculate exact hours needed to save for a goal.",
+        "4 out of 5 on You Do and 2 out of 2 on Exit Ticket.",
+        "inverse operation; isolate; variable",
+        "1) 3x = 12  2) x - 5 = 9",
+        "1) 2x + 3 = 11  2) 4x - 2 = 10",
+        "2x + 4 = 12 -> 2x = 8 -> x = 4",
+        "3x - 5 = 10 -> 3x = 15 -> x = 5",
+        "2x + 1 = 9","3x + 4 = 19","4x - 3 = 13","5x - 2 = 18","2x + 7 = 15",
+        "Algebra tiles, dry-erase boards",
+        "Bell: 4, 14 | Exit: 4, 3",
+        "I Do: 4 | We Do: 5 | 1) 4 2) 5 3) 4 4) 4 5) 4",
+        "Forgetting to do the inverse to both sides.",
+        "Point to the constant term—what undoes it?"
+      ];
+      const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+      const csv = [headers.join(","), sampleRow.map(esc).join(",")].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "Hawthorn-Lessons-Template.csv";
+      a.click();
+    }
 
+    function parseCsvLine(line) {
+      const result = [];
+      let cur = "", inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          result.push(cur.trim()); cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    async function uploadLessonsFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const grade = document.getElementById("sel-grade").value;
+      const selectedQuarter = document.getElementById("sel-quarter").value;
+      const startDay = Math.max(1, parseInt(document.getElementById("upload-start-day").value, 10) || 1);
+      const saved = getSavedMap();
+      let updatedCount = 0;
+
+      try {
+        const text = await file.text();
+        if (file.name.toLowerCase().endsWith(".json")) {
+          const items = JSON.parse(text);
+          if (!Array.isArray(items)) throw new Error("JSON must be an array of days.");
+          items.forEach((item, idx) => {
+            const q = item.quarter || selectedQuarter;
+            const d = item.qDay || (startDay + idx);
+            const key = item.key || `G${grade}_${q}_D${d}`;
+            if (item.content && typeof item.content === "object") {
+              saved[key] = { ...(saved[key] || {}), ...item.content };
+              updatedCount++;
+            }
+          });
+        } else {
+          const lines = text.split(/\r?\n/).filter(l => l.trim());
+          if (lines.length < 2) throw new Error("CSV needs a header row and at least 1 lesson row.");
+          const headers = parseCsvLine(lines[0]);
+          lines.slice(1).forEach((line, idx) => {
+            const cols = parseCsvLine(line);
+            const row = {};
+            headers.forEach((h, i) => { row[h] = cols[i] ?? ""; });
+            const q = row.quarter || selectedQuarter;
+            const d = parseInt(row.qDay, 10) || (startDay + idx);
+            const key = `G${grade}_${q}_D${d}`;
+            const { quarter, qDay, ...content } = row;
+            saved[key] = { ...(saved[key] || {}), ...content };
+            updatedCount++;
+          });
+        }
+
+        localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+        populateQuarterDays();
+        document.getElementById("save-msg").textContent = `Uploaded ${updatedCount} lesson(s)!`;
+      } catch (err) {
+        alert("Upload failed: " + err.message);
+      } finally {
+        event.target.value = "";
+      }
+    }
     function buildFlatDays(grade) {
       const list = [];
       const daysPerQuarter = 40;

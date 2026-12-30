@@ -585,47 +585,137 @@ function cleanPdfBoilerplate(rawText = "") {
     .trim();
 }
 
+const LESSON_BANK = {
+  "7_Lesson 21": {
+    vocab: "• Percent Change: (Change ÷ Original) × 100\n• Percent Error: (|Estimate − Actual| ÷ Actual) × 100\n• Original / Actual Value: Always goes on the BOTTOM (denominator).",
+    days: [
+      {
+        bell: "A. What is the difference between 40 and 50?\nB. Write 10/40 as a decimal, then as a percent.",
+        ido: "A shirt went from $40 to $50.\nStep 1 (Change): 50 − 40 = 10\nStep 2 (Setup): 10 ÷ 40 = 0.25\nStep 3 (Percent): 0.25 × 100 = 25% increase",
+        wedo: "A game dropped from $80 to $60.\nStep 1 (Change): 80 − 60 = ___\nStep 2 (Setup): ___ ÷ 80 = ___\nStep 3 (Percent): ___% decrease",
+        p1: "Find the percent increase from 20 to 25.",
+        p2: "Find the percent decrease from 50 to 40.",
+        p3: "A $200 bike is on sale for $150. Find the percent decrease.",
+        p4: "A plant grew from 10 in to 14 in. Find the percent increase.",
+        p5: "Spot the error: 'From 40 to 50 is 10/50 = 20%.' Fix it!",
+        exit: "1. Find the percent increase from 25 to 30.\n2. Circle which ALWAYS goes on the bottom: Original or New?",
+        tKeyFront: "Bell A: 10 | Bell B: 0.25 = 25%\nExit 1: 5/25 = 20% increase | Exit 2: Original",
+        tKeyBack: "I Do: 25% inc | We Do: 20, 20/80 = 0.25, 25% dec\n1) 25% inc | 2) 20% dec | 3) 25% dec | 4) 40% inc | 5) Divided by new (50) instead of original (40); 10/40 = 25%.",
+        tErrors: "• Dividing by the NEW value instead of the ORIGINAL value.\n• Stopping at the decimal instead of × 100.",
+        tPrompts: "• 'Which number did the story START with? Put that on the bottom.'",
+        tSetup: "Pull before class: Double number lines, calculators, highlighters."
+      },
+      {
+        bell: "A. Percent increase from 10 to 13.\nB. Percent decrease from 20 to 15.",
+        ido: "Estimate = 180 students. Actual = 200 students.\nStep 1 (Error): |180 − 200| = 20\nStep 2 (Setup): 20 ÷ 200 = 0.10\nStep 3 (Percent): 0.10 × 100 = 10% error",
+        wedo: "You guessed a jar has 45 marbles. Actual = 50 marbles.\nStep 1 (Error): |45 − 50| = ___\nStep 2 (Setup): ___ ÷ 50 = ___\nStep 3 (Percent): ___% error",
+        p1: "Estimate: 22 ft. Actual: 20 ft. Find percent error.",
+        p2: "Estimate: 42 min. Actual: 40 min. Find percent error.",
+        p3: "Estimate: 90 lb. Actual: 100 lb. Find percent error.",
+        p4: "Estimate: 300 fans. Actual: 250 fans. Find percent error.",
+        p5: "Why is percent error always positive?",
+        exit: "1. Estimate: 18 oz. Actual: 20 oz. Find the percent error.\n2. Circle which goes on the bottom: Estimate or Actual?",
+        tKeyFront: "Bell A: 30% inc | Bell B: 25% dec\nExit 1: 2/20 = 10% error | Exit 2: Actual",
+        tKeyBack: "I Do: 10% | We Do: 5, 5/50 = 0.10, 10%\n1) 10% | 2) 5% | 3) 10% | 4) 20% | 5) Distance from actual (absolute value).",
+        tErrors: "• Dividing by the ESTIMATE instead of the ACTUAL value.",
+        tPrompts: "• 'Which number is the REAL/ACTUAL amount? Put it on the bottom.'",
+        tSetup: "Pull before class: Double number lines, calculators."
+      },
+      {
+        bell: "A. Change from 50 to 65 (% inc).\nB. Estimate: 18, Actual: 20 (% error).",
+        ido: "Store A: $40 → $30 (10/40 = 25% off)\nStore B: $50 → $40 (10/50 = 20% off)\nSame $10 off, DIFFERENT percent decrease!",
+        wedo: "A $60 coat went on sale for $45.\nStep 1 (Change): 60 − 45 = ___\nStep 2 (Setup): ___ ÷ ___ = ___\nStep 3: ___% decrease",
+        p1: "Gas jumped from $3.00 to $3.60. Find percent increase.",
+        p2: "A $40 dinner bill gets a 15% tip. Find the new total.",
+        p3: "Estimate: 120 miles. Actual: 100 miles. Find percent error.",
+        p4: "A town grew from 400 to 500 people. Find percent increase.",
+        p5: "Compare: $10 off $20 vs. $10 off $100. Which is a bigger % off?",
+        exit: "1. Gas rose from $2.50 to $3.00. Find percent increase.\n2. True or False: $10 off always means 10% off.",
+        tKeyFront: "Bell A: 30% inc | Bell B: 10% error\nExit 1: 0.50/2.50 = 20% inc | Exit 2: False",
+        tKeyBack: "I Do: Store A | We Do: 15, 15/60 = 0.25, 25% dec\n1) 20% inc | 2) $46 | 3) 20% error | 4) 25% inc | 5) $10 off $20.",
+        tErrors: "• Thinking the same dollar change gives the same percent change.",
+        tPrompts: "• 'Check the denominator—is it the same original price?'",
+        tSetup: "Pull before class: Double number lines, calculators."
+      },
+      {
+        bell: "A. $80 marked up to $100 (% inc?).\nB. Estimate: 75, Actual: 100 (% error?).",
+        ido: "Mastery Check Walkthrough:\nStep 1: Label Original/Actual.\nStep 2: Subtract to find Change/Error.\nStep 3: Divide by Original/Actual, then × 100.",
+        wedo: "A phone dropped from $500 to $400.\nChange = ___ · Original = ___ · Percent = ___% decrease",
+        p1: "Find percent decrease from 60 to 45.",
+        p2: "Find percent increase from 80 to 92.",
+        p3: "Estimate: 44. Actual: 40. Find percent error.",
+        p4: "A score went from 70 to 84. Find percent increase.",
+        p5: "Error Analysis: |18−20|/18 = 11.1%. Explain the mistake & fix it.",
+        exit: "1. Percent decrease from 80 to 60.\n2. Estimate: 27, Actual: 30. Find percent error.",
+        tKeyFront: "Bell A: 25% inc | Bell B: 25% error\nExit 1: 25% dec | Exit 2: 10% error",
+        tKeyBack: "We Do: 100, 500, 20% dec\n1) 25% dec | 2) 15% inc | 3) 10% error | 4) 20% inc | 5) Used estimate (18) instead of actual (20); 2/20 = 10%.",
+        tErrors: "• Confusing percent change and percent error denominators.",
+        tPrompts: "• 'Is it asking for change or error?'",
+        tSetup: "Pull before class: Calculators, mastery check rubric."
+      }
+    ]
+  }
+};
+
+function extractSmartProblems(cleanedText = "") {
+  const sentences = cleanedText
+    .split(/(?<=[.?!])\s+/)
+    .map(s => s.trim())
+    .filter(s =>
+      s.length >= 25 &&
+      s.length <= 200 &&
+      !/use the next page|start a conversation|curriculum associates|copying is not permitted|dear family/i.test(s)
+    );
+  const mathOnly = sentences.filter(s => /\d/.test(s) && /(?:percent|increase|decrease|error|find|solve|cost|price|estimate|actual|total|ratio)/i.test(s));
+  return mathOnly.length ? mathOnly : sentences;
+}
+
 function buildSynthesizedLessonDays(rawText, grade, meta, fileName) {
   const days = getLessonDays(grade, meta?.l);
   const count = days.length || Math.max(1, parseInt(meta?.d, 10) || 1);
-  const cleaned = cleanPdfBoilerplate(rawText);
+  const bankEntry = LESSON_BANK[`${grade}_${meta?.l}`] || null;
+  const pool = extractSmartProblems(cleanPdfBoilerplate(rawText));
+
   const arcs = [
-    { name: "Launch & Concept Intro", bell: "Quick warm-up: identify the starting quantity and units.", exit: "1. Write the setup/rule.\n2. Circle which value is the base." },
-    { name: "Model & Guided Practice", bell: "Fix 1 common sign/unit error from yesterday.", exit: "1. Solve 1 guided check.\n2. Label final units." },
-    { name: "Compare & Apply", bell: "Compare 2 methods on a short real-world check.", exit: "1. Pick the faster strategy.\n2. Explain why in 1 sentence." },
-    { name: "Mastery & Error Analysis", bell: "Spot and fix the mistake in a worked example.", exit: "1. Mastery check problem.\n2. Confidence rating + 1 note." },
-    { name: "Flex, Reteach & Extension", bell: "Choice warm-up: Reteach frame or Extension task.", exit: "1. Show target goal.\n2. Next-step note for para." }
+    "Launch & Concept Intro",
+    "Model & Guided Practice",
+    "Compare & Apply",
+    "Mastery & Error Analysis",
+    "Flex, Reteach & Extension"
   ];
 
   return Array.from({ length: count }, (_, i) => {
     const slot = days[i] || {};
-    const arc = arcs[i] || arcs[arcs.length - 1];
+    const bankDay = bankEntry?.days?.[i] || null;
     const topic = meta?.t || slot.title || fileName;
     const manip = meta?.manip || slot.manip || "Dry-erase boards, calculators, visual models";
     const dayNum = i + 1;
+    const arcName = arcs[i] || arcs[arcs.length - 1];
+    const pick = (offset) => pool[(i * 2 + offset) % Math.max(1, pool.length)] || `Practice ${offset + 1}: Apply ${topic} and show steps.`;
 
     return {
       key: slot.key || null,
       quarter: slot.quarter || null,
       content: {
-        what: `${meta?.l || "Lesson"}: ${topic} — ${arc.name} (Day ${dayNum} of ${count}).`,
+        what: `${meta?.l || "Lesson"}: ${topic} — ${arcName} (Day ${dayNum} of ${count}).`,
         why: meta?.why || slot.why || `Applies ${topic} to real-world budgeting, rates, and verification.`,
         how: `Score at least 4/5 on You Do and 2/2 on the Exit Ticket for Day ${dayNum}.`,
-        bell: arc.bell,
-        exit: arc.exit,
-        ido: `Model (${arc.name}): highlight key quantities, write the formula/setup, and verify units.\nExcerpt: ${cleaned.slice(i * 180, i * 180 + 180)}`,
-        wedo: `Guided bounce with students: co-write the first step before computing.`,
-        p1: `Day ${dayNum} Practice 1 (${topic}) — show setup & units.`,
-        p2: `Day ${dayNum} Practice 2 — solve & check reasonableness.`,
-        p3: `Day ${dayNum} Practice 3 — multi-step application.`,
-        p4: `Day ${dayNum} Practice 4 — compare two values/rates.`,
-        p5: `Day ${dayNum} Error Analysis — find & correct the mistake.`,
+        vocab: bankEntry?.vocab || `Key terms for ${topic}: identify starting/original value, write the setup, and label units.`,
+        bell: bankDay?.bell || `Quick warm-up: identify the starting quantity and units for ${topic}.`,
+        ido: bankDay?.ido || `Example (${topic}): ${pick(0)}\nStep 1 (Setup): Identify starting value & write rule.\nStep 2 (Solve): ______________________\nStep 3 (Check): Answer = ________ (with units)`,
+        wedo: bankDay?.wedo || `Follow Along (${topic}): ${pick(1)}\nStep 1 (Setup): ______________________\nStep 2 (Solve): _______ ÷ _______ = _______\nStep 3 (Answer): ______________ (label units)`,
+        p1: bankDay?.p1 || pick(0),
+        p2: bankDay?.p2 || pick(1),
+        p3: bankDay?.p3 || pick(2),
+        p4: bankDay?.p4 || pick(3),
+        p5: bankDay?.p5 || `Error Analysis: ${pick(4)}`,
+        exit: bankDay?.exit || `1. Solve 1 ${topic} check showing your setup.\n2. Label units and circle your answer.`,
         manip: `Manipulatives: ${manip}`,
-        tKeyFront: `Bell & Exit Key: Verify units, direction/sign, and 2/2 mastery check.`,
-        tKeyBack: `I Do / We Do / You Do Key: Check setup before calculation; target 4/5.`,
-        tErrors: `• Flipping numerator/denominator or dropping negative signs.\n• Skipping intermediate steps.`,
-        tPrompts: `• "What is the starting amount?"\n• "Show me your fraction before using a calculator."`,
-        tSetup: `Pull before class: ${manip}`
+        tKeyFront: bankDay?.tKeyFront || `Bell & Exit Key: Verify units, sign/direction, and 2/2 mastery.`,
+        tKeyBack: bankDay?.tKeyBack || `I Do / We Do / You Do Key: Check setup before calculation; target 4/5.`,
+        tErrors: bankDay?.tErrors || `• Mixing up starting/original value with the new value.\n• Skipping intermediate steps.`,
+        tPrompts: bankDay?.tPrompts || `• "What is the starting amount?"\n• "Show me your setup before using a calculator."`,
+        tSetup: bankDay?.tSetup || `Pull before class: ${manip}`
       }
     };
   });

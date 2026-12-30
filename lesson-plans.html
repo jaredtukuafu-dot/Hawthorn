@@ -560,12 +560,12 @@ what: `${lessonTitle} — ${focus} (Day ${sessionNum} of ${daysCount}).`,
         : `Review Session ${idx} Exit Ticket error & 1 spiral check.`,
       ido: chunks[idx] ? chunks[idx].slice(0, 450) : (baseParsed.ido || "Model the core example step-by-step."),
       wedo: chunks[idx] ? chunks[idx].slice(450, 900) : (baseParsed.wedo || "Complete guided example together with para bounce cues."),
-      p1: `Session ${sessionNum} Practice #1 (${meta?.t || "Core skill"})`,
-      p2: `Session ${sessionNum} Practice #2`,
-      p3: `Session ${sessionNum} Practice #3`,
-      p4: `Session ${sessionNum} Practice #4`,
-      p5: `Session ${sessionNum} Word Problem / Error Analysis`,
-exit: `1. Core check (${focus})\n 2. Explain one step in your own words.`,
+p1: `Session ${sessionNum} Warm Check (${meta?.t || "Core skill"}) — show steps.`,
+      p2: `Session ${sessionNum} Guided-Style Practice — label units.`,
+      p3: `Session ${sessionNum} Sign / Rule Check — verify before solving.`,
+      p4: `Session ${sessionNum} Multi-Step Check — show stacked work.`,
+      p5: `Session ${sessionNum} Error Analysis — spot & fix the mistake.`,
+      exit: `1. Solve 1 ${focus} check.\n2. Circle your confidence (1–5) & write 1 cue.`,
       manip: meta?.manip || baseParsed.manip || "",
       tKeyFront: baseParsed.tKeyFront || "",
       tKeyBack: baseParsed.tKeyBack || "",
@@ -587,7 +587,7 @@ async function uploadLessonsFile(event) {
       let updatedCount = 0;
       let firstKey = "";
 
-      const normalizeContent = (raw = {}) => {
+const normalizeContent = (raw = {}) => {
         const out = { ...raw };
         if (raw.keyFront && !out.tKeyFront) out.tKeyFront = raw.keyFront;
         if (raw.keyBack && !out.tKeyBack) out.tKeyBack = raw.keyBack;
@@ -597,8 +597,12 @@ async function uploadLessonsFile(event) {
         delete out.quarter;
         delete out.qDay;
         delete out.keyFront;
-return out;
-  };
+        delete out.keyBack;
+        delete out.errors;
+        delete out.prompts;
+        delete out.setup;
+        return out;
+      };
 
       try {
         const lower = file.name.toLowerCase();

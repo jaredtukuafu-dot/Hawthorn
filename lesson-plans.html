@@ -508,69 +508,120 @@
       return content;
     }
 
-    async function uploadLessonsFile(event) {
+async function uploadLessonsFile(event) {
       const file = event.target.files?.[0];
       if (!file) return;
+
       const grade = document.getElementById("sel-grade").value;
       const selectedQuarter = document.getElementById("sel-quarter").value;
-      const startDay = Math.max(1, parseInt(document.getElementById("upload-start-day").value, 10) || 1);
+      const startDay = Math.min(40, Math.max(1, parseInt(document.getElementById("upload-start-day").value, 10) || 1));
       const saved = getSavedMap();
+
       let updatedCount = 0;
+      let firstKey = "";
+
+      const normalizeContent = (raw = {}) => {
+        const out = { ...raw };
+        if (raw.keyFront && !out.tKeyFront) out.tKeyFront = raw.keyFront;
+        if (raw.keyBack && !out.tKeyBack) out.tKeyBack = raw.keyBack;
+        if (raw.errors && !out.tErrors) out.tErrors = raw.errors;
+        if (raw.prompts && !out.tPrompts) out.tPrompts = raw.prompts;
+        if (raw.setup && !out.tSetup) out.tSetup = raw.setup;
+        delete out.quarter;
+        delete out.qDay;
+        delete out.keyFront;
+        delete out.keyBack;
+        delete out.errors;
+        delete out.prompts;
+        delete out.setup;
+        return out;
+      };
 
       try {
-        if (file.name.toLowerCase().endsWith(".pdf")) {
+        const lower = file.name.toLowerCase();
+
+        if (lower.endsWith(".pdf")) {
           if (!window.pdfjsLib) throw new Error("PDF reader didn't load. Check your internet connection.");
           document.getElementById("save-msg").textContent = "Reading PDF...";
           const rawText = await extractTextFromLessonPdf(file);
-          const dayChunks = rawText.split(/(?=\b(?:Q[1-4]\s*·?\s*)?Day\s+\d+\b)/i).filter(c => c.trim().length > 20);
-          const blocks = dayChunks.length ? dayChunks : [rawText];
+          const dayChunks = rawText
+            .split(/(?=\b(?:Q[1-4]\s*·?\s*)?Day\s+\d+\b)/i)
+            .map(c => c.trim())
+            .filter(c => c.length > 20);
+          const blocks = dayChunks.length ? dayChunks : [rawText.trim()].filter(Boolean);
 
           blocks.forEach((block, idx) => {
-            const parsed = parseLessonBlock(block);
-            if (!Object.keys(parsed).length) return;
+            const qMatch = block.match(/\b(Q[1-4])\b/i);
             const dayMatch = block.match(/\bDay\s+(\d+)\b/i);
-            const d = dayMatch ? parseInt(dayMatch[1], 10) : (startDay + idx);
-            const key = `G${grade}_${selectedQuarter}_D${d}`;
-            saved[key] = { ...(saved[key] || {}), ...parsed };
+            const q = (qMatch ? qMatch[1] : selectedQuarter).toUpperCase();
+            const d = Math.min(40, Math.max(1, dayMatch ? parseInt(dayMatch[1], 10) : (startDay + idx)));
+            const key = `G${grade}_${q}_D${d}`;
+
+            const parsed = normalizeContent(parseLessonBlock(block));
+            const payload = Object.keys(parsed).length
+              ? parsed
+              : {
+                  what: block.split(/[.!?]/)[0]?.slice(0, 180) || file.name,
+                  ido: block.slice(0, 1200)
+                };
+
+            saved[key] = { ...(saved[key] || {}), ...payload };
+            if (!firstKey) firstKey = key;
             updatedCount++;
           });
-        } else if (file.name.toLowerCase().endsWith(".json")) {
+        } else if (lower.endsWith(".json")) {
           const text = await file.text();
           const items = JSON.parse(text);
           if (!Array.isArray(items)) throw new Error("JSON must be an array of days.");
+
           items.forEach((item, idx) => {
-            const q = item.quarter || selectedQuarter;
-            const d = item.qDay || (startDay + idx);
+            const q = (item.quarter || selectedQuarter).toUpperCase();
+            const d = Math.min(40, Math.max(1, parseInt(item.qDay, 10) || (startDay + idx)));
             const key = item.key || `G${grade}_${q}_D${d}`;
-            if (item.content && typeof item.content === "object") {
-              saved[key] = { ...(saved[key] || {}), ...item.content };
-              updatedCount++;
-            }
+            const rawContent = (item.content && typeof item.content === "object") ? item.content : item;
+            const content = normalizeContent(rawContent);
+
+            saved[key] = { ...(saved[key] || {}), ...content };
+            if (!firstKey) firstKey = key;
+            updatedCount++;
           });
         } else {
           const text = await file.text();
           const lines = text.split(/\r?\n/).filter(l => l.trim());
           if (lines.length < 2) throw new Error("CSV needs a header row and at least 1 lesson row.");
           const headers = parseCsvLine(lines[0]);
+
           lines.slice(1).forEach((line, idx) => {
             const cols = parseCsvLine(line);
             const row = {};
             headers.forEach((h, i) => { row[h] = cols[i] ?? ""; });
-            const q = row.quarter || selectedQuarter;
-            const d = parseInt(row.qDay, 10) || (startDay + idx);
+            const q = (row.quarter || selectedQuarter).toUpperCase();
+            const d = Math.min(40, Math.max(1, parseInt(row.qDay, 10) || (startDay + idx)));
             const key = `G${grade}_${q}_D${d}`;
-            const { quarter, qDay, keyFront, keyBack, errors, prompts, ...content } = row;
-            if (keyFront) content.tKeyFront = keyFront;
-            if (keyBack) content.tKeyBack = keyBack;
-            if (errors) content.tErrors = errors;
-            if (prompts) content.tPrompts = prompts;
+            const content = normalizeContent(row);
+
             saved[key] = { ...(saved[key] || {}), ...content };
+            if (!firstKey) firstKey = key;
             updatedCount++;
           });
         }
 
         localStorage.setItem(STORE_KEY, JSON.stringify(saved));
         populateQuarterDays();
+
+        if (firstKey) {
+          const match = firstKey.match(/^G\d+_(Q[1-4])_D(\d+)$/);
+          if (match) {
+            document.getElementById("sel-quarter").value = match[1];
+            populateQuarterDays();
+            const selDay = document.getElementById("sel-day");
+            if (Array.from(selDay.options).some(o => o.value === firstKey)) {
+              selDay.value = firstKey;
+              loadDay();
+            }
+          }
+        }
+
         document.getElementById("save-msg").textContent = `Uploaded ${updatedCount} lesson(s)!`;
       } catch (err) {
         alert("Upload failed: " + err.message);
@@ -578,8 +629,6 @@
         event.target.value = "";
       }
     }
-
-    function buildFlatDays(grade) {
       const list = [];
       const daysPerQuarter = 40;
       let idx = 0;

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Built · Hawthorn Academy — Lesson Plans &amp; One-Pagers</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M18 18c13-1 26 2 42 11 16-9 29-12 42-11v52c-13-1-26 2-42 11-16-9-29-12-42-11V18z' fill='%23fff' stroke='%23163783' stroke-width='6' stroke-linejoin='round'/%3E%3Cpolygon points='34,62 60,75 60,67 34,54' fill='%23F59E0B'/%3E%3Cpolygon points='60,75 86,62 86,54 60,67' fill='%23163783'/%3E%3Cpolygon points='39,52 60,63 60,55 39,44' fill='%23163783'/%3E%3Cpolygon points='60,63 81,52 81,44 60,55' fill='%23F59E0B'/%3E%3C/svg%3E">
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
+    header { background: #ffffff; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .tb-brand { display: flex; align-items: center; gap: 12px; }
+    .tb-logo { height: 42px; width: auto; flex-shrink: 0; object-fit: contain; }
+    .tb-pill { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #163783; background: #fef3c7; border: 1px solid #fcd34d; padding: 2px 8px; border-radius: 999px; }
+    .tb-sub { font-size: 11px; color: #64748b; font-weight: 500; margin-left: 6px; }
+    header h1 { margin: 2px 0 0; font-size: 18px; color: #0f172a; }
+    nav { background: #163783; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
+    nav a { color: #e2e8f0; text-decoration: none; font-weight: 600; }
+    nav a:hover, nav a.active { color: #F59E0B; text-decoration: underline; }
+    .container { max-width: 1100px; margin: 20px auto; padding: 0 16px 48px; display: grid; gap: 18px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .card h2 { margin: 0 0 12px; font-size: 17px; color: #163783; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    input, select, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-family: inherit; background: #fff; color: #0f172a; box-sizing: border-box; }
+    textarea { width: 100%; min-height: 62px; resize: vertical; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn-primary { background: #163783; color: #fff; }
+    .btn-gold { background: #F59E0B; color: #0f172a; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .sheet { background: #fff; border: 2px solid #163783; border-radius: 10px; padding: 18px 22px; margin-bottom: 18px; }
+    .sheet.teacher-sheet { border-color: #b45309; background: #fffdf7; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #163783; padding-bottom: 6px; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
+    .sheet.teacher-sheet .sheet-head { border-bottom-color: #b45309; }
+    .sheet-title { font-size: 16px; font-weight: 800; color: #163783; }
+    .sheet.teacher-sheet .sheet-title { color: #92400e; }
+    .sheet-tag { font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 2px 8px; border-radius: 999px; }
+    .clarity-box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #163783; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; }
+    .clarity-box label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #163783; display: block; margin-top: 6px; }
+    .clarity-box label:first-child { margin-top: 0; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+    .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; background: #fff; }
+    .box.gold { border-left: 4px solid #F59E0B; background: #fffbeb; }
+    .box-head { font-size: 12px; font-weight: 800; color: #163783; text-transform: uppercase; display: flex; justify-content: space-between; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+    .box.teacher-box .box-head { color: #92400e; }
+    .prob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .prob-item { border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px; min-height: 82px; font-size: 13px; }
+    .para-strip { background: #eff6ff; border: 1px dashed #163783; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-top: 10px; }
+    .saved-msg { font-size: 12px; font-weight: 700; color: #059669; }
+    @media print {
+      header, nav, .no-print, footer { display: none !important; }
+      body { background: #fff; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .sheet { border: 1.5px solid #0f172a; border-radius: 0; margin: 0; page-break-after: always; }
+      .sheet.hide-on-print { display: none !important; }
+      .sheet:last-of-type { page-break-after: auto; }
+      input, textarea { border: none !important; background: transparent !important; padding: 2px 0 !important; resize: none !important; }
+    }
+  </style>
+  <script src="config.js?v=3"></script>
+</head>
+<body>
+  <header>
+    <div class="tb-brand">
+      <img src="TBlogo.webp" alt="Teacher Built logo" class="tb-logo" />
+      <div>
+        <div>
+          <span class="tb-pill">Teacher Built</span>
+          <span class="tb-sub">By Educators &bull; For Educators</span>
+        </div>
+        <h1>Hawthorn Academy — Quarter-Day One-Pagers (2026–2027)</h1>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <a href="hub.html">Hub</a>
+    <a href="index.html">Room Dibs</a>
+    <a href="accommodations.html">Accommodations</a>
+    <a href="iep-builder.html">IEP Builder</a>
+    <a href="scan.html">Progress Center</a>
+    <a href="lesson-plans.html" class="active">Lesson Plans</a>
+    <a href="service-minutes.html">Service Minutes</a>
+  </nav>
+
+  <div class="container">
+    <div class="card no-print">
+      <h2>
+        <span>Select Grade, Quarter &amp; Day (Hawthorn 2026–2027 Calendar)</span>
+        <span style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label style="font-size:12px; font-weight:600; color:#334155;">
+            <input type="checkbox" id="toggle-teacher-sheet" checked onchange="toggleTeacherPrint()" /> Print Page 3 (Teacher/Para Key)
+          </label>
+          <button type="button" class="btn btn-gold btn-sm" onclick="saveCurrentDay()">&#9733; Save Customizations</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print Packet</button>
+        </span>
+      </h2>
+      <div class="form-row">
+        <label><strong>Grade:</strong>
+          <select id="sel-grade" onchange="populateQuarterDays()">
+            <option value="7">7th Grade Resource Math</option>
+            <option value="8">8th Grade Resource Math</option>
+          </select>
+        </label>
+        <label><strong>Quarter:</strong>
+          <select id="sel-quarter" onchange="populateQuarterDays()">
+            <option value="Q1">Q1 (Aug 19 – Oct 26)</option>
+            <option value="Q2">Q2 (Oct 27 – Jan 15)</option>
+            <option value="Q3">Q3 (Jan 19 – Mar 19)</option>
+            <option value="Q4">Q4 (Mar 23 – May 28)</option>
+          </select>
+        </label>
+        <label style="flex:1; min-width:260px;"><strong>Day:</strong>
+          <select id="sel-day" onchange="loadDay()" style="width:100%; max-width:520px;"></select>
+        </label>
+        <span id="save-msg" class="saved-msg"></span>
+      </div>
+    </div>
+
+    <!-- FRONT SIDE: PAGE 1 OF 2 -->
+    <div class="sheet" id="front-sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-title" id="display-title">Q1 · Day 1</span>
+          <div style="font-size:12px; color:#475569;">Name: ___________________________ &nbsp;&nbsp; Date: <strong id="display-date">—</strong> &nbsp;&nbsp; Period: ______</div>
+        </div>
+        <span class="sheet-tag" id="display-meta">FRONT SIDE (Page 1 of 2)</span>
+      </div>
+
+      <div class="clarity-box">
+        <label>What We Are Learning (Daily Objective)</label>
+        <input type="text" id="f-what" style="width:100%; font-weight:600;" />
+        <label>Why We Are Learning It (Real-World &amp; Finance Connection)</label>
+        <textarea id="f-why"></textarea>
+        <label>How I Will Know I Am Successful (Measurable Goal)</label>
+        <input type="text" id="f-how" style="width:100%; font-weight:600;" />
+      </div>
+
+      <div class="box gold" style="margin-bottom:10px;">
+        <div class="box-head">
+          <span>Vocab Bank (Optional — Toggle / Edit as Needed)</span>
+          <label class="no-print" style="font-weight:600; font-size:11px; text-transform:none;">
+            <input type="checkbox" id="toggle-vocab" checked onchange="document.getElementById('vocab-wrap').style.display = this.checked ? 'block' : 'none';" /> Show on Print
+          </label>
+        </div>
+        <div id="vocab-wrap">
+          <textarea id="f-vocab" placeholder="Key vocabulary terms & student-friendly definitions..."></textarea>
+        </div>
+      </div>
+
+      <div class="box" style="margin-bottom:10px;">
+        <div class="box-head"><span>1. Bell Starter (Review from Previous Day)</span><span>5 MINUTES</span></div>
+        <textarea id="f-bell" style="min-height:95px;"></textarea>
+      </div>
+
+      <div class="box">
+        <div class="box-head"><span>4. Exit Ticket (End of Class Check)</span><span>5 MINUTES · GOAL: 2 OUT OF 2</span></div>
+        <textarea id="f-exit" style="min-height:95px;"></textarea>
+        <div style="font-size:12px; margin-top:6px; font-weight:600; color:#334155;">
+          Confidence Check (Circle 1): &nbsp; 1 (Need Help) &nbsp; 2 &nbsp; 3 (Getting It) &nbsp; 4 &nbsp; 5 (Got It!)
+        </div>
+      </div>
+    </div>
+
+    <!-- BACK SIDE: PAGE 2 OF 2 -->
+    <div class="sheet" id="back-sheet">
+      <div class="sheet-head">
+        <div><span class="sheet-title" id="display-title-back">Q1 · Day 1 — Practice &amp; Examples</span></div>
+        <span class="sheet-tag">BACK SIDE (Page 2 of 2 · Flip Long Edge)</span>
+      </div>
+
+      <div class="two-col">
+        <div class="box">
+          <div class="box-head"><span>2A. I Do (Teacher Model)</span><span>7 MIN</span></div>
+          <textarea id="b-ido" style="min-height:115px;"></textarea>
+        </div>
+        <div class="box gold">
+          <div class="box-head"><span>2B. We Do (Follow Along Together)</span><span>8 MIN</span></div>
+          <textarea id="b-wedo" style="min-height:115px;"></textarea>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-head"><span>3. You Do — Independent Practice (5 Problems)</span><span>25 MINUTES · GOAL: 4 OUT OF 5 CORRECT</span></div>
+        <div class="prob-grid">
+          <div class="prob-item"><strong>1.</strong> <textarea id="b-p1" style="min-height:54px;"></textarea></div>
+          <div class="prob-item"><strong>2.</strong> <textarea id="b-p2" style="min-height:54px;"></textarea></div>
+          <div class="prob-item"><strong>3.</strong> <textarea id="b-p3" style="min-height:54px;"></textarea></div>
+          <div class="prob-item"><strong>4.</strong> <textarea id="b-p4" style="min-height:54px;"></textarea></div>
+          <div class="prob-item" style="grid-column: 1 / -1;"><strong>5.</strong> <textarea id="b-p5" style="min-height:54px;"></textarea></div>
+        </div>
+      </div>
+
+      <div class="para-strip">
+        <strong>Teacher &amp; Para Support / SpEd Manipulatives:</strong>
+        <textarea id="b-manip" style="min-height:48px; margin-top:4px; background:transparent; border:1px dashed #93c5fd;"></textarea>
+      </div>
+    </div>
+
+    <!-- PAGE 3: TEACHER / PARA SCAFFOLD & ANSWER KEY -->
+    <div class="sheet teacher-sheet" id="teacher-sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-title" id="display-title-teacher">Q1 · Day 1 — Teacher / Para Guide &amp; Answer Key</span>
+          <div style="font-size:12px; color:#78350f;">For Teacher &amp; Paraeducator use during <strong>I Do / We Do / You Do</strong> bounce block (do not pass out to students).</div>
+        </div>
+        <span class="sheet-tag">PAGE 3 · TEACHER / PARA ONLY</span>
+      </div>
+
+      <div class="two-col">
+        <div class="box teacher-box">
+          <div class="box-head"><span>Answer Key: Bell Starter &amp; Exit Ticket</span><span>Quick Check</span></div>
+          <textarea id="t-key-front" style="min-height:115px;" placeholder="Bell Starter A:&#10;Bell Starter B:&#10;&#10;Exit Ticket 1:&#10;Exit Ticket 2:"></textarea>
+        </div>
+        <div class="box teacher-box">
+          <div class="box-head"><span>Answer Key: I Do, We Do &amp; 5 Practice Problems</span><span>Back Side</span></div>
+          <textarea id="t-key-back" style="min-height:115px;" placeholder="I Do Answer:&#10;We Do Answer:&#10;1.  | 2.  | 3.  | 4.  | 5."></textarea>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="box teacher-box">
+          <div class="box-head"><span>Common SpEd Sticking Points ("Watch For...")</span><span>Scaffold</span></div>
+          <textarea id="t-errors" style="min-height:105px;"></textarea>
+        </div>
+        <div class="box teacher-box">
+          <div class="box-head"><span>Para Bounce Prompts (10-Second Verbal Cues)</span><span>No Spoilers</span></div>
+          <textarea id="t-prompts" style="min-height:105px;"></textarea>
+        </div>
+      </div>
+
+      <div class="para-strip" style="background:#fffbeb; border-color:#b45309;">
+        <strong>Manipulatives &amp; Setup Checklist:</strong>
+        <textarea id="t-setup" style="min-height:48px; margin-top:4px; background:transparent; border:1px dashed #d97706;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <footer style="margin-top:48px; background:#ffffff; border-top:1px solid #e2e8f0;">
+    <div style="max-width:1100px; margin:0 auto; padding:20px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="TBlogo.webp" alt="Teacher Built" style="height:28px; width:auto; object-fit:contain;" />
+        <div style="line-height:1.2;">
+          <span style="font-size:12px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#163783;">Teacher Built</span>
+          <span style="font-size:11px; color:#94a3b8; display:block;">By Educators &bull; For Educators</span>
+        </div>
+      </div>
+      <p style="font-size:11px; color:#64748b; margin:0;">Hawthorn Academy Suite &bull; Built for real classrooms &bull; &copy; 2026 Teacher Built</p>
+    </div>
+  </footer>
+
+  <script>
+    // Exact Hawthorn Academy 2026–2027 No-School Dates
+    const NO_SCHOOL_2627 = new Set([
+      "2026-09-07", "2026-10-02", "2026-10-19", "2026-10-20", "2026-10-30",
+      "2026-11-25", "2026-11-26", "2026-11-27",
+      "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25",
+      "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01",
+      "2027-01-11", "2027-01-18", "2027-02-15", "2027-02-26", "2027-03-22",
+      "2027-04-05", "2027-04-06", "2027-04-07", "2027-04-08", "2027-04-09"
+    ]);
+
+    const QUARTERS_2627 = [
+      { id: "Q1", start: "2026-08-19", end: "2026-10-26" },
+      { id: "Q2", start: "2026-10-27", end: "2027-01-15" },
+      { id: "Q3", start: "2027-01-19", end: "2027-03-19" },
+      { id: "Q4", start: "2027-03-23", end: "2027-05-28" }
+    ];
+
+    function getQuarterDates() {
+      const all = [];
+      QUARTERS_2627.forEach(q => {
+        let cur = new Date(q.start + "T12:00:00");
+        const end = new Date(q.end + "T12:00:00");
+        let qDay = 1;
+        while (cur <= end) {
+          const dow = cur.getDay();
+          const iso = cur.toISOString().split("T")[0];
+          if (dow !== 0 && dow !== 6 && !NO_SCHOOL_2627.has(iso)) {
+            all.push({ quarter: q.id, qDay, iso, label: cur.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) });
+            qDay++;
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+      });
+      return all;
+    }
+
+    const ALL_DATES = getQuarterDates();
+
+    // Rich defaults including real SpEd error patterns & para prompts
+    const LESSON_DEFAULTS = {
+      "7_Lesson 7": {
+        what: "Find the sum of a number and its opposite and use integer chips & number lines to add positive and negative integers.",
+        why: "Real-world tracking like basketball plus-minus scores, temperature swings (-8°F + 15°F), football yardage (+5, -7), and borrowing money all use positive & negative integers.",
+        vocab: "• Integer: Any whole number, its opposite, or 0.\n• Opposite / Additive Inverse: Two numbers the same distance from 0 (e.g., 4 and -4).\n• Zero Pair: One positive chip (+) and one negative chip (-) that equal 0.\n• Absolute Value: Distance from 0 on a number line.",
+        manip: "Two-color integer chips, laminated number lines (horizontal & vertical).",
+        errors: "• Pairing two negatives as a zero pair (remind: must be 1 + and 1 -).\n• Counting the arrow jump instead of the landing number on the number line.",
+        prompts: "• 'Circle one + and one - chip together—what do they turn into?'\n• 'Start at the first number. Does adding a negative move left or right?'"
+      },
+      "7_Lesson 19": {
+        what: "Write, solve, and graph two-step inequalities using the Negative Flip Rule.",
+        why: "Real-world budgeting—like spending down a $50 gift card or staying under a party budget—uses inequalities to show a range of valid amounts.",
+        vocab: "• Open Circle (<, >): Does NOT include the number.\n• Closed Circle (≤, ≥): INCLUDES the number (line underneath!).\n• Negative Flip Rule: Flip the sign ONLY when dividing/multiplying by a negative number.",
+        manip: "Open/closed dot cards, Negative Flip desk card, vertical fraction template.",
+        errors: "• Forgetting to FLIP the sign when the bottom number of the vertical fraction is negative.\n• Changing the inequality sign (<, >, ≤, ≥) into an equals sign (=).",
+        prompts: "• 'Point to the bottom number of your vertical fraction. Is it negative? Circle FLIP!'\n• 'Is there a line underneath? Open or closed dot?'"
+      },
+      "8_Lesson 9": {
+        what: "Graph linear equations from y = mx + b AND write y = mx + b from a graph.",
+        why: "Going forward (equation → graph) and backward (graph → equation) models cell phone plans, savings rates, and RISE benchmarks.",
+        vocab: "• y-intercept (b): Starting point (0, b) on the vertical y-axis.\n• Slope (m): Rise / Run (Up/Down first, then Right).",
+        manip: "Laminated coordinate plane, slope triangle cutouts, color-coded y = mx + b cards.",
+        errors: "• Mixing up slope (m) and y-intercept (b) when writing Start (0, b).\n• Dropping the negative sign on m or b.",
+        prompts: "• 'Cover up the x-term. What number is left by itself? That is your Start (0, b)!'\n• 'Check the sign in front of m: are we moving Up or Down?'"
+      }
+    };
+
+    const PACING = {
+      "7": [
+        { u: "Unit 1", l: "Lesson 0", t: "First Five Days (Routines & Math Talk)", d: 5, manip: "Whiteboards, dry-erase markers, place-value charts" },
+        { u: "Unit 1", l: "Lesson 1", t: "Solve Problems Involving Scale", d: 5, manip: "Rulers, grid paper, color tiles" },
+        { u: "Unit 1", l: "Lesson 2", t: "Find Unit Rates Involving Ratios of Fractions", d: 3, manip: "Fraction strips, double number line mats" },
+        { u: "Unit 1", l: "Lesson 3", t: "Understand Proportional Relationships", d: 3, manip: "Ratio tables, color counters" },
+        { u: "Unit 1", l: "Lesson 4", t: "Represent Proportional Relationships", d: 4, manip: "Coordinate plane dry-erase mats, rulers" },
+        { u: "Unit 1", l: "Lesson 5", t: "Solve Proportional Relationship Problems", d: 3, manip: "Percent bars, calculators" },
+        { u: "Unit 1", l: "Lesson 6", t: "Area and Circumference of Circles", d: 4, manip: "String, rulers, circular lids, formula sheet" },
+        { u: "Unit 2", l: "Lesson 7", t: "Understand Addition with Negative Integers", d: 3, manip: "Two-color integer chips, laminated number lines" },
+        { u: "Unit 2", l: "Lesson 8", t: "Add with Negative Integers", d: 4, manip: "Two-color integer chips, horizontal/vertical number lines" },
+        { u: "Unit 2", l: "Lesson 9", t: "Understand Subtraction with Negative Integers", d: 3, manip: "Two-color integer chips, Keep-Change-Flip cards" },
+        { u: "Unit 2", l: "Lesson 10", t: "Add & Subtract Positive and Negative Numbers", d: 4, manip: "Integer chips, number line slider" },
+        { u: "Unit 3", l: "Lesson 11", t: "Understand Multiplication with Negative Integers", d: 3, manip: "Two-color chips, sign-rule desk card" },
+        { u: "Unit 3", l: "Lesson 12", t: "Multiply & Divide with Negative Numbers", d: 4, manip: "Sign-rule card, multiplication chart, calculator" },
+        { u: "Unit 3", l: "Lesson 13", t: "Terminating & Repeating Decimals", d: 4, manip: "Long-division templates, calculators" },
+        { u: "Unit 3", l: "Lesson 14", t: "Four Operations with Negative Numbers", d: 3, manip: "Color-coded PEMDAS cards, number line" },
+        { u: "Unit 4", l: "Lesson 15", t: "Write Equivalent Expressions", d: 4, manip: "Algebra tiles, highlighters for like terms" },
+        { u: "Unit 4", l: "Lesson 16", t: "Understand Reasons for Rewriting Expressions", d: 3, manip: "Algebra tiles, percent discount strips" },
+        { u: "Unit 4", l: "Lesson 17", t: "Understand Multi-Step Equations", d: 4, manip: "Balance scale mat, algebra tiles" },
+        { u: "Unit 4", l: "Lesson 18", t: "Write and Solve Multi-Step Equations", d: 4, manip: "Step-by-step equation mat, algebra tiles" },
+        { u: "Unit 4", l: "Lesson 19", t: "Write and Solve Inequalities", d: 5, manip: "Open/closed dot number line cards, Negative Flip card" },
+        { u: "Unit 5", l: "Lesson 20", t: "Solve Problems Involving Percents", d: 4, manip: "10x10 percent grids, calculators, tip/tax cards" },
+        { u: "Unit 5", l: "Lesson 21", t: "Percent Change and Percent Error", d: 4, manip: "Double number lines, calculators" },
+        { u: "Unit 5", l: "Lesson 22", t: "Understand Random Sampling", d: 3, manip: "Color cubes in opaque bag, sampling mats" },
+        { u: "Unit 5", l: "Lesson 23", t: "Reason About Random Samples", d: 4, manip: "Spinner, tally charts, calculators" },
+        { u: "Unit 5", l: "Lesson 24", t: "Compare Populations", d: 4, manip: "Dot plot strips, box plot templates" },
+        { u: "Unit 6", l: "Lesson 25", t: "Area and Surface Area", d: 5, manip: "3D folding nets, unit square tiles, rulers" },
+        { u: "Unit 6", l: "Lesson 26", t: "Solve Problems Involving Volume", d: 4, manip: "Unit cubes, 3D prism models, formula sheet" },
+        { u: "Unit 6", l: "Lesson 27", t: "Plane Sections of 3D Figures", d: 3, manip: "Play-Doh + plastic knife, 3D geometric solids" },
+        { u: "Unit 6", l: "Lesson 28", t: "Find Unknown Angle Measures", d: 4, manip: "Protractors, patty paper, angle-pair cards" },
+        { u: "Unit 6", l: "Lesson 29", t: "Draw Plane Figures with Given Conditions", d: 5, manip: "Rulers, protractors, straws/pipe cleaners" },
+        { u: "Unit 7", l: "Lesson 30", t: "Understand Probability", d: 3, manip: "Spinners, dice, two-color chips" },
+        { u: "Unit 7", l: "Lesson 31", t: "Experimental Probability", d: 4, manip: "Dice, coins, tally recording mats" },
+        { u: "Unit 7", l: "Lesson 32", t: "Probability Models", d: 4, manip: "Fraction strips, spinners, probability line" },
+        { u:

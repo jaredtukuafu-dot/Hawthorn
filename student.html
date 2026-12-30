@@ -13,13 +13,13 @@
     .btn { padding: 10px 16px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; background: #4c1d95; color: #fff; font-size: 14px; }
     .btn-green { background: #059669; }
     .quiz-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 10px; display: grid; gap: 8px; }
-    .quiz-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .quiz-row input { width: 110px; }
+    .quiz-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .quiz-row input[type="text"], .quiz-row input[type="number"] { width: 160px; }
     .passage-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; font-size: 14px; line-height: 1.55; margin-bottom: 12px; white-space: pre-wrap; }
     .mc-option { font-weight: 500; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; cursor: pointer; }
-    .mc-option input[type="radio"] { width: auto; }
+    .mc-option input[type="radio"], .mc-option input[type="checkbox"] { width: auto; }
   </style>
-  <script src="config.js?v=2"></script>
+  <script src="config.js?v=3"></script>
 </head>
 <body>
   <header id="page-header">Student Progress Check</header>
@@ -27,7 +27,7 @@
     <div id="login-card" class="card">
       <h2 style="margin-top:0;">Student Login</h2>
       <p style="font-size:13px; color:#475569;">Enter your student code/PIN provided by your teacher:</p>
-      <input type="text" id="pin-input" placeholder="e.g., JD-104" style="margin-bottom:10px;" />
+      <input type="text" id="pin-input" placeholder="e.g., SM-105" style="margin-bottom:10px;" />
       <button type="button" id="login-btn" class="btn" onclick="login()">View My Checks</button>
       <p id="login-msg" style="color:#b91c1c; font-size:13px; font-weight:600;"></p>
     </div>
@@ -63,11 +63,36 @@
     let currentQuiz = [];
 
     const GOAL_LABELS = {
+      "1step": "One-Step Equations",
       "2step": "Two-Step Equations",
+      "2step_dist": "Two-Step (Distributive Property)",
+      "multistep_int": "Multi-Step Equations (Integers)",
+      "word_2step": "Two-Step Word Problems",
+      "op_id": "Word Problem: Identify Operation",
+      "add": "Double-Digit Addition",
+      "word_add": "Addition (Word Problems)",
+      "add_3d": "3-Digit Addition (Regrouping)",
       "sub": "Double-Digit Subtraction",
-      "mult": "2-Digit × 1-Digit Multiplication",
-      "ela_comp": "English: Reading Comprehension",
-      "ela_write": "English: Written Expression / Summary"
+      "word_sub": "Subtraction (Word Problems)",
+      "sub_3d": "3-Digit Subtraction (Regrouping)",
+      "mult": "Multiplication",
+      "word_mult": "Multiplication (Word Problems)",
+      "mult_2x1": "2×1 Multiplication",
+      "div_2x1": "2×1 Division",
+      "long_div": "Multi-Digit Long Division",
+      "dec_mult": "Decimal Multiplication",
+      "dec_div": "Decimal Division",
+      "frac": "Fractions (Computation)",
+      "word_frac": "Fractions (Word Problems)",
+      "dec": "Decimals (Computation)",
+      "word_dec": "Decimals (Word Problems)",
+      "ela_comp": "Reading Comprehension",
+      "ela_edit": "Editing & Grammar Errors",
+      "ela_write": "Paragraph Writing",
+      "ela_multi_para": "Multi-Paragraph Essay (2–3)",
+      "ela_fluency": "Reading Fluency (WPM)",
+      "obs_check": "Observation / Tracker Check",
+      "transition": "Transition Portfolio Check"
     };
 
     const ELA_PASSAGES = [
@@ -82,7 +107,33 @@
       }
     ];
 
+    const ELA_EDIT_PASSAGES = [
+      {
+        title: "Editing Practice: The Science Project",
+        text: "yesterday marcus and his partner start working on there volcano model. They mixed baking soda vinegar and red food coloring inside the plastic bottle. The foam spill over the table, and everyone laugh. Marcus forget to write down the steps in his notebook so he had to remembered them later."
+      },
+      {
+        title: "Editing Practice: Saturday Hike",
+        text: "elena walk to the trailhead early in the morning with her dog max. She packed a snack a jacket and two bottle of water. The trail was steep but the view at the top were amazing. When she get home she tell her family about the hawk she saw."
+      }
+    ];
+
     function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function parseMathAnswer(raw) {
+      const s = (raw || "").trim().replace(/[$,]/g, "");
+      if (!s) return NaN;
+      const mixed = s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+      if (mixed && Number(mixed[3]) !== 0) {
+        const sign = Number(mixed[1]) < 0 ? -1 : 1;
+        return Number(mixed[1]) + sign * (Number(mixed[2]) / Number(mixed[3]));
+      }
+      const frac = s.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+      if (frac && Number(frac[2]) !== 0) {
+        return Number(frac[1]) / Number(frac[2]);
+      }
+      return Number(s);
+    }
 
     async function login() {
       const pin = document.getElementById("pin-input").value.trim();
@@ -92,12 +143,22 @@
       try {
         const res = await fetch(`${API_URL}?action=login&pin=${encodeURIComponent(pin)}`);
         const data = await res.json();
-        if (!data.ok) { msg.textContent = data.error || "PIN not found."; return; }
+        if (!data.ok) {
+          msg.textContent = data.error || "PIN not found.";
+          return;
+        }
 
-        studentInfo = data;
+        const studentName = data.name || data.studentName || (data.student && data.student.name) || "Student";
+        studentInfo = {
+          ...data,
+          pin: data.pin || pin,
+          name: studentName,
+          pending: Array.isArray(data.pending) ? data.pending : []
+        };
+
         document.getElementById("login-card").style.display = "none";
         document.getElementById("portal-area").style.display = "block";
-        document.getElementById("welcome-title").textContent = `Hi, ${data.name}`;
+        document.getElementById("welcome-title").textContent = `Hi, ${studentName}`;
         renderPending();
       } catch (err) {
         msg.textContent = "Could not reach the server. Check your connection and try again.";
@@ -120,6 +181,91 @@
       `).join("");
     }
 
+    function buildMathQuestion(goalType) {
+      const names = ["Maya", "Liam", "Sofia", "Jordan", "Noah", "Elena"];
+      const name = names[rand(0, names.length - 1)];
+
+      if (goalType === "op_id") {
+        const opList = ["Addition (+)", "Subtraction (−)", "Multiplication (×)", "Division (÷)"];
+        const ops = [
+          { op: "Addition (+)", text: `${name} read ${rand(15, 45)} pages on Monday and ${rand(12, 35)} pages on Tuesday. How many pages altogether?` },
+          { op: "Subtraction (−)", text: `The library had ${rand(60, 120)} books. After ${rand(15, 40)} were checked out, how many were left?` },
+          { op: "Multiplication (×)", text: `There are ${rand(4, 9)} rows with ${rand(6, 12)} chairs in each row. How many chairs in total?` },
+          { op: "Division (÷)", text: `${name} has ${rand(4, 8) * rand(5, 10)} stickers to share equally among ${rand(4, 8)} friends. How many does each friend get?` }
+        ];
+        const p = ops[rand(0, ops.length - 1)];
+        return { type: "op_mc", prompt: p.text, options: opList, answer: opList.indexOf(p.op) };
+      }
+      if (goalType === "1step") {
+        const x = rand(2, 15), b = rand(3, 18);
+        return rand(0, 1) === 0
+          ? { type: "math", prompt: `Solve for x: x + ${b} = ${x + b}`, answer: x }
+          : { type: "math", prompt: `Solve for x: x − ${b} = ${x - b}`, answer: x };
+      }
+      if (goalType === "2step_dist") {
+        const a = rand(2, 6), x = rand(2, 10), b = rand(1, 8);
+        return { type: "math", prompt: `Solve for x: ${a}(x + ${b}) = ${a * (x + b)}`, answer: x };
+      }
+      if (goalType === "multistep_int") {
+        const a = rand(3, 7), c = rand(1, 2), x = rand(-6, 8), b = rand(-10, 10);
+        const rhs = a * x + b - c * x;
+        return { type: "math", prompt: `Solve for x: ${a}x ${b >= 0 ? "+" : "−"} ${Math.abs(b)} = ${c}x ${rhs >= 0 ? "+" : "−"} ${Math.abs(rhs)}`, answer: x };
+      }
+      if (goalType === "word_2step") {
+        const a = rand(2, 6), x = rand(2, 12), b = rand(5, 20), total = a * x + b;
+        return { type: "math", prompt: `${name} bought ${a} notebooks at the same price each and a binder for $${b}. Total cost was $${total}. How much was each notebook?`, answer: x };
+      }
+      if (goalType === "long_div") {
+        const b = rand(12, 29), q = rand(11, 35);
+        return { type: "math", prompt: `${b * q} ÷ ${b} =`, answer: q };
+      }
+      if (goalType === "div_2x1") {
+        const b = rand(2, 9), q = rand(4, 15);
+        return { type: "math", prompt: `${b * q} ÷ ${b} =`, answer: q };
+      }
+      if (goalType === "dec_mult") {
+        const a = Number((rand(11, 95) / 10).toFixed(1));
+        const b = Number((rand(11, 49) / 10).toFixed(1));
+        return { type: "math", prompt: `${a.toFixed(1)} × ${b.toFixed(1)} =`, answer: Number((a * b).toFixed(2)) };
+      }
+      if (goalType === "dec_div") {
+        const b = Number((rand(12, 25) / 10).toFixed(1));
+        const q = Number((rand(12, 35) / 10).toFixed(1));
+        return { type: "math", prompt: `${(b * q).toFixed(2)} ÷ ${b.toFixed(1)} =`, answer: q };
+      }
+      if (goalType === "word_frac" || goalType === "frac") {
+        const d = [4, 5, 6, 8][rand(0, 3)], a = rand(1, d - 2), b = rand(1, d - a);
+        return { type: "math", prompt: `${a}/${d} + ${b}/${d} = (fraction or decimal)`, answer: (a + b) / d };
+      }
+      if (goalType === "word_dec" || goalType === "dec") {
+        const a = Number((rand(2, 18) + rand(1, 99) / 100).toFixed(2));
+        const b = Number((rand(1, 10) + rand(1, 99) / 100).toFixed(2));
+        return { type: "math", prompt: `${a.toFixed(2)} + ${b.toFixed(2)} =`, answer: Number((a + b).toFixed(2)) };
+      }
+      if (goalType === "add_3d") {
+        const a = rand(150, 699), b = rand(150, 499);
+        return { type: "math", prompt: `${a} + ${b} =`, answer: a + b };
+      }
+      if (goalType === "sub_3d") {
+        const b = rand(120, 450), a = b + rand(125, 450);
+        return { type: "math", prompt: `${a} − ${b} =`, answer: a - b };
+      }
+      if (goalType === "add" || goalType === "word_add") {
+        const a = rand(15, 65), b = rand(12, 55);
+        return { type: "math", prompt: `${a} + ${b} =`, answer: a + b };
+      }
+      if (goalType === "sub" || goalType === "word_sub") {
+        const b = rand(12, 48), a = b + rand(15, 45);
+        return { type: "math", prompt: `${a} − ${b} =`, answer: a - b };
+      }
+      if (goalType === "2step") {
+        const a = rand(2, 9), x = rand(1, 12), b = rand(1, 15);
+        return { type: "math", prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x };
+      }
+      const a = rand(12, 89), b = rand(2, 9);
+      return { type: "math", prompt: `${a} × ${b} =`, answer: a * b };
+    }
+
     function startCheck(id, goalType) {
       activeAssignment = { id, goalType };
       const titleEl = document.getElementById("quiz-title");
@@ -129,12 +275,7 @@
 
       if (goalType === "ela_comp") {
         const p = ELA_PASSAGES[0];
-        currentQuiz = p.questions.map(item => ({
-          type: "mc",
-          q: item.q,
-          options: item.options,
-          answer: item.answer
-        }));
+        currentQuiz = p.questions.map(item => ({ type: "mc", q: item.q, options: item.options, answer: item.answer }));
         areaEl.innerHTML = `
           <div class="passage-box"><strong>${p.title}</strong>\n\n${p.text}</div>
           ${p.questions.map((item, i) => `
@@ -153,39 +294,68 @@
         return;
       }
 
-      if (goalType === "ela_write") {
-        currentQuiz = [{ type: "ela_write" }];
+      if (goalType === "ela_edit") {
+        const ep = ELA_EDIT_PASSAGES[rand(0, ELA_EDIT_PASSAGES.length - 1)];
+        currentQuiz = [{ type: "ela_edit", title: ep.title, original: ep.text }];
         areaEl.innerHTML = `
-          <div class="passage-box"><strong>Writing Prompt:</strong> Write a 3–4 sentence paragraph explaining a challenge you solved or a goal you are working toward. Include a clear topic sentence, one supporting detail, and a conclusion.</div>
-          <textarea id="ela-response" rows="6" placeholder="Type your paragraph here..."></textarea>
+          <div class="passage-box"><strong>${ep.title}</strong>\n\n${ep.text}</div>
+          <p style="font-size:13px; color:#475569; margin:6px 0;">Rewrite the passage below with all spelling, punctuation, capitalization, and grammar errors fixed:</p>
+          <textarea id="ela-response" rows="6" placeholder="Type your corrected passage here..."></textarea>
+          <button type="button" class="btn btn-green" style="margin-top:10px;" onclick="submitCheck()">Submit Corrections</button>`;
+        return;
+      }
+
+      if (goalType === "ela_write" || goalType === "ela_multi_para") {
+        currentQuiz = [{ type: "ela_write" }];
+        const promptMsg = goalType === "ela_multi_para"
+          ? "Write 2–3 organized paragraphs (at least 4 sentences per paragraph) explaining a challenge you solved or a goal you are working toward."
+          : "Write a 3–4 sentence paragraph explaining a challenge you solved or a goal you are working toward. Include a clear topic sentence, one supporting detail, and a conclusion.";
+        areaEl.innerHTML = `
+          <div class="passage-box"><strong>Writing Prompt:</strong> ${promptMsg}</div>
+          <textarea id="ela-response" rows="7" placeholder="Type your response here..."></textarea>
           <p style="font-size:12px; color:#64748b; margin-top:8px;">Your teacher will review and score your writing using the rubric.</p>
           <button type="button" class="btn btn-green" style="margin-top:10px;" onclick="submitCheck()">Submit Writing</button>`;
         return;
       }
 
+      if (goalType === "ela_fluency" || goalType === "obs_check" || goalType === "transition") {
+        currentQuiz = [{ type: "ela_write" }];
+        areaEl.innerHTML = `
+          <div class="passage-box"><strong>Check-In:</strong> Enter your notes, reflection, or portfolio update below for your teacher to review.</div>
+          <textarea id="ela-response" rows="5" placeholder="Type your response here..."></textarea>
+          <button type="button" class="btn btn-green" style="margin-top:10px;" onclick="submitCheck()">Submit</button>`;
+        return;
+      }
+
       currentQuiz = [];
       for (let i = 0; i < 5; i++) {
-        if (goalType === "2step") {
-          const a = rand(2, 9), x = rand(1, 12), b = rand(1, 15);
-          currentQuiz.push({ type: "math", prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x });
-        } else if (goalType === "sub") {
-          const b = rand(12, 48), a = b + rand(15, 45);
-          currentQuiz.push({ type: "math", prompt: `${a} − ${b} =`, answer: a - b });
-        } else {
-          const a = rand(12, 89), b = rand(2, 9);
-          currentQuiz.push({ type: "math", prompt: `${a} × ${b} =`, answer: a * b });
-        }
+        currentQuiz.push(buildMathQuestion(goalType));
       }
+
       areaEl.innerHTML =
-        currentQuiz.map((q, i) => `
-          <div class="quiz-item">
-            <div class="quiz-row">
-              <strong>#${i + 1}. ${q.prompt}</strong>
-              <input type="number" id="ans-${i}" placeholder="Answer" />
-            </div>
-            <textarea id="work-${i}" rows="2" placeholder="Show your work / type your steps here..."></textarea>
-          </div>
-        `).join("") +
+        currentQuiz.map((q, i) => {
+          if (q.type === "op_mc") {
+            return `
+              <div class="quiz-item">
+                <strong>#${i + 1}. ${q.prompt}</strong>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                  ${q.options.map((opt, j) => `
+                    <label class="mc-option">
+                      <input type="radio" name="mc-${i}" value="${j}" /> ${opt}
+                    </label>
+                  `).join("")}
+                </div>
+              </div>`;
+          }
+          return `
+            <div class="quiz-item">
+              <div class="quiz-row">
+                <strong>#${i + 1}. ${q.prompt}</strong>
+                <input type="text" id="ans-${i}" placeholder="Answer (e.g. 3/4 or 12.5)" />
+              </div>
+              <textarea id="work-${i}" rows="2" placeholder="Show your work / type your steps here..."></textarea>
+            </div>`;
+        }).join("") +
         `<button type="button" class="btn btn-green" style="margin-top:14px;" onclick="submitCheck()">Submit Check</button>`;
     }
 
@@ -194,8 +364,9 @@
       let pct = 0;
       let workSummary = "";
       let confirmMsg = "";
+      const kind = currentQuiz[0]?.type;
 
-      if (currentQuiz[0]?.type === "mc") {
+      if (kind === "mc" || kind === "op_mc") {
         let correct = 0;
         const lines = [];
         currentQuiz.forEach((q, i) => {
@@ -204,29 +375,30 @@
           const isRight = pickedIdx === q.answer;
           if (isRight) correct++;
           const pickedLabel = pickedIdx >= 0 ? q.options[pickedIdx] : "(blank)";
-          lines.push(`#${i + 1}. ${q.q}\nAnswer: ${pickedLabel} (${isRight ? "Correct" : "Incorrect"})`);
+          lines.push(`#${i + 1}. ${q.q || q.prompt}\nAnswer: ${pickedLabel} (${isRight ? "Correct" : "Incorrect"})`);
         });
         pct = Math.round((correct / currentQuiz.length) * 100);
         scoreText = `${correct}/${currentQuiz.length} (${pct}%)`;
         workSummary = lines.join("\n\n");
         confirmMsg = `<p><strong>Submitted!</strong> Your score (${correct}/${currentQuiz.length}) has been sent to your teacher.</p>`;
-      } else if (currentQuiz[0]?.type === "ela_write") {
+      } else if (kind === "ela_write" || kind === "ela_edit") {
         const text = (document.getElementById("ela-response")?.value || "").trim();
         if (!text) {
-          alert("Please write your paragraph before submitting.");
+          alert("Please enter your response before submitting.");
           return;
         }
         scoreText = "Pending Review";
         pct = 0;
         workSummary = text;
-        confirmMsg = `<p><strong>Submitted!</strong> Your paragraph has been sent to your teacher for review.</p>`;
+        confirmMsg = `<p><strong>Submitted!</strong> Your work has been sent to your teacher for review.</p>`;
       } else {
         let correct = 0;
         const lines = [];
         currentQuiz.forEach((q, i) => {
           const rawAns = document.getElementById("ans-" + i).value;
+          const val = parseMathAnswer(rawAns);
           const work = (document.getElementById("work-" + i).value || "").trim();
-          if (Number(rawAns) === q.answer) correct++;
+          if (!Number.isNaN(val) && Math.abs(val - q.answer) < 0.001) correct++;
           lines.push(`#${i + 1}. ${q.prompt}\nWork: ${work || "(none)"}\nAnswer: ${rawAns || "(blank)"}`);
         });
         pct = Math.round((correct / currentQuiz.length) * 100);
@@ -237,6 +409,8 @@
 
       await fetch(API_URL, {
         method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           action: "submit",
           assignmentId: activeAssignment.id,

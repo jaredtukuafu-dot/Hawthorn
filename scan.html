@@ -29,7 +29,7 @@
     .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
     .quiz-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .quiz-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .quiz-item input[type="number"] { width: 110px; }
+    .quiz-item input[type="number"], .quiz-item input[type="text"] { width: 160px; }
     .work-input { font-size: 13px; resize: vertical; background: #fff; }
     .passage-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; font-size: 14px; line-height: 1.55; margin-bottom: 12px; white-space: pre-wrap; }
     .rubric-box { background: #f5f3ff; border: 1px solid #c4b5fd; border-radius: 8px; padding: 12px; font-size: 13px; margin-bottom: 12px; }
@@ -38,7 +38,7 @@
     .grade-result .miss { color: #991b1b; }
     .grade-result .hit { color: #166534; }
     .mc-option { font-weight: 500; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; cursor: pointer; }
-    .mc-option input[type="radio"] { width: auto; }
+    .mc-option input[type="radio"], .mc-option input[type="checkbox"] { width: auto; }
     .upload-box { border: 2px dashed #94a3b8; border-radius: 10px; padding: 18px; text-align: center; background: #f8fafc; cursor: pointer; display: block; }
     #preview-img { max-width: 100%; max-height: 260px; margin-top: 12px; border-radius: 8px; display: none; border: 1px solid #cbd5e1; }
     .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
@@ -68,7 +68,7 @@
       .card h2 { display: none; }
       .quiz-item { background: #fff; border: 1px solid #999; page-break-inside: avoid; }
       .work-input { border: none; border-bottom: 1px solid #999; min-height: 70px; resize: none; }
-      .quiz-item input[type="number"] { border: none; border-bottom: 1px solid #000; width: 120px; }
+      .quiz-item input[type="number"], .quiz-item input[type="text"] { border: none; border-bottom: 1px solid #000; width: 140px; }
       #print-header { display: block !important; margin-bottom: 16px; border-bottom: 2px solid #000; padding-bottom: 8px; font-size: 14px; }
     }
   </style>
@@ -115,11 +115,32 @@
           <div>
             <label for="on-goal">IEP Goal Type</label>
             <select id="on-goal" onchange="onGoalSelectChange()">
+              <option value="1step">One-Step Equations</option>
               <option value="2step">Two-Step Equations</option>
-              <option value="sub">Double-Digit Subtraction</option>
-              <option value="mult">2-Digit × 1-Digit Multiplication</option>
-              <option value="ela_comp">English: Reading Comprehension</option>
-              <option value="ela_write">English: Written Expression / Summary</option>
+              <option value="2step_dist">Two-Step (Distributive Property)</option>
+              <option value="multistep_int">Multi-Step Equations (Integers)</option>
+              <option value="word_2step">Two-Step Word Problems</option>
+              <option value="op_id">Word Problem: Identify Operation</option>
+              <option value="add">Addition</option>
+              <option value="word_add">Addition (Word Problems)</option>
+              <option value="sub">Subtraction</option>
+              <option value="word_sub">Subtraction (Word Problems)</option>
+              <option value="mult">Multiplication</option>
+              <option value="word_mult">Multiplication (Word Problems)</option>
+              <option value="long_div">Multi-Digit Long Division</option>
+              <option value="dec_mult">Decimal Multiplication</option>
+              <option value="dec_div">Decimal Division</option>
+              <option value="frac">Fractions (Computation)</option>
+              <option value="word_frac">Fractions (Word Problems)</option>
+              <option value="dec">Decimals (Computation)</option>
+              <option value="word_dec">Decimals (Word Problems)</option>
+              <option value="ela_comp">Reading Comprehension</option>
+              <option value="ela_edit">Editing &amp; Grammar Errors</option>
+              <option value="ela_write">Paragraph Writing</option>
+              <option value="ela_multi_para">Multi-Paragraph Essay (2–3)</option>
+              <option value="ela_fluency">Reading Fluency (WPM)</option>
+              <option value="obs_check">Observation / Tracker Check</option>
+              <option value="transition">Transition Portfolio Check</option>
             </select>
           </div>
         </div>
@@ -268,11 +289,37 @@
     }
 
     const GOAL_LABELS = {
+      "1step": "One-Step Equations",
       "2step": "Two-Step Equations",
+      "2step_dist": "Two-Step (Distributive Property)",
+      "multistep_int": "Multi-Step Equations (Integers)",
+      "word_2step": "Two-Step Word Problems",
+      "op_id": "Word Problem: Identify Operation",
+      "add": "Double-Digit Addition",
+      "word_add": "Addition (Word Problems)",
+      "add_3d": "3-Digit Addition (Regrouping)",
       "sub": "Double-Digit Subtraction",
-      "mult": "2-Digit × 1-Digit Multiplication",
-      "ela_comp": "English: Reading Comprehension",
-      "ela_write": "English: Written Expression / Summary"
+      "word_sub": "Subtraction (Word Problems)",
+      "sub_3d": "3-Digit Subtraction (Regrouping)",
+      "mult": "Multiplication",
+      "word_mult": "Multiplication (Word Problems)",
+      "mult_2x1": "2×1 Multiplication",
+      "div_2x1": "2×1 Division",
+      "long_div": "Multi-Digit Long Division",
+      "dec_mult": "Decimal Multiplication",
+      "dec_div": "Decimal Division",
+      "frac": "Fractions (Computation)",
+      "word_frac": "Fractions (Word Problems)",
+      "dec": "Decimals (Computation)",
+      "word_dec": "Decimals (Word Problems)",
+      "ela_comp": "Reading Comprehension",
+      "ela_edit": "Editing & Grammar Errors",
+      "ela_write": "Paragraph Writing",
+      "ela_multi_para": "Multi-Paragraph Essay (2–3)",
+      "ela_fluency": "Reading Fluency (WPM)",
+      "obs_check": "Observation / Tracker Check",
+      "transition": "Transition Portfolio Check",
+      "custom": "Custom IEP Goal"
     };
 
     const ELA_PASSAGES = [
@@ -322,16 +369,45 @@
       }
     ];
 
+    const ELA_EDIT_PASSAGES = [
+      {
+        title: "Editing Practice: The Science Project",
+        text: "yesterday marcus and his partner start working on there volcano model. They mixed baking soda vinegar and red food coloring inside the plastic bottle. The foam spill over the table, and everyone laugh. Marcus forget to write down the steps in his notebook so he had to remembered them later.",
+        errors: [
+          "Capitalize 'Yesterday' and 'Marcus'",
+          "Change 'start' to 'started' (past tense)",
+          "Change 'there' to 'their'",
+          "Add commas in 'baking soda, vinegar, and red food coloring'",
+          "Change 'spill' to 'spilled' and 'laugh' to 'laughed'",
+          "Change 'forget' to 'forgot' and 'remembered' to 'remember'"
+        ]
+      },
+      {
+        title: "Editing Practice: Saturday Hike",
+        text: "elena walk to the trailhead early in the morning with her dog max. She packed a snack a jacket and two bottle of water. The trail was steep but the view at the top were amazing. When she get home she tell her family about the hawk she saw.",
+        errors: [
+          "Capitalize 'Elena' and 'Max'",
+          "Change 'walk' to 'walked'",
+          "Add commas in 'a snack, a jacket, and two bottles'",
+          "Change 'bottle' to 'bottles'",
+          "Change 'were' to 'was' (subject-verb agreement)",
+          "Change 'get' to 'got' and 'tell' to 'told'"
+        ]
+      }
+    ];
+
     const ELA_WRITING_PROMPTS = [
-      "Write a paragraph explaining a challenge you solved or a goal you are working toward. Include a clear topic sentence, supporting details, and a conclusion.",
-      "Write a paragraph about a place in your school or community that matters to you. Explain why it is important using specific details.",
-      "Write a paragraph describing a skill you would like to improve this year and two steps you can take to practice it.",
-      "Write a paragraph summarizing a story, movie, or lesson you remember well. Stick to the main events and include a clear closing sentence."
+      "Write a response explaining a challenge you solved or a goal you are working toward. Include a clear topic sentence, supporting details, and a conclusion.",
+      "Write a response about a place in your school or community that matters to you. Explain why it is important using specific details.",
+      "Write a response describing a skill you would like to improve this year and two steps you can take to practice it.",
+      "Write a response summarizing a story, movie, or lesson you remember well. Stick to the main events and include a clear closing sentence."
     ];
 
     let currentQuiz = [];
     let currentRubric = [];
+    let currentSpec = null;
     let lastPassageIdx = -1;
+    let lastEditIdx = -1;
     let lastPromptIdx = -1;
 
     function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
@@ -365,18 +441,134 @@
       catch { return []; }
     }
 
+    function escapeAttr(str) {
+      return (str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
     function matchGoalToCheckType(goalText) {
       const g = (goalText || "").toLowerCase();
-      if (/(two-step|two step|equation|solve for x|algebra|variable)/i.test(g)) return "2step";
-      if (/(subtract|difference|minus|borrowing|regroup)/i.test(g)) return "sub";
-      if (/(multipl|product|times table|factor|division|divide)/i.test(g)) return "mult";
-      if (/(write|paragraph|essay|sentence|summary|written expression|compose)/i.test(g)) return "ela_write";
-      if (/(read|comprehen|main idea|inference|passage|vocabulary|decode)/i.test(g)) return "ela_comp";
+      const isWord = /(word problem|story problem|real[- ]world|real life|contextual)/i.test(g);
+
+      // ELA
+      if (/(fluency|words per minute|wpm)/i.test(g)) return "ela_fluency";
+      if (/(identify|error|omission|punctuation|syntax|awkward sentence|not written by the student)/i.test(g)) return "ela_edit";
+      if (/(two to three|2-3|2–3)\s+.*paragraph/i.test(g)) return "ela_multi_para";
+      if (/(paragraph|essay|written expression|topic sentence|concluding sentence|compose)/i.test(g)) return "ela_write";
+      if (/(comprehen|passage|text-dependent|open-ended|inferential|central idea|main idea)/i.test(g)) return "ela_comp";
+
+      // Non-worksheet / tracking goals
+      if (/(transition|career|college degree|vocational|portfolio)/i.test(g)) return "transition";
+      if (/(self-monitor|sustain attention|initiate the task|daily tracker|compensatory|fluency strategies|cohesive devices|speech)/i.test(g)) return "obs_check";
+
+      // Math — Operation ID & Word Problems
+      if (/(identify|determine)\s+(?:the\s+)?(?:necessary\s+)?operation/i.test(g)) return "op_id";
+      if (/(2-step|two-step|two step).*?(real[- ]world|word problem)/i.test(g)) return "word_2step";
+
+      // Math — Equations
+      if (/(distributive)/i.test(g)) return "2step_dist";
+      if (/(multi-step|multi step).*?(integer|equation)/i.test(g)) return "multistep_int";
+      if (/(one-step|one step|1-step)/i.test(g)) return "1step";
+      if (/(two-step|two step|2-step|equation|solve for x|algebra|variable)/i.test(g)) {
+        return isWord ? "word_2step" : "2step";
+      }
+
+      // Math — Fractions & Decimals
+      if (/(fraction|numerator|denominator|mixed number|equivalent fraction)/i.test(g)) {
+        return isWord ? "word_frac" : "frac";
+      }
+      if (/decimal/i.test(g) && /divid|division/i.test(g)) return "dec_div";
+      if (/decimal/i.test(g) && /multipl/i.test(g)) return "dec_mult";
+      if (/(decimal|tenths|hundredths|money|dollar|cents|place value)/i.test(g)) {
+        return isWord ? "word_dec" : "dec";
+      }
+
+      // Math — Whole Numbers
+      if (/(long[- ]division|multi-digit division|2-digit by 3-digit)/i.test(g)) return "long_div";
+      if (/2x1.*divid|2x1.*division/i.test(g)) return "div_2x1";
+      if (/2x1.*multipl/i.test(g)) return "mult_2x1";
+      if (/(multipl|product|times table|factor|division|divide)/i.test(g)) {
+        return isWord ? "word_mult" : "mult";
+      }
+      if (/3-digit.*subtract|subtraction with regroup/i.test(g)) return "sub_3d";
+      if (/3-digit.*add|addition with regroup/i.test(g)) return "add_3d";
+      if (/(subtract|difference|minus|borrowing|regroup)/i.test(g)) {
+        return isWord ? "word_sub" : "sub";
+      }
+      if (/(add|addition|sum\b|plus)/i.test(g)) {
+        return isWord ? "word_add" : "add";
+      }
+
       return "custom";
     }
 
-    function escapeAttr(str) {
-      return (str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    function parseGoalSpec(goalText) {
+      const raw = (goalText || "").trim();
+      const g = raw.toLowerCase();
+
+      // 1. Problem / item count
+      let count = 5;
+      const countMatch =
+        g.match(/given\s+(\d{1,2})(?:\s*[-–to]+\s*\d{1,2})?\s+(?:[a-z0-9×x\- ]*?)?(?:problem|equation|question|item|word problem|trial)/i) ||
+        g.match(/answer\s+(\d{1,2})(?:\s*[-–to]+\s*\d{1,2})?\s+(?:open-ended|comprehension|text-dependent)?\s*question/i) ||
+        g.match(/(\d{1,2})\s+(?:or more\s+)?(?:two-step|one-step|multi-step|2x1|2x2|3x2|3-digit|word)?\s*(?:problem|equation|question)/i);
+      if (countMatch && Number(countMatch[1]) >= 1 && Number(countMatch[1]) <= 30) {
+        count = Number(countMatch[1]);
+      }
+
+      // 2. Accuracy target
+      const accMatch = g.match(/(\d{2,3})\s*%/);
+      const targetPct = accMatch ? Number(accMatch[1]) : 80;
+
+      // 3. Writing structure
+      let minParagraphs = 1;
+      if (/(two to three|2-3|2–3)\s+.*paragraph/i.test(g)) minParagraphs = 2;
+      else if (/(\d)\s+.*paragraph/i.test(g)) minParagraphs = Number(g.match(/(\d)\s+.*paragraph/i)[1]);
+
+      let minSentences = 3;
+      const sentMatch = g.match(/(?:minimum of\s+)?(\d)\s*(?:[-–to]+\s*\d)?\s*sentence/i);
+      if (sentMatch) minSentences = Number(sentMatch[1]);
+
+      // 4. Math specs
+      const hasDecimals = /decimal/i.test(g);
+      const hasIntegers = /integer|negative/i.test(g);
+      const hasDistributive = /distributive/i.test(g);
+      const isWordProblem = /(word problem|story problem|real[- ]world|real life|contextual)/i.test(g);
+      const isOpId = /(identify|determine)\s+(?:the\s+)?(?:necessary\s+)?operation/i.test(g);
+      const digitPair = g.match(/(\d)\s*[x×]\s*(\d)/);
+      const digits = digitPair
+        ? { a: Number(digitPair[1]), b: Number(digitPair[2]) }
+        : /3-digit/.test(g) ? { a: 3, b: 3 } : { a: 2, b: 1 };
+
+      // 5. Fluency WPM
+      const wpmMatch = g.match(/(\d{2,3})\s*(?:words per minute|wpm)/i);
+      const targetWpm = wpmMatch ? Number(wpmMatch[1]) : 135;
+
+      return {
+        raw,
+        checkType: matchGoalToCheckType(raw),
+        count,
+        targetPct,
+        minParagraphs,
+        minSentences,
+        hasDecimals,
+        hasIntegers,
+        hasDistributive,
+        isWordProblem,
+        isOpId,
+        digits,
+        targetWpm
+      };
+    }
+
+    function distillGoalTitle(goalText, checkType) {
+      if (GOAL_LABELS[checkType] && checkType !== "custom") {
+        return GOAL_LABELS[checkType];
+      }
+      const cleaned = (goalText || "")
+        .replace(/^(by\s+(?:the\s+)?(?:next\s+annual\s+review|[a-z]+\s+\d{4})[,\s]*|before\s+(?:his|her|their|the)\s+next\s+annual\s+review[,\s]*|when\s+given\s+[^,]+,\s*|given\s+[^,]+,\s*)/i, "")
+        .trim();
+      const words = cleaned.split(/\s+/).slice(0, 6).join(" ");
+      return words ? (words + (cleaned.split(/\s+/).length > 6 ? "…" : "")) : "Custom IEP Goal";
     }
 
     function updateGoalDropdownForStudent(studentName) {
@@ -390,31 +582,53 @@
       const studentGoals = rawGoals
         .map(g => {
           const text = typeof g === "string" ? g : (g.text || "");
-          const checkType = (typeof g === "object" && g.checkType && g.checkType !== "custom")
+          const detectedType = matchGoalToCheckType(text);
+          const baseType = (typeof g === "object" && g.checkType && g.checkType !== "custom")
             ? g.checkType
-            : matchGoalToCheckType(text);
-          return { text: text.trim(), checkType };
+            : detectedType;
+          const checkType = (detectedType !== "custom") ? detectedType : baseType;
+          const shortTitle = distillGoalTitle(text, checkType);
+          return { text: text.trim(), checkType, shortTitle };
         })
         .filter(g => g.text);
 
       let html = "";
       if (studentGoals.length) {
         html += `<optgroup label="IEP Goals for ${escapeAttr(studentName)}">`;
-        studentGoals.forEach(g => {
-          const typeVal = g.checkType !== "custom" ? g.checkType : "2step";
-          const typeTag = g.checkType !== "custom" ? `[${GOAL_LABELS[g.checkType] || g.checkType}] ` : "[Custom Goal] ";
-          const shortText = g.text.length > 75 ? g.text.slice(0, 75) + "…" : g.text;
-          html += `<option value="${typeVal}" data-goal-text="${escapeAttr(g.text)}">${typeTag}${escapeAttr(shortText)}</option>`;
+        studentGoals.forEach((g, idx) => {
+          const typeVal = g.checkType !== "custom" ? g.checkType : "obs_check";
+          html += `<option value="${typeVal}" data-goal-text="${escapeAttr(g.text)}" data-goal-label="${escapeAttr(g.shortTitle)}" title="${escapeAttr(g.text)}">${idx + 1}. ${escapeAttr(g.shortTitle)}</option>`;
         });
         html += `</optgroup>`;
       }
 
       html += `<optgroup label="General Check Types">
+        <option value="1step">One-Step Equations</option>
         <option value="2step">Two-Step Equations</option>
-        <option value="sub">Double-Digit Subtraction</option>
-        <option value="mult">2-Digit × 1-Digit Multiplication</option>
-        <option value="ela_comp">English: Reading Comprehension</option>
-        <option value="ela_write">English: Written Expression / Summary</option>
+        <option value="2step_dist">Two-Step (Distributive Property)</option>
+        <option value="multistep_int">Multi-Step Equations (Integers)</option>
+        <option value="word_2step">Two-Step Word Problems</option>
+        <option value="op_id">Word Problem: Identify Operation</option>
+        <option value="add">Addition</option>
+        <option value="word_add">Addition (Word Problems)</option>
+        <option value="sub">Subtraction</option>
+        <option value="word_sub">Subtraction (Word Problems)</option>
+        <option value="mult">Multiplication</option>
+        <option value="word_mult">Multiplication (Word Problems)</option>
+        <option value="long_div">Multi-Digit Long Division</option>
+        <option value="dec_mult">Decimal Multiplication</option>
+        <option value="dec_div">Decimal Division</option>
+        <option value="frac">Fractions (Computation)</option>
+        <option value="word_frac">Fractions (Word Problems)</option>
+        <option value="dec">Decimals (Computation)</option>
+        <option value="word_dec">Decimals (Word Problems)</option>
+        <option value="ela_comp">Reading Comprehension</option>
+        <option value="ela_edit">Editing &amp; Grammar Errors</option>
+        <option value="ela_write">Paragraph Writing</option>
+        <option value="ela_multi_para">Multi-Paragraph Essay (2–3)</option>
+        <option value="ela_fluency">Reading Fluency (WPM)</option>
+        <option value="obs_check">Observation / Tracker Check</option>
+        <option value="transition">Transition Portfolio Check</option>
       </optgroup>`;
 
       goalSelect.innerHTML = html;
@@ -428,8 +642,8 @@
       if (!sel || !phGoal) return;
       const opt = sel.options[sel.selectedIndex];
       const goalType = sel.value;
-      phGoal.value = (opt && opt.dataset.goalText)
-        ? (GOAL_LABELS[goalType] || goalType)
+      phGoal.value = (opt && opt.dataset.goalLabel)
+        ? opt.dataset.goalLabel
         : (GOAL_LABELS[goalType] || goalType);
     }
 
@@ -542,41 +756,162 @@
         : "";
     }
 
-    function getProblemCountFromGoal(studentName, goalType) {
-      const goalText = getMatchingGoalText(studentName, goalType);
-      if (!goalText) return 5;
+    function randomByDigits(numDigits, allowDecimal) {
+      const min = Math.pow(10, Math.max(0, numDigits - 1));
+      const max = Math.pow(10, numDigits) - 1;
+      const val = rand(min, max);
+      return allowDecimal ? Number((val / 10).toFixed(1)) : val;
+    }
 
-      const patterns = [
-        /given\s+(\d{1,2})\s+(?:or more\s+)?[a-z0-9\- ]*?(?:problem|equation|question|item|trial|word problem|sentence)/i,
-        /answer\s+(\d{1,2})\s+(?:comprehension\s+)?question/i,
-        /(\d{1,2})\s+(?:or more\s+)?(?:two-step|multi-digit|double-digit|word|math)?\s*(?:problem|equation|question)/i
-      ];
+    function generateMathProblemFromSpec(spec, overrideType) {
+      const names = ["Maya", "Liam", "Sofia", "Jordan", "Noah", "Elena", "Marcus", "Chloe"];
+      const name = names[rand(0, names.length - 1)];
+      const t = overrideType || spec.checkType;
 
-      for (const rx of patterns) {
-        const m = goalText.match(rx);
-        if (m && Number(m[1]) >= 1 && Number(m[1]) <= 30) {
-          return Number(m[1]);
-        }
+      // Operation ID (multiple choice)
+      if (t === "op_id" || spec.isOpId) {
+        const opList = ["Addition (+)", "Subtraction (−)", "Multiplication (×)", "Division (÷)"];
+        const ops = [
+          { op: "Addition (+)", text: `${name} read ${rand(15, 45)} pages on Monday and ${rand(12, 35)} pages on Tuesday. How many pages did ${name} read altogether?` },
+          { op: "Subtraction (−)", text: `The library had ${rand(60, 120)} books on a cart. After ${rand(15, 40)} were checked out, how many books were left?` },
+          { op: "Multiplication (×)", text: `There are ${rand(4, 9)} rows of chairs with ${rand(6, 12)} chairs in each row. How many chairs are there in total?` },
+          { op: "Division (÷)", text: `${name} has ${rand(4, 8) * rand(5, 10)} stickers to share equally among ${rand(4, 8)} friends. How many stickers does each friend get?` }
+        ];
+        const picked = ops[rand(0, ops.length - 1)];
+        return { type: "op_mc", prompt: picked.text, options: opList, answer: opList.indexOf(picked.op) };
       }
-      return 5;
+
+      // Equations
+      if (t === "1step") {
+        const x = rand(2, 15), b = rand(3, 18);
+        return rand(0, 1) === 0
+          ? { type: "math", prompt: `Solve for x: x + ${b} = ${x + b}`, answer: x }
+          : { type: "math", prompt: `Solve for x: x − ${b} = ${x - b}`, answer: x };
+      }
+      if (t === "2step_dist" || (t === "2step" && spec.hasDistributive)) {
+        const a = rand(2, 6), x = rand(2, 10), b = rand(1, 8);
+        return { type: "math", prompt: `Solve for x: ${a}(x + ${b}) = ${a * (x + b)}`, answer: x };
+      }
+      if (t === "multistep_int" || spec.hasIntegers) {
+        const a = rand(3, 7), c = rand(1, 2), x = rand(-6, 8), b = rand(-10, 10);
+        const rhs = a * x + b - c * x;
+        return { type: "math", prompt: `Solve for x: ${a}x ${b >= 0 ? "+" : "−"} ${Math.abs(b)} = ${c}x ${rhs >= 0 ? "+" : "−"} ${Math.abs(rhs)}`, answer: x };
+      }
+      if (t === "word_2step" || (t === "2step" && spec.isWordProblem)) {
+        const a = rand(2, 6), x = rand(2, 12), b = rand(5, 20), total = a * x + b;
+        const templates = [
+          { prompt: `${name} bought ${a} notebooks at the same price each and a binder for $${b}. The total cost was $${total}. How much did each notebook cost?`, answer: x },
+          { prompt: `A school club has $${b} saved and earns $${a} for each ticket sold. If they now have $${total}, how many tickets did they sell?`, answer: x },
+          { prompt: `A gym charges a $${b} signup fee plus $${a} per class. If ${name} paid $${total} total, how many classes did ${name} take?`, answer: x }
+        ];
+        return { type: "math", ...templates[rand(0, templates.length - 1)] };
+      }
+
+      // Fractions
+      if (t === "word_frac") {
+        const pick = rand(1, 3);
+        if (pick === 1) {
+          const d = [2, 3, 4, 5][rand(0, 3)], n = rand(1, d - 1), total = d * rand(3, 10);
+          return { type: "math", prompt: `${name} has ${total} stickers and gives ${n}/${d} of them to a friend. How many stickers did ${name} give away?`, answer: (total / d) * n };
+        }
+        if (pick === 2) {
+          const d = [4, 5, 6, 8, 10][rand(0, 4)], a = rand(1, d - 2), b = rand(1, d - a);
+          return { type: "math", prompt: `${name} ate ${a}/${d} of a pizza for lunch and ${b}/${d} for dinner. What fraction did ${name} eat in total? (e.g. 3/4)`, answer: (a + b) / d };
+        }
+        const d = [4, 5, 6, 8][rand(0, 3)], a = rand(2, d), b = rand(1, a - 1);
+        return { type: "math", prompt: `A recipe calls for ${a}/${d} cup of sugar. ${name} already added ${b}/${d} cup. How much more is needed? (e.g. 1/4)`, answer: (a - b) / d };
+      }
+      if (t === "frac") {
+        const d = [4, 5, 6, 8, 10][rand(0, 4)];
+        if (rand(0, 1) === 0) {
+          const a = rand(1, d - 2), b = rand(1, d - a);
+          return { type: "math", prompt: `${a}/${d} + ${b}/${d} = (fraction or decimal)`, answer: (a + b) / d };
+        }
+        const a = rand(2, d), b = rand(1, a - 1);
+        return { type: "math", prompt: `${a}/${d} − ${b}/${d} = (fraction or decimal)`, answer: (a - b) / d };
+      }
+
+      // Decimals (word & computation)
+      if (t === "word_dec") {
+        const a = Number((rand(2, 18) + rand(1, 99) / 100).toFixed(2));
+        const b = Number((rand(1, Math.max(1, Math.floor(a) - 1)) + rand(1, 99) / 100).toFixed(2));
+        const templates = [
+          { prompt: `${name} bought a book for $${a.toFixed(2)} and a pen for $${b.toFixed(2)}. What was the total cost?`, answer: Number((a + b).toFixed(2)) },
+          { prompt: `${name} had $${a.toFixed(2)} and spent $${b.toFixed(2)} at the store. How much money is left?`, answer: Number((a - b).toFixed(2)) }
+        ];
+        return { type: "math", ...templates[rand(0, templates.length - 1)] };
+      }
+      if (t === "dec") {
+        const a = Number((rand(2, 25) + rand(1, 99) / 100).toFixed(2));
+        const b = Number((rand(1, Math.max(1, Math.floor(a) - 1)) + rand(1, 99) / 100).toFixed(2));
+        return rand(0, 1) === 0
+          ? { type: "math", prompt: `${a.toFixed(2)} + ${b.toFixed(2)} =`, answer: Number((a + b).toFixed(2)) }
+          : { type: "math", prompt: `${a.toFixed(2)} − ${b.toFixed(2)} =`, answer: Number((a - b).toFixed(2)) };
+      }
+
+      // Dynamic digit-based multiplication & division (2x1, 2x2, 3x2, decimals)
+      if (t === "dec_mult" || t === "mult_2x1" || t === "mult" || t === "word_mult") {
+        const a = randomByDigits(spec.digits.a, spec.hasDecimals || t === "dec_mult");
+        const b = randomByDigits(spec.digits.b, spec.hasDecimals || t === "dec_mult");
+        if (t === "word_mult") {
+          return { type: "math", prompt: `${name} packed ${b} boxes with ${a} markers in each box. How many markers were packed in total?`, answer: Number((a * b).toFixed(2)) };
+        }
+        return { type: "math", prompt: `${a} × ${b} =`, answer: Number((a * b).toFixed(2)) };
+      }
+      if (t === "dec_div" || t === "div_2x1" || t === "long_div") {
+        const b = randomByDigits(Math.max(1, spec.digits.b), spec.hasDecimals || t === "dec_div");
+        const q = randomByDigits(Math.max(1, spec.digits.a - spec.digits.b + 1), spec.hasDecimals || t === "dec_div");
+        const a = Number((b * q).toFixed(2));
+        return { type: "math", prompt: `${a} ÷ ${b} =`, answer: q };
+      }
+
+      // Addition & Subtraction (word & digit-scaled)
+      if (t === "word_add") {
+        const a = rand(15, 65), b = rand(12, 55);
+        return { type: "math", prompt: `${name} read ${a} pages on Saturday and ${b} pages on Sunday. How many pages in total?`, answer: a + b };
+      }
+      if (t === "word_sub") {
+        const b = rand(12, 48), a = b + rand(15, 45);
+        return { type: "math", prompt: `${name} had ${a} points in a game and lost ${b} points. How many points are left?`, answer: a - b };
+      }
+      if (t === "add_3d" || t === "add") {
+        const a = randomByDigits(t === "add_3d" ? 3 : spec.digits.a, spec.hasDecimals);
+        const b = randomByDigits(t === "add_3d" ? 3 : spec.digits.b, spec.hasDecimals);
+        return { type: "math", prompt: `${a} + ${b} =`, answer: Number((a + b).toFixed(2)) };
+      }
+      if (t === "sub_3d" || t === "sub") {
+        const b = randomByDigits(t === "sub_3d" ? 3 : spec.digits.b, spec.hasDecimals);
+        const a = Number((b + randomByDigits(t === "sub_3d" ? 3 : spec.digits.a, spec.hasDecimals)).toFixed(2));
+        return { type: "math", prompt: `${a} − ${b} =`, answer: Number((a - b).toFixed(2)) };
+      }
+
+      // Default 2-step equation
+      const a = rand(2, 9), x = rand(1, 12), b = rand(1, 15);
+      return { type: "math", prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x };
     }
 
     function buildWritingRubric(goalText) {
+      const spec = parseGoalSpec(goalText);
       const g = (goalText || "").toLowerCase();
       const criteria = [];
 
-      const sentMatch = g.match(/(\d)\s*(?:[-–to]+\s*\d)?\s*sentence/i);
-      const minSentences = sentMatch ? Number(sentMatch[1]) : 3;
+      if (spec.minParagraphs > 1) {
+        criteria.push({
+          label: `At least ${spec.minParagraphs} organized paragraphs (separated by a blank line)`,
+          test: (txt) => txt.split(/\n\s*\n/).filter(p => p.trim().length > 10).length >= spec.minParagraphs
+        });
+      }
 
+      const totalMinSents = spec.minSentences * spec.minParagraphs;
       criteria.push({
-        label: `At least ${minSentences} complete sentences`,
+        label: `At least ${totalMinSents} complete sentences total`,
         test: (txt) => {
           const sents = txt.split(/[.!?]+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 3);
-          return sents.length >= minSentences;
+          return sents.length >= totalMinSents;
         }
       });
 
-      if (/topic/i.test(g) || !goalText) {
+      if (/topic|intro/i.test(g) || !goalText) {
         criteria.push({
           label: "Starts with a clear topic sentence (capitalized & 5+ words)",
           test: (txt) => {
@@ -598,7 +933,7 @@
           label: "Ends with a concluding sentence",
           test: (txt) => {
             const sents = txt.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
-            return sents.length >= Math.max(2, minSentences - 1);
+            return sents.length >= Math.max(2, totalMinSents - 1);
           }
         });
       }
@@ -612,16 +947,21 @@
     }
 
     function generateCheck() {
-      const goalType = document.getElementById("on-goal").value;
+      const sel = document.getElementById("on-goal");
+      const goalType = sel.value;
       const student = document.getElementById("on-student").value;
-      const problemCount = getProblemCountFromGoal(student, goalType);
       const goalText = getMatchingGoalText(student, goalType);
+      const spec = parseGoalSpec(goalText);
+      currentSpec = spec;
+      const problemCount = spec.count;
+      const displayLabel = sel?.options[sel.selectedIndex]?.dataset?.goalLabel || GOAL_LABELS[goalType] || goalType;
       const box = document.getElementById("quiz-container");
       document.getElementById("assign-msg").textContent = "";
 
       document.getElementById("print-header").innerHTML =
-        `<strong>${student}</strong> — ${GOAL_LABELS[goalType] || goalType} (${problemCount} items from IEP goal) | Date: ${new Date().toLocaleDateString()}`;
+        `<strong>${student}</strong> — ${displayLabel} (${problemCount} items | Target: ${spec.targetPct}%) | Date: ${new Date().toLocaleDateString()}`;
 
+      // Reading Comprehension
       if (goalType === "ela_comp") {
         lastPassageIdx = pickDifferentIndex(ELA_PASSAGES.length, lastPassageIdx);
         const p = ELA_PASSAGES[lastPassageIdx];
@@ -630,16 +970,11 @@
         currentQuiz = shuffle(p.questions).slice(0, qCount).map(item => {
           const correctText = item.options[item.answer];
           const shuffledOpts = shuffle(item.options);
-          return {
-            type: "mc",
-            q: item.q,
-            options: shuffledOpts,
-            answer: shuffledOpts.indexOf(correctText)
-          };
+          return { type: "mc", q: item.q, options: shuffledOpts, answer: shuffledOpts.indexOf(correctText) };
         });
 
         box.innerHTML = `
-          ${goalText ? `<div class="rubric-box"><strong>IEP Goal:</strong> ${goalText}</div>` : ""}
+          ${goalText ? `<div class="rubric-box"><strong>IEP Goal (Target ${spec.targetPct}%):</strong> ${goalText}</div>` : ""}
           <div class="passage-box"><strong>${p.title}</strong>\n\n${p.text}</div>
           ${currentQuiz.map((item, i) => `
             <div class="quiz-item">
@@ -658,7 +993,30 @@
         return;
       }
 
-      if (goalType === "ela_write") {
+      // Editing & Grammar Errors
+      if (goalType === "ela_edit") {
+        lastEditIdx = pickDifferentIndex(ELA_EDIT_PASSAGES.length, lastEditIdx);
+        const ep = ELA_EDIT_PASSAGES[lastEditIdx];
+        currentQuiz = [{ type: "ela_edit", total: ep.errors.length }];
+
+        box.innerHTML = `
+          ${goalText ? `<div class="rubric-box"><strong>IEP Goal (Target ${spec.targetPct}%):</strong> ${goalText}</div>` : ""}
+          <div class="passage-box"><strong>${ep.title}</strong>\n\n${ep.text}</div>
+          <label style="margin-top:8px;">Check off each error the student identified:</label>
+          <div class="quiz-item">
+            ${ep.errors.map((err, i) => `
+              <label class="mc-option">
+                <input type="checkbox" class="edit-chk" value="${i}" /> ${err}
+              </label>
+            `).join("")}
+          </div>
+          <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Score &amp; Log Check</button>
+          <div id="grade-feedback"></div>`;
+        return;
+      }
+
+      // Writing (single or multi-paragraph)
+      if (goalType === "ela_write" || goalType === "ela_multi_para") {
         lastPromptIdx = pickDifferentIndex(ELA_WRITING_PROMPTS.length, lastPromptIdx);
         const promptText = ELA_WRITING_PROMPTS[lastPromptIdx];
         currentRubric = buildWritingRubric(goalText);
@@ -673,28 +1031,65 @@
             </ul>
           </div>
           <div class="passage-box"><strong>Writing Prompt:</strong> ${promptText}</div>
-          <textarea id="ela-response" class="work-input" rows="6" placeholder="Type response here..."></textarea>
+          <textarea id="ela-response" class="work-input" rows="8" placeholder="Type response here (use a blank line between paragraphs if multi-paragraph)..."></textarea>
           <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Score Against IEP Goal &amp; Log</button>
           <div id="grade-feedback"></div>`;
         return;
       }
 
+      // Reading Fluency (WPM)
+      if (goalType === "ela_fluency") {
+        currentQuiz = [{ type: "ela_fluency", targetWpm: spec.targetWpm }];
+        box.innerHTML = `
+          ${goalText ? `<div class="rubric-box"><strong>IEP Goal (Target: ${spec.targetWpm} WPM):</strong> ${goalText}</div>` : ""}
+          <div class="quiz-item">
+            <div class="grid">
+              <div>
+                <label for="fl-wpm">Measured Words Per Minute (WPM)</label>
+                <input type="number" id="fl-wpm" min="0" placeholder="e.g. 122" />
+              </div>
+              <div>
+                <label for="fl-target">Goal Target WPM</label>
+                <input type="number" id="fl-target" value="${spec.targetWpm}" />
+              </div>
+            </div>
+            <textarea id="fl-notes" class="work-input" rows="2" placeholder="Passage title & observations..."></textarea>
+          </div>
+          <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Log Fluency Check</button>
+          <div id="grade-feedback"></div>`;
+        return;
+      }
+
+      // Observation / Behavior / EF / Transition Portfolio Check
+      if (goalType === "obs_check" || goalType === "transition") {
+        currentQuiz = [{ type: "obs_check" }];
+        box.innerHTML = `
+          ${goalText ? `<div class="rubric-box"><strong>IEP Goal (Target ${spec.targetPct}%):</strong> ${goalText}</div>` : ""}
+          <div class="quiz-item">
+            <div class="grid">
+              <div>
+                <label for="obs-score">Observed Score (e.g. 4/5 or 16/24)</label>
+                <input type="text" id="obs-score" placeholder="4/5" />
+              </div>
+              <div>
+                <label for="obs-pct">Percent (%)</label>
+                <input type="number" id="obs-pct" min="0" max="100" placeholder="80" />
+              </div>
+            </div>
+            <textarea id="obs-notes" class="work-input" rows="3" placeholder="Document prompts given, strategies used, or portfolio items completed..."></textarea>
+          </div>
+          <button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Log Observation Check</button>
+          <div id="grade-feedback"></div>`;
+        return;
+      }
+
+      // Math & Operation ID
       currentQuiz = [];
       const seenPrompts = new Set();
       let attempts = 0;
-      while (currentQuiz.length < problemCount && attempts < problemCount * 20) {
+      while (currentQuiz.length < problemCount && attempts < problemCount * 25) {
         attempts++;
-        let item;
-        if (goalType === "2step") {
-          const a = rand(2, 9), x = rand(1, 12), b = rand(1, 15);
-          item = { type: "math", prompt: `Solve for x: ${a}x + ${b} = ${a * x + b}`, answer: x };
-        } else if (goalType === "sub") {
-          const b = rand(12, 48), a = b + rand(15, 45);
-          item = { type: "math", prompt: `${a} − ${b} =`, answer: a - b };
-        } else {
-          const a = rand(12, 89), b = rand(2, 9);
-          item = { type: "math", prompt: `${a} × ${b} =`, answer: a * b };
-        }
+        const item = generateMathProblemFromSpec(spec, goalType);
         if (!seenPrompts.has(item.prompt)) {
           seenPrompts.add(item.prompt);
           currentQuiz.push(item);
@@ -702,16 +1097,30 @@
       }
 
       box.innerHTML =
-        (goalText ? `<div class="rubric-box"><strong>IEP Goal:</strong> ${goalText}</div>` : "") +
-        currentQuiz.map((q, i) => `
-          <div class="quiz-item">
-            <div class="quiz-row">
-              <strong>#${i + 1}. ${q.prompt}</strong>
-              <input type="number" id="ans-${i}" placeholder="Answer" />
-            </div>
-            <textarea id="work-${i}" class="work-input" rows="2" placeholder="Show work here..."></textarea>
-          </div>
-        `).join("") +
+        (goalText ? `<div class="rubric-box"><strong>IEP Goal (Target ${spec.targetPct}%):</strong> ${goalText}</div>` : "") +
+        currentQuiz.map((q, i) => {
+          if (q.type === "op_mc") {
+            return `
+              <div class="quiz-item">
+                <strong>#${i + 1}. ${q.prompt}</strong>
+                <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:4px;">
+                  ${q.options.map((opt, j) => `
+                    <label class="mc-option">
+                      <input type="radio" name="mc-${i}" value="${j}" /> ${opt}
+                    </label>
+                  `).join("")}
+                </div>
+              </div>`;
+          }
+          return `
+            <div class="quiz-item">
+              <div class="quiz-row">
+                <strong>#${i + 1}. ${q.prompt}</strong>
+                <input type="text" id="ans-${i}" placeholder="Answer (e.g. 3/4 or 12.5)" />
+              </div>
+              <textarea id="work-${i}" class="work-input" rows="2" placeholder="Show work here..."></textarea>
+            </div>`;
+        }).join("") +
         `<button type="button" class="btn btn-green" style="margin-top:12px;" onclick="gradeOnlineCheck()">Score &amp; Log Check</button><div id="grade-feedback"></div>`;
     }
 
@@ -720,15 +1129,34 @@
       window.print();
     }
 
+    function parseMathAnswer(raw) {
+      const s = (raw || "").trim().replace(/[$,]/g, "");
+      if (!s) return NaN;
+      const mixed = s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+      if (mixed && Number(mixed[3]) !== 0) {
+        const sign = Number(mixed[1]) < 0 ? -1 : 1;
+        return Number(mixed[1]) + sign * (Number(mixed[2]) / Number(mixed[3]));
+      }
+      const frac = s.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+      if (frac && Number(frac[2]) !== 0) {
+        return Number(frac[1]) / Number(frac[2]);
+      }
+      return Number(s);
+    }
+
     async function gradeOnlineCheck() {
       const student = document.getElementById("on-student").value;
-      const goalType = document.getElementById("on-goal").value;
-      const goalLabel = GOAL_LABELS[goalType] || goalType;
+      const sel = document.getElementById("on-goal");
+      const goalType = sel.value;
+      const goalLabel = sel.options[sel.selectedIndex]?.dataset?.goalLabel || GOAL_LABELS[goalType] || goalType;
       const feedbackEl = document.getElementById("grade-feedback");
       let scoreText = "";
       let pct = 0;
+      let notes = "";
 
-      if (currentQuiz[0]?.type === "mc") {
+      const kind = currentQuiz[0]?.type;
+
+      if (kind === "mc" || kind === "op_mc") {
         let correct = 0;
         currentQuiz.forEach((q, i) => {
           const picked = document.querySelector(`input[name="mc-${i}"]:checked`);
@@ -737,9 +1165,17 @@
         pct = Math.round((correct / currentQuiz.length) * 100);
         scoreText = `${correct}/${currentQuiz.length} (${pct}%)`;
         if (feedbackEl) {
-          feedbackEl.innerHTML = `<div class="grade-result"><strong>Reading Comprehension Score:</strong> ${scoreText}</div>`;
+          feedbackEl.innerHTML = `<div class="grade-result"><strong>Score:</strong> ${scoreText}</div>`;
         }
-      } else if (currentQuiz[0]?.type === "ela_write") {
+      } else if (kind === "ela_edit") {
+        const total = currentQuiz[0].total;
+        const checked = document.querySelectorAll(".edit-chk:checked").length;
+        pct = total ? Math.round((checked / total) * 100) : 0;
+        scoreText = `${checked}/${total} (${pct}%)`;
+        if (feedbackEl) {
+          feedbackEl.innerHTML = `<div class="grade-result"><strong>Editing Errors Identified:</strong> ${scoreText}</div>`;
+        }
+      } else if (kind === "ela_write") {
         const responseText = (document.getElementById("ela-response")?.value || "").trim();
         if (!responseText) {
           alert("Please enter a writing response before scoring.");
@@ -756,11 +1192,28 @@
         if (feedbackEl) {
           feedbackEl.innerHTML = `<div class="grade-result"><strong>Auto-Graded Against IEP Writing Goal: ${scoreText}</strong><div style="margin-top:6px;">${rows}</div></div>`;
         }
+      } else if (kind === "ela_fluency") {
+        const wpm = Number(document.getElementById("fl-wpm")?.value || 0);
+        const target = Number(document.getElementById("fl-target")?.value || 135);
+        pct = target > 0 ? Math.min(100, Math.round((wpm / target) * 100)) : 0;
+        scoreText = `${wpm}/${target} WPM (${pct}%)`;
+        notes = (document.getElementById("fl-notes")?.value || "").trim();
+        if (feedbackEl) {
+          feedbackEl.innerHTML = `<div class="grade-result"><strong>Fluency Logged:</strong> ${scoreText}</div>`;
+        }
+      } else if (kind === "obs_check") {
+        scoreText = (document.getElementById("obs-score")?.value || "").trim() || "Observed";
+        pct = Number(document.getElementById("obs-pct")?.value || 0);
+        notes = (document.getElementById("obs-notes")?.value || "").trim();
+        if (feedbackEl) {
+          feedbackEl.innerHTML = `<div class="grade-result"><strong>Observation Logged:</strong> ${scoreText} (${pct}%)</div>`;
+        }
       } else {
         let correct = 0;
         currentQuiz.forEach((q, i) => {
-          const val = document.getElementById("ans-" + i)?.value;
-          if (val !== "" && Number(val) === q.answer) correct++;
+          const raw = document.getElementById("ans-" + i)?.value;
+          const val = parseMathAnswer(raw);
+          if (!Number.isNaN(val) && Math.abs(val - q.answer) < 0.001) correct++;
         });
         pct = Math.round((correct / currentQuiz.length) * 100);
         scoreText = `${correct}/${currentQuiz.length} (${pct}%)`;
@@ -769,7 +1222,7 @@
         }
       }
 
-      addLog({ date: new Date().toLocaleDateString(), student, goal: goalLabel, score: scoreText, pct });
+      addLog({ date: new Date().toLocaleDateString(), student, goal: goalLabel, score: scoreText, pct, notes });
       document.getElementById("assign-msg").textContent = `Logged ${scoreText} for ${student}!`;
     }
 

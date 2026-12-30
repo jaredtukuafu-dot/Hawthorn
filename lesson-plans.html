@@ -597,7 +597,8 @@ async function uploadLessonsFile(event) {
         delete out.quarter;
         delete out.qDay;
         delete out.keyFront;
-
+return out;
+  };
 
       try {
         const lower = file.name.toLowerCase();

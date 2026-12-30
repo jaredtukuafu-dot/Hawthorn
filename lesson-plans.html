@@ -976,7 +976,11 @@ function buildFlatDays(grade) {
     function getSavedMap() {
       try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { return {}; }
     }
-
+function addWorkSpace(text = "") {
+  return String(text)
+    .replace(/\s*(?=(?:[A-Z]\.|[1-5][.)]\s))/g, "\n\n\n\n")
+    .trimStart();
+}
     function loadDay() {
       const grade = document.getElementById("sel-grade").value;
       const key = document.getElementById("sel-day").value;
@@ -995,8 +999,8 @@ function buildFlatDays(grade) {
       document.getElementById("f-why").value = saved.why || meta.why || preset.why || `See how ${meta.title} is used in real-world problem solving.`;
       document.getElementById("f-how").value = saved.how || `I can correctly solve at least 4 out of 5 independent practice problems and score 2 out of 2 on my Exit Ticket.`;
       document.getElementById("f-vocab").value = saved.vocab || preset.vocab || "";
-      document.getElementById("f-bell").value = saved.bell || "Problem A (from yesterday):\n\nProblem B (from yesterday):";
-      document.getElementById("f-exit").value = saved.exit || "1. \n\n2. ";
+     document.getElementById("f-bell").value = addWorkSpace(saved.bell || "Problem A (from yesterday):\n\nProblem B (from yesterday):");
+document.getElementById("f-exit").value = addWorkSpace(saved.exit || "1. \n\n2. ");
       document.getElementById("b-ido").value = saved.ido || "Start:\n\nStep 1:\n\nStep 2:\n\nAnswer:";
       document.getElementById("b-wedo").value = saved.wedo || "Start:\n\nStep 1:\n\nStep 2:\n\nAnswer:";
       document.getElementById("b-p1").value = saved.p1 || "";

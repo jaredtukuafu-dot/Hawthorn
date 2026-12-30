@@ -625,7 +625,6 @@ if (lower.endsWith(".pdf")) {
     if (!firstKey) firstKey = key;
     updatedCount++;
   });
-}
         } else if (lower.endsWith(".json")) {
           const text = await file.text();
           const items = JSON.parse(text);

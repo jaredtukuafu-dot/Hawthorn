@@ -3,19 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hawthorn Academy — Classroom Dibs & Campus Map</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<title>Teacher Built · Hawthorn Academy — Room Dibs</title>
+  <script src="config.js?v=4"></script>
   <style>
+    /* Match Teacher Built light theme across Dibs header & sub-bar */
+    header,
+    header .bg-slate-800\/90 {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #e2e8f0 !important;
+    }
+    header h1,
+    header p,
+    header label,
+    header span:not(#live-sync-badge):not(.bg-blue-600):not(.bg-emerald-600) {
+      color: #0f172a !important;
+    }
+    header select,
+    header input[type="date"] {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+      }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-
     /* Interactive SVG Room Styles */
     .map-room {
       cursor: pointer;
@@ -454,7 +469,8 @@
                   <option value="IEP / 504 Team Meeting">IEP / 504 Team Meeting</option>
                   <option value="Admin / Coaching Debrief">Admin / Coaching Debrief</option>
                   <option value="PLC / Teacher Collaboration">PLC / Teacher Collaboration</option>
-                  <option value="Quiet Workspace / Grading / Phone Call">Quiet Workspace / Grading / Phone Call</option>
+<option value="Quiet Workspace / Grading">Quiet Workspace / Grading</option>
+<option value="Phone Call">Phone Call</option>
                 </optgroup>
               </select>
               <input
@@ -476,7 +492,8 @@
                 <option value="IEP / 504 Team Meeting"></option>
                 <option value="Admin / Coaching Debrief"></option>
                 <option value="PLC / Teacher Collaboration"></option>
-                <option value="Quiet Workspace / Grading / Phone Call"></option>
+<option value="Quiet Workspace / Grading"></option>
+<option value="Phone Call"></option>
               </datalist>
             </div>
 
@@ -1147,6 +1164,38 @@
     // =========================================================================
     // 7. ROOM STATUS & WALKING PROXIMITY HELPERS
     // =========================================================================
+    const SILENT_REASONS = new Set([
+   "IEP Small Group Testing",
+   "Quiet / Distraction-Reduced Testing",
+   "Extended Time / Make-Up Assessment",
+   "Quiet Workspace / Grading"
+ ]);
+
+ function isSilentReason(reason) {
+   return SILENT_REASONS.has((reason || "").trim());
+ }
+
+ function getClaimsForSlot(slotKey) {
+   const entry = window.state.dibsMap[slotKey];
+   if (!entry) return [];
+   return Array.isArray(entry.claims) ? entry.claims : [entry];
+ }
+
+ function checkDoubleBookAllowed(existingClaims, newReason) {
+   if (!existingClaims.length) return { allowed: true, message: "" };
+   const newIsSilent = isSilentReason(newReason);
+   const allExistingSilent = existingClaims.every((c) => isSilentReason(c.purpose));
+   if (newIsSilent && allExistingSilent) {
+     return {
+       allowed: true,
+       message: `Silent overlap allowed with: ${existingClaims.map((c) => c.teacher).join(", ")}.`
+     };
+   }
+   return {
+     allowed: false,
+     message: "Cannot double-book: read-aloud, meetings, phone calls, and verbal activities cannot overlap with testing or other claims."
+   };
+ }
     function getSlotKey(roomId, dayType = window.state.dayType, period = window.state.period, date = window.state.date) {
       return `${date}_${dayType}_P${period}_${roomId}`;
     }
@@ -1181,17 +1230,20 @@
         };
       }
 
-      if (claim) {
+   const existingClaims = getClaimsForSlot(slotKey);
+      if (existingClaims.length > 0) {
+        const allSilent = existingClaims.every((c) => isSilentReason(c.purpose));
         return {
           status: "claimed",
           roomMeta,
-          claim,
-          detail: roomMeta.type === "nook"
-            ? "Designated Hallway Nook — Currently claimed."
-            : "Prep Hour Classroom — Currently claimed."
+          claim: existingClaims[0],
+          claims: existingClaims,
+          allSilent,
+          detail: allSilent
+            ? `Shared (Silent Only) — ${existingClaims.length} active claim(s). Additional silent testing/work allowed.`
+            : "Reserved (Verbal / Exclusive) — No overlapping claims allowed."
         };
       }
-
       if (hostBlock) {
         return {
           status: "blocked",
@@ -1264,14 +1316,23 @@
         let textPrimary = "#064e3b";
         let textSecondary = "#047857";
 
-        if (info.status === "claimed") {
-          fill = "#fffbeb";
-          stroke = "#f59e0b";
-          badgeBg = "#d97706";
-          statusTag = info.claim.teacher.split(" ")[0].slice(0, 9).toUpperCase();
-          textPrimary = "#78350f";
-          textSecondary = "#b45309";
-        } else if (info.status === "blocked") {
+if (info.status === "claimed") {
+          if (info.allSilent) {
+            fill = "#eff6ff";
+            stroke = "#2563eb";
+            badgeBg = "#1d4ed8";
+            statusTag = info.claims.length > 1 ? `SHARED (${info.claims.length})` : "SILENT OK";
+            textPrimary = "#1e3a8a";
+            textSecondary = "#2563eb";
+          } else {
+            fill = "#fffbeb";
+            stroke = "#f59e0b";
+            badgeBg = "#d97706";
+            statusTag = info.claim.teacher.split(" ")[0].slice(0, 9).toUpperCase();
+            textPrimary = "#78350f";
+            textSecondary = "#b45309";
+          }
+  } else if (info.status === "blocked") {
           fill = "#fff1f2";
           stroke = "#e11d48";
           badgeBg = "#be123c";
@@ -1514,6 +1575,13 @@
         } else {
           notesRow.classList.add("hidden");
         }
+            if (info.allSilent) {
+              header.className = "p-4 bg-blue-700 text-white transition-colors";
+              badge.textContent = "SHARED — SILENT ONLY";
+              schedTag.textContent = "Silent Overlap OK";
+              schedTag.className = "font-bold text-blue-700";
+              claimForm.classList.remove("hidden"); // allow another silent claim to join
+            }
       } else if (info.status === "blocked") {
         header.className = "p-4 bg-rose-700 text-white transition-colors";
         badge.textContent = "HOST MARKED UNAVAILABLE";
@@ -1715,7 +1783,12 @@
       const roomId = window.state.selectedRoomId;
       const slotKey = getSlotKey(roomId);
       const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
+const existingClaims = getClaimsForSlot(slotKey);
+   const check = checkDoubleBookAllowed(existingClaims, purpose);
+   if (!check.allowed) {
+     showToast(check.message, "error");
+     return;
+   }
       const payload = {
         id: slotKey,
         date: window.state.date,
@@ -1729,12 +1802,21 @@
         timeStr
       };
 
-      window.state.dibsMap[slotKey] = payload;
+const updatedClaims = [...existingClaims, payload];
+      const storedRecord = updatedClaims.length === 1
+        ? payload
+        : { ...payload, claims: updatedClaims };
+      window.state.dibsMap[slotKey] = storedRecord;
       renderAll();
-      showToast(`Dibs placed on ${roomId} for ${teacherName}!`, "success");
+      showToast(
+        updatedClaims.length > 1
+          ? `Silent overlap added on ${roomId} for ${teacherName}!`
+          : `Dibs placed on ${roomId} for ${teacherName}!`,
+        "success"
+      );
 
       if (typeof window.persistDibsToCloud === "function") {
-        window.persistDibsToCloud(slotKey, payload);
+        window.persistDibsToCloud(slotKey, storedRecord);
       }
 
       const autoGcal = document.getElementById("auto-gcal-checkbox");

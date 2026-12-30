@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Built · Hawthorn Academy — Accommodations Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M18 18c13-1 26 2 42 11 16-9 29-12 42-11v52c-13-1-26 2-42 11-16-9-29-12-42-11V18z' fill='%23fff' stroke='%23163783' stroke-width='6' stroke-linejoin='round'/%3E%3Cpolygon points='34,62 60,75 60,67 34,54' fill='%23F59E0B'/%3E%3Cpolygon points='60,75 86,62 86,54 60,67' fill='%23163783'/%3E%3Cpolygon points='39,52 60,63 60,55 39,44' fill='%23163783'/%3E%3Cpolygon points='60,63 81,52 81,44 60,55' fill='%23F59E0B'/%3E%3C/svg%3E">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
+    header { background: #ffffff; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .tb-brand { display: flex; align-items: center; gap: 12px; }
+    .tb-logo { height: 42px; width: auto; flex-shrink: 0; object-fit: contain; }
+    .tb-pill { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #163783; background: #fef3c7; border: 1px solid #fcd34d; padding: 2px 8px; border-radius: 999px; }
+    .tb-sub { font-size: 11px; color: #64748b; font-weight: 500; margin-left: 6px; }
+    header h1 { margin: 2px 0 0; font-size: 18px; color: #0f172a; }
+    nav { background: #163783; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
+    nav a { color: #e2e8f0; text-decoration: none; font-weight: 600; }
+    nav a:hover, nav a.active { color: #F59E0B; text-decoration: underline; }
+    .container { max-width: 1150px; margin: 20px auto; padding: 0 16px 48px; display: grid; gap: 18px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .card h2 { margin: 0 0 12px; font-size: 17px; color: #163783; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    input, select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-family: inherit; background: #fff; color: #0f172a; box-sizing: border-box; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn-primary { background: #163783; color: #fff; }
+    .btn-gold { background: #F59E0B; color: #0f172a; }
+    .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .btn-sm { padding: 5px 9px; font-size: 11px; }
+    .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sub-tab { padding: 7px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .sub-tab.active { background: #163783; color: #fff; border-color: #163783; }
+    .hidden { display: none !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; background: #f8fafc; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin: 1px 2px; }
+    .badge-iep { background: #dbeafe; color: #163783; }
+    .badge-504 { background: #fef3c7; color: #92400e; }
+    .badge-grade { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip { background: #eff6ff; color: #163783; border: 1px solid #bfdbfe; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; }
+    .sync-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 8px; padding: 10px 14px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
+    .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+    .stat-val { font-size: 22px; font-weight: 800; color: #163783; margin-top: 2px; }
+  </style>
+  <script src="config.js?v=3"></script>
+</head>
+<body>
+  <header>
+    <div class="tb-brand">
+      <img src="TBlogo.webp" alt="Teacher Built logo" class="tb-logo" />
+      <div>
+        <div>
+          <span class="tb-pill">Teacher Built</span>
+          <span class="tb-sub">By Educators &bull; For Educators</span>
+        </div>
+        <h1>Hawthorn Academy — IEP &amp; 504 Accommodations</h1>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <a href="hub.html">Hub</a>
+    <a href="index.html">Room Dibs</a>
+    <a href="accommodations.html" class="active">Accommodations</a>
+    <a href="iep-builder.html">IEP Builder</a>
+    <a href="scan.html">Progress Center</a>
+    <a href="lesson-plans.html">Lesson Plans</a>
+    <a href="service-minutes.html">Service Minutes</a>
+  </nav>
+
+  <div class="container">
+    <div class="sync-banner">
+      <span id="sync-status"><strong>Auto-Sync Active:</strong> Loaded 40 Hawthorn students from <code>Accommodations.xlsx</code> and watching <code>hub.html</code> roster for new students.</span>
+      <span style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="syncFromHubRoster(true)">Sync New Students from Hub</button>
+        <label class="btn btn-gold btn-sm" style="cursor:pointer;">
+          Upload Updated Accommodations.xlsx
+          <input type="file" id="xlsx-upload" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importAccommodationsFile(event)" />
+        </label>
+      </span>
+    </div>
+
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab active" onclick="switchTab('checkin', this)">Gen Ed Daily Check-In</button>
+      <button type="button" class="sub-tab" onclick="switchTab('profiles', this)">Student Accommodation Matrix (40)</button>
+      <button type="button" class="sub-tab" onclick="switchTab('audit', this)">Compliance Log &amp; Export</button>
+    </div>
+
+    <!-- TAB 1: GEN ED DAILY CHECK-IN -->
+    <div id="tab-checkin" class="card">
+      <h2>
+        <span>Quick Classroom Check-In</span>
+        <span style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="filter-grade" onchange="renderCheckin()">
+            <option value="ALL">All Grades</option>
+            <option value="7th">7th Grade</option>
+            <option value="8th">8th Grade</option>
+            <option value="9th">9th Grade</option>
+          </select>
+          <input type="text" id="filter-search" placeholder="Filter student..." oninput="renderCheckin()" style="width:150px;" />
+          <input type="text" id="chk-teacher" placeholder="Teacher Name" style="width:140px;" />
+          <select id="chk-period">
+            <option value="P1">Period 1</option><option value="P2">Period 2</option>
+            <option value="P3">Period 3</option><option value="P4">Period 4</option>
+            <option value="P5">Period 5</option><option value="P6">Period 6</option>
+            <option value="Advisory">Advisory</option>
+          </select>
+          <input type="date" id="chk-date" />
+        </span>
+      </h2>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Grade</th>
+              <th>Plan</th>
+              <th>Active Accommodations (FERPA-Safe View)</th>
+              <th>Status</th>
+              <th>Quick Note</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="checkin-body"></tbody>
+        </table>
+      </div>
+      <div class="form-row" style="margin-top:12px; margin-bottom:0; justify-content:space-between;">
+        <span id="chk-msg" style="font-size:12px; font-weight:700; color:#059669;"></span>
+        <button type="button" class="btn btn-primary" onclick="saveAllVisibleCheckins()">Log All Visible Students</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: MANAGE IEP & 504 ACCOMMODATIONS -->
+    <div id="tab-profiles" class="card hidden">
+      <h2><span>Add Student or Update Accommodations</span></h2>
+      <div class="form-row">
+        <input type="text" id="p-student" placeholder="Student name (e.g., Last, First)" style="min-width:190px;" />
+        <select id="p-grade">
+          <option value="7th">7th Grade</option>
+          <option value="8th">8th Grade</option>
+          <option value="9th">9th Grade</option>
+        </select>
+        <select id="p-plan">
+          <option value="IEP">IEP</option>
+          <option value="504">504 Plan</option>
+        </select>
+        <input type="text" id="p-accom" list="common-accoms" placeholder="Accommodation to add" style="flex:1; min-width:220px;" />
+        <datalist id="common-accoms">
+          <option value="Alternate Location"></option>
+          <option value="Calculator"></option>
+          <option value="Directions Reread"></option>
+          <option value="Extended Time"></option>
+          <option value="Human Reader"></option>
+          <option value="Scratch Paper"></option>
+          <option value="Scribe"></option>
+          <option value="Spell Check"></option>
+          <option value="Text to Speech"></option>
+          <option value="Speech to Text"></option>
+          <option value="Graphic Organizer"></option>
+          <option value="Assignment Modification"></option>
+          <option value="Oral Response"></option>
+          <option value="Breaks"></option>
+          <option value="Daily Tracker"></option>
+          <option value="Minimize Distractions"></option>
+          <option value="Preferential Seating"></option>
+          <option value="Materials Checklist"></option>
+          <option value="Task Chunking"></option>
+          <option value="Manipulatives and Models"></option>
+          <option value="Hard Copy of Notes"></option>
+          <option value="Check for Understanding"></option>
+          <option value="BIP"></option>
+          <option value="Translation Device"></option>
+          <option value="Visual Schedule"></option>
+          <option value="Shortened Assignments"></option>
+        </datalist>
+        <button type="button" class="btn btn-gold" onclick="addStudentAccom()">+ Save / Add</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Grade</th>
+              <th>Plan</th>
+              <th>Accommodations</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="profiles-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: COMPLIANCE AUDIT & CSV EXPORT -->
+    <div id="tab-audit" class="card hidden">
+      <h2>
+        <span>Compliance Log &amp; Audit Report</span>
+        <span style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportCsv()">Export CSV</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearLogs()">Clear Logs</button>
+        </span>
+      </h2>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">Total Check-Ins Logged</div><div class="stat-val" id="stat-total">0</div></div>
+        <div class="stat-box"><div class="stat-label">Provided</div><div class="stat-val" id="stat-provided">0</div></div>
+        <div class="stat-box"><div class="stat-label">Students Tracked</div><div class="stat-val" id="stat-students">0</div></div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Teacher</th>
+              <th>Period</th>
+              <th>Student</th>
+              <th>Grade</th>
+              <th>Plan</th>
+              <th>Status</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody id="audit-body">
+            <tr><td colspan="8" style="color:#64748b;">No compliance check-ins recorded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer style="margin-top:48px; background:#ffffff; border-top:1px solid #e2e8f0;">
+    <div style="max-width:1150px; margin:0 auto; padding:20px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="TBlogo.webp" alt="Teacher Built" style="height:28px; width:auto; object-fit:contain;" />
+        <div style="line-height:1.2;">
+          <span style="font-size:12px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#163783;">Teacher Built</span>
+          <span style="font-size:11px; color:#94a3b8; display:block;">By Educators &bull; For Educators</span>
+        </div>
+      </div>
+      <p style="font-size:11px; color:#64748b; margin:0;">Hawthorn Academy Suite &bull; Built for real classrooms &bull; &copy; 2026 Teacher Built</p>
+    </div>
+  </footer>
+
+  <script>
+    const ROSTER_KEY = "hawthorn_roster_v1";
+    const PROFILE_KEY = "hawthorn_accom_profiles_v2";
+    const LOG_KEY = "hawthorn_accom_logs_v2";
+    const todayIso = new Date().toISOString().split("T")[0];
+    document.getElementById("chk-date").value = todayIso;
+
+    const ALL_ACCOM_COLS = [
+      "Alternate Location", "Calculator", "Directions Reread", "Extended Time",
+      "Human Reader", "Scratch Paper", "Scribe", "Spell Check", "Text to Speech",
+      "Speech to Text", "Graphic Organizer", "Assignment Modification", "Oral Response",
+      "Breaks", "Daily Tracker", "Minimize Distractions", "Preferential Seating",
+      "Materials Checklist", "Task Chunking", "Manipulatives and Models",
+      "Hard Copy of Notes", "Check for Understanding", "BIP", "Translation Device",
+      "Visual Schedule", "Shortened Assignments"
+    ];
+
+    // Pre-loaded from Hawthorn Accommodations.xlsx (By Grade)
+    const SEED_PROFILES = [
+      { student: "Anderson, Kyson", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Calculator", "Directions Reread", "Extended Time", "Human Reader", "Scratch Paper", "Scribe", "Spell Check", "Text to Speech", "Speech to Text", "Graphic Organizer", "Assignment Modification", "Manipulatives and Models", "Hard Copy of Notes"] },
+      { student: "Brunell, Destinee", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Directions Reread", "Extended Time", "Human Reader", "Graphic Organizer", "Assignment Modification", "Oral Response"] },
+      { student: "Carmona, Monyca", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Calculator", "Extended Time"] },
+      { student: "Farr, Dijon", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Calculator", "Graphic Organizer"] },
+      { student: "Garcia, Bentley", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Speech to Text", "Breaks", "Daily Tracker", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Garcia Casarrubia, Samantha", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Directions Reread", "Extended Time", "Human Reader", "Text to Speech", "Speech to Text", "Minimize Distractions", "Task Chunking", "Manipulatives and Models", "Check for Understanding"] },
+      { student: "Gomez, Sebastian", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Speech to Text", "Minimize Distractions", "Hard Copy of Notes"] },
+      { student: "Johnson, Zayden", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Scratch Paper", "Graphic Organizer", "Breaks", "Minimize Distractions"] },
+      { student: "Kirk, Javin", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Graphic Organizer", "Assignment Modification", "Breaks", "Minimize Distractions", "Preferential Seating", "Materials Checklist"] },
+      { student: "Larsen, Jackson", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Calculator", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Malmstrom, Braxton", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Breaks", "Minimize Distractions", "Preferential Seating", "BIP"] },
+      { student: "Menard, Sophia", grade: "7th", plan: "IEP", accoms: ["Calculator", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Pinkerton, Dalton", grade: "7th", plan: "IEP", accoms: ["Calculator", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Sampson, Mireya", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Directions Reread", "Extended Time", "Human Reader", "Scratch Paper", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Tomlin, Presley", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Calculator", "Extended Time", "Minimize Distractions", "Preferential Seating", "Task Chunking"] },
+      { student: "Vasconez, Krissy", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating", "Check for Understanding"] },
+      { student: "Villalobos, Nicole", grade: "7th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Graphic Organizer", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Adams, Hunter", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Calculator", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Burns, Aidan", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Graphic Organizer", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Facer, BrookLynn", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Figueroa, Miguel", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Calculator", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Harris, Emmalyne", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Kirk, Willow", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Graphic Organizer", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Mortensen, Matteo", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Martinez Fuenmayor, Daniela", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating", "Translation Device"] },
+      { student: "Munoz, Austin", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Parsons, Liam", grade: "8th", plan: "IEP", accoms: ["Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Sanchez, Makeila", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Talbot, Drayk", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Thomas, Zacherion", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Williamson, C'Marion", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Young, Adalyn", grade: "8th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Denman, Jeremiah", grade: "9th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Jukes, Teigen", grade: "9th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Leyva, Xavier", grade: "9th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Powell, Aidan", grade: "9th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Powell, Bentley", grade: "9th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Simmons, Nia", grade: "9th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] },
+      { student: "Torres, Sairy", grade: "9th", plan: "IEP", accoms: ["Alternate Location", "Extended Time", "Minimize Distractions", "Preferential Seating"] }
+    ];
+
+    function getJson(k, fallback) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    }
+    function setJson(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+    function initProfiles() {
+      const existing = getJson(PROFILE_KEY, null);
+      if (!existing || !existing.length) {
+        setJson(PROFILE_KEY, SEED_PROFILES);
+      }
+      syncFromHubRoster(false);
+    }
+
+    function normalizeName(n) {
+      return String(n || "").toLowerCase().replace(/[^a-z]/g, "");
+    }
+
+    // Automatically detects new students added in hub.html and matches accommodations from their IEP summary
+    function syncFromHubRoster(showAlert) {
+      const roster = getJson(ROSTER_KEY, []);
+      const profiles = getJson(PROFILE_KEY, []);
+      const existingNames = new Set(profiles.map(p => normalizeName(p.student)));
+      let added = 0;
+
+      roster.forEach(s => {
+        if (!s.name) return;
+        const norm = normalizeName(s.name);
+        if (existingNames.has(norm)) return;
+
+        const summary = String(s.summary || "").toLowerCase();
+        const matched = ALL_ACCOM_COLS.filter(col => summary.includes(col.toLowerCase()));
+        profiles.push({
+          student: s.name,
+          grade: s.grade || "7th",
+          plan: "IEP",
+          accoms: matched.length ? matched : ["Review IEP Summary"]
+        });
+        existingNames.add(norm);
+        added++;
+      });
+
+      if (added > 0) {
+        setJson(PROFILE_KEY, profiles);
+        document.getElementById("sync-status").innerHTML = `<strong>Auto-Synced:</strong> Added <strong>${added}</strong> new student(s) from <code>hub.html</code> roster (${profiles.length} total).`;
+      } else if (showAlert) {
+        document.getElementById("sync-status").innerHTML = `<strong>Up to date:</strong> All ${profiles.length} students synced with <code>hub.html</code>.`;
+      }
+      renderCheckin();
+      renderProfiles();
+    }
+
+    // Lets you drop in an updated Accommodations.xlsx anytime
+    function importAccommodationsFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+        let currentGrade = "7th";
+        let headers = [];
+        const imported = [];
+
+        rows.forEach(row => {
+          const first = String(row[0] || "").trim();
+          if (!first) return;
+          if (/grade/i.test(first)) {
+            currentGrade = first.replace(/grade/i, "").trim();
+            headers = row.map(h => String(h || "").trim());
+            return;
+          }
+          if (!headers.length) return;
+          const accoms = [];
+          for (let c = 1; c < headers.length; c++) {
+            const val = row[c];
+            if (val === true || String(val).toUpperCase() === "TRUE" || String(val).toUpperCase() === "X") {
+              if (headers[c]) accoms.push(headers[c]);
+            }
+          }
+          imported.push({ student: first, grade: currentGrade, plan: "IEP", accoms });
+        });
+
+        if (imported.length) {
+          setJson(PROFILE_KEY, imported);
+          syncFromHubRoster(false);
+          document.getElementById("sync-status").innerHTML = `<strong>Updated from Spreadsheet:</strong> Loaded <strong>${imported.length}</strong> students from <code>${file.name}</code>.`;
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["checkin", "profiles", "audit"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== id));
+      if (id === "checkin") renderCheckin();
+      if (id === "profiles") renderProfiles();
+      if (id === "audit") renderAudit();
+    }
+
+    function getFilteredProfiles() {
+      const g = document.getElementById("filter-grade").value;
+      const q = document.getElementById("filter-search").value.trim().toLowerCase();
+      return getJson(PROFILE_KEY, []).filter(p => {
+        if (g !== "ALL" && !String(p.grade || "").toLowerCase().includes(g.toLowerCase())) return false;
+        if (q && !p.student.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderCheckin() {
+      const list = getFilteredProfiles();
+      const tbody = document.getElementById("checkin-body");
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:#64748b;">No matching students found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((p, i) => `
+        <tr>
+          <td><strong>${p.student}</strong></td>
+          <td><span class="badge badge-grade">${p.grade}</span></td>
+          <td><span class="badge ${p.plan === 'IEP' ? 'badge-iep' : 'badge-504'}">${p.plan}</span></td>
+          <td><div class="chip-wrap">${(p.accoms || []).map(a => `<span class="chip">${a}</span>`).join("")}</div></td>
+          <td>
+            <select id="st-${i}">
+              <option value="Provided">Provided</option>
+              <option value="Student Declined">Student Declined</option>
+              <option value="Absent">Absent</option>
+              <option value="Not Needed Today">Not Needed Today</option>
+            </select>
+          </td>
+          <td><input type="text" id="nt-${i}" placeholder="Optional note" style="width:130px;" /></td>
+          <td><button type="button" class="btn btn-outline btn-sm" onclick="logOne(${i})">Log</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function logOne(i) {
+      const p = getFilteredProfiles()[i];
+      if (!p) return;
+      const teacher = document.getElementById("chk-teacher").value.trim() || "Staff";
+      const period = document.getElementById("chk-period").value;
+      const date = document.getElementById("chk-date").value;
+      const logs = getJson(LOG_KEY, []);
+      logs.unshift({
+        id: Date.now() + Math.random(), date, teacher, period,
+        student: p.student, grade: p.grade, plan: p.plan,
+        accoms: (p.accoms || []).join("; "),
+        status: document.getElementById("st-" + i).value,
+        note: document.getElementById("nt-" + i).value.trim()
+      });
+      setJson(LOG_KEY, logs);
+      document.getElementById("chk-msg").textContent = `Logged ${p.student}!`;
+    }
+
+    function saveAllVisibleCheckins() {
+      const list = getFilteredProfiles();
+      list.forEach((_, i) => logOne(i));
+      document.getElementById("chk-msg").textContent = `Logged all ${list.length} visible students!`;
+    }
+
+    function addStudentAccom() {
+      const student = document.getElementById("p-student").value.trim();
+      const accom = document.getElementById("p-accom").value.trim();
+      if (!student || !accom) { alert("Enter a student name and an accommodation."); return; }
+      const profiles = getJson(PROFILE_KEY, []);
+      const existing = profiles.find(p => normalizeName(p.student) === normalizeName(student));
+      if (existing) {
+        if (!existing.accoms.includes(accom)) existing.accoms.push(accom);
+      } else {
+        profiles.push({
+          student, grade: document.getElementById("p-grade").value,
+          plan: document.getElementById("p-plan").value, accoms: [accom]
+        });
+      }
+      setJson(PROFILE_KEY, profiles);
+      document.getElementById("p-accom").value = "";
+      renderProfiles();
+      renderCheckin();
+    }
+
+    function renderProfiles() {
+      const profiles = getJson(PROFILE_KEY, []);
+      document.querySelectorAll(".sub-tab")[1].textContent = `Student Accommodation Matrix (${profiles.length})`;
+      document.getElementById("profiles-body").innerHTML = profiles.map((p, idx) => `
+        <tr>
+          <td><strong>${p.student}</strong></td>
+          <td><span class="badge badge-grade">${p.grade}</span></td>
+          <td><span class="badge ${p.plan === 'IEP' ? 'badge-iep' : 'badge-504'}">${p.plan}</span></td>
+          <td><div class="chip-wrap">${(p.accoms || []).map(a => `<span class="chip">${a}</span>`).join("")}</div></td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="const arr=getJson('${PROFILE_KEY}',[]); arr.splice(${idx},1); setJson('${PROFILE_KEY}',arr); renderProfiles(); renderCheckin();">Remove</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAudit() {
+      const logs = getJson(LOG_KEY, []);
+      document.getElementById("stat-total").textContent = logs.length;
+      document.getElementById("stat-provided").textContent = logs.filter(l => l.status === "Provided").length;
+      document.getElementById("stat-students").textContent = new Set(logs.map(l => l.student)).size;
+      const tbody = document.getElementById("audit-body");
+      if (!logs.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="color:#64748b;">No compliance check-ins recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.map(l => `
+        <tr>
+          <td>${l.date}</td><td>${l.teacher}</td><td>${l.period}</td>
+          <td><strong>${l.student}</strong></td><td>${l.grade}</td>
+          <td><span class="badge ${l.plan === 'IEP' ? 'badge-iep' : 'badge-504'}">${l.plan}</span></td>
+          <td><span class="badge ${l.status === 'Provided' ? 'badge-ok' : 'badge-warn'}">${l.status}</span></td>
+          <td>${l.note || "—"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const logs = getJson(LOG_KEY, []);
+      if (!logs.length) { alert("No logs to export yet."); return; }
+      const rows = [["Date", "Teacher", "Period", "Student", "Grade", "Plan", "Accommodations", "Status", "Note"]];
+      logs.forEach(l => rows.push([l.date, l.teacher, l.period, l.student, l.grade, l.plan, l.accoms, l.status, (l.note || "").replace(/,/g, ";")]));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" }));
+      a.download = `accommodations-audit-${todayIso}.csv`;
+      a.click();
+    }
+
+    function clearLogs() {
+      if (!confirm("Clear all locally saved accommodation logs?")) return;
+      setJson(LOG_KEY, []);
+      renderAudit();
+    }
+
+    initProfiles();
+  </script>
+</body>
+</html>

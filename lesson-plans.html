@@ -54,7 +54,8 @@
       .sheet.hide-on-print { display: none !important; }
       .sheet:last-of-type { page-break-after: auto; }
       input, textarea { border: none !important; background: transparent !important; padding: 2px 0 !important; resize: none !important; }
-   .prob-item { min-height: 155px !important;}
+   .prob-item { min-height: 155px !important; }
+      #f-bell, #f-exit { min-height: 185px !important; line-height: 1.8 !important; }
   </style>
   <script src="config.js?v=3"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -170,12 +171,12 @@
 
       <div class="box" style="margin-bottom:10px;">
         <div class="box-head"><span>1. Bell Starter (Review from Previous Day)</span><span>5 MINUTES</span></div>
-        <textarea id="f-bell" style="min-height:95px;"></textarea>
+        <textarea id="f-bell" style="min-height:175px;"></textarea>
       </div>
 
       <div class="box">
         <div class="box-head"><span>4. Exit Ticket (End of Class Check)</span><span>5 MINUTES · GOAL: 2 OUT OF 2</span></div>
-        <textarea id="f-exit" style="min-height:95px;"></textarea>
+        <textarea id="f-exit" style="min-height:175px;"></textarea>
         <div style="font-size:12px; margin-top:6px; font-weight:600; color:#334155;">
           Confidence Check (Circle 1): &nbsp; 1 (Need Help) &nbsp; 2 &nbsp; 3 (Getting It) &nbsp; 4 &nbsp; 5 (Got It!)
         </div>
@@ -394,7 +395,59 @@
       populateQuarterDays();
       document.getElementById("save-msg").textContent = skipped.has(key) ? "Marked as Flex/Skip!" : "Restored!";
     }
+async function printAllLessonDays() {
+  const grade = document.getElementById("sel-grade").value;
+  const key = document.getElementById("sel-day").value;
+  if (!key) return;
 
+  const allDays = buildFlatDays(grade);
+  const current = allDays.find(x => x.key === key);
+  if (!current) return;
+
+  const lessonDays = allDays.filter(x => x.lesson === current.lesson);
+  const includeTeacher = document.getElementById("toggle-teacher-sheet").checked;
+
+  const printWrap = document.createElement("div");
+  printWrap.id = "bulk-print-wrap";
+  const originals = ["front-sheet", "back-sheet", ...(includeTeacher ? ["teacher-sheet"] : [])];
+
+  lessonDays.forEach(d => {
+    document.getElementById("sel-quarter").value = d.quarter;
+    populateQuarterDays();
+    document.getElementById("sel-day").value = d.key;
+    loadDay();
+
+    originals.forEach(id => {
+      const srcSheet = document.getElementById(id);
+      const clone = srcSheet.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.classList.remove("hide-on-print");
+
+      const srcFields = srcSheet.querySelectorAll("input, textarea");
+      const dstFields = clone.querySelectorAll("input, textarea");
+      srcFields.forEach((el, i) => {
+        if (el.type === "checkbox" || el.type === "hidden") return;
+        const div = document.createElement("div");
+        div.style.cssText = "white-space: pre-wrap; font-size: 13px; line-height: 1.5; padding: 2px 0; " + (el.style.cssText || "");
+        div.textContent = el.value;
+        dstFields[i]?.replaceWith(div);
+      });
+      printWrap.appendChild(clone);
+    });
+  });
+
+  document.getElementById("sel-quarter").value = current.quarter;
+  populateQuarterDays();
+  document.getElementById("sel-day").value = current.key;
+  loadDay();
+
+  const container = document.querySelector(".container");
+  container.style.display = "none";
+  document.body.appendChild(printWrap);
+  window.print();
+  printWrap.remove();
+  container.style.display = "";
+}
     function downloadQuarterJson() {
       const grade = document.getElementById("sel-grade").value;
       const quarter = document.getElementById("sel-quarter").value;
@@ -557,7 +610,59 @@ function getLessonDays(grade, lessonLabel) {
 
   return flat.filter(d => d.lesson.toLowerCase() === String(lessonLabel || "").toLowerCase());
 }
+async function printAllLessonDays() {
+  const grade = document.getElementById("sel-grade").value;
+  const key = document.getElementById("sel-day").value;
+  if (!key) return;
 
+  const allDays = buildFlatDays(grade);
+  const current = allDays.find(x => x.key === key);
+  if (!current) return;
+
+  const lessonDays = allDays.filter(x => x.lesson === current.lesson);
+  const includeTeacher = document.getElementById("toggle-teacher-sheet").checked;
+
+  const printWrap = document.createElement("div");
+  printWrap.id = "bulk-print-wrap";
+  const originals = ["front-sheet", "back-sheet", ...(includeTeacher ? ["teacher-sheet"] : [])];
+
+  lessonDays.forEach(d => {
+    document.getElementById("sel-quarter").value = d.quarter;
+    populateQuarterDays();
+    document.getElementById("sel-day").value = d.key;
+    loadDay();
+
+    originals.forEach(id => {
+      const srcSheet = document.getElementById(id);
+      const clone = srcSheet.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.classList.remove("hide-on-print");
+
+      const srcFields = srcSheet.querySelectorAll("input, textarea");
+      const dstFields = clone.querySelectorAll("input, textarea");
+      srcFields.forEach((el, i) => {
+        if (el.type === "checkbox" || el.type === "hidden") return;
+        const div = document.createElement("div");
+        div.style.cssText = "white-space: pre-wrap; font-size: 13px; line-height: 1.5; padding: 2px 0; " + (el.style.cssText || "");
+        div.textContent = el.value;
+        dstFields[i]?.replaceWith(div);
+      });
+      printWrap.appendChild(clone);
+    });
+  });
+
+  document.getElementById("sel-quarter").value = current.quarter;
+  populateQuarterDays();
+  document.getElementById("sel-day").value = current.key;
+  loadDay();
+
+  const container = document.querySelector(".container");
+  container.style.display = "none";
+  document.body.appendChild(printWrap);
+  window.print();
+  printWrap.remove();
+  container.style.display = "";
+}
 function downloadCurrentLessonJson() {
   const grade = document.getElementById("sel-grade").value;
   const key = document.getElementById("sel-day").value;

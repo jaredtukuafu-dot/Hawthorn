@@ -507,7 +507,73 @@
       }
       return content;
     }
+function detectIreadyLesson(fileName, text, fallbackGrade) {
+  const combined = `${fileName || ""} ${text || ""}`;
+  const codeMatch = combined.match(/\biRCM0?([78])\b/i);
+  const grade = codeMatch ? codeMatch[1] : String(fallbackGrade);
 
+  const unitMatch = combined.match(/\bU0?(\d+)\b/i) || combined.match(/\bUnit\s+(\d+)\b/i);
+  const lessonMatch = combined.match(/\bL0?(\d+)\b/i) || combined.match(/\bLesson\s+(\d+)\b/i);
+
+  const unitLabel = unitMatch ? `Unit ${parseInt(unitMatch[1], 10)}` : "";
+  const lessonLabel = lessonMatch ? `Lesson ${parseInt(lessonMatch[1], 10)}` : "";
+
+  const pacingList = PACING[grade] || [];
+  const meta =
+    pacingList.find(item => item.l.toLowerCase() === lessonLabel.toLowerCase()) ||
+    pacingList.find(item => unitLabel && item.u.toLowerCase() === unitLabel.toLowerCase()) ||
+    null;
+
+  return { grade, meta };
+}
+
+function buildSessionOnePagers(rawText, meta, fileName) {
+  const daysCount = Math.max(1, parseInt(meta?.d, 10) || 1);
+  const cleanText = (rawText || "").replace(/\s+/g, " ").trim();
+  const baseParsed = typeof parseLessonBlock === "function" ? parseLessonBlock(rawText) : {};
+
+  const chunkSize = Math.max(1, Math.ceil(cleanText.length / daysCount));
+  const chunks = Array.from({ length: daysCount }, (_, i) =>
+    cleanText.slice(i * chunkSize, (i + 1) * chunkSize).trim()
+  );
+
+  const sessionFocus = [
+    "Explore & Build Concepts (Concept Intro)",
+    "Develop & Model Together (Guided Practice)",
+    "Apply & Compare Strategies (Mixed Practice)",
+    "Refine, Check & Review (Exit Mastery)",
+    "Flex, Reteach & Extension"
+  ];
+
+  return Array.from({ length: daysCount }, (_, idx) => {
+    const sessionNum = idx + 1;
+    const focus = sessionFocus[idx] || `Session ${sessionNum} Practice`;
+    const lessonTitle = meta ? `${meta.l}: ${meta.t}` : fileName;
+
+    return {
+what: `${lessonTitle} — ${focus} (Day ${sessionNum} of ${daysCount}).`,
+      why: meta?.why || baseParsed.why || "",
+      how: `Score at least 4 out of 5 on You Do and 2 out of 2 on the Exit Ticket for Session ${sessionNum}.`,
+      vocab: baseParsed.vocab || "",
+      bell: idx === 0
+        ? (baseParsed.bell || "Warm-up from prior unit; review key vocabulary.")
+        : `Review Session ${idx} Exit Ticket error & 1 spiral check.`,
+      ido: chunks[idx] ? chunks[idx].slice(0, 450) : (baseParsed.ido || "Model the core example step-by-step."),
+      wedo: chunks[idx] ? chunks[idx].slice(450, 900) : (baseParsed.wedo || "Complete guided example together with para bounce cues."),
+      p1: `Session ${sessionNum} Practice #1 (${meta?.t || "Core skill"})`,
+      p2: `Session ${sessionNum} Practice #2`,
+      p3: `Session ${sessionNum} Practice #3`,
+      p4: `Session ${sessionNum} Practice #4`,
+      p5: `Session ${sessionNum} Word Problem / Error Analysis`,
+exit: `1. Core check (${focus})\n 2. Explain one step in your own words.`,
+      manip: meta?.manip || baseParsed.manip || "",
+      tKeyFront: baseParsed.tKeyFront || "",
+      tKeyBack: baseParsed.tKeyBack || "",
+      tErrors: baseParsed.tErrors || "",
+      tPrompts: baseParsed.tPrompts || "",
+tSetup: meta?.manip ? `Pull before class: ${meta.manip}` : (baseParsed.tSetup || "")
+    });
+  }
 async function uploadLessonsFile(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -530,45 +596,34 @@ async function uploadLessonsFile(event) {
         delete out.quarter;
         delete out.qDay;
         delete out.keyFront;
-        delete out.keyBack;
-        delete out.errors;
-        delete out.prompts;
-        delete out.setup;
-        return out;
-      };
+
 
       try {
         const lower = file.name.toLowerCase();
 
-        if (lower.endsWith(".pdf")) {
-          if (!window.pdfjsLib) throw new Error("PDF reader didn't load. Check your internet connection.");
-          document.getElementById("save-msg").textContent = "Reading PDF...";
-          const rawText = await extractTextFromLessonPdf(file);
-          const dayChunks = rawText
-            .split(/(?=\b(?:Q[1-4]\s*·?\s*)?Day\s+\d+\b)/i)
-            .map(c => c.trim())
-            .filter(c => c.length > 20);
-          const blocks = dayChunks.length ? dayChunks : [rawText.trim()].filter(Boolean);
+if (lower.endsWith(".pdf")) {
+  if (!window.pdfjsLib) throw new Error("PDF reader didn't load. Check your internet connection.");
+  document.getElementById("save-msg").textContent = "Reading PDF...";
+  const rawText = await extractTextFromLessonPdf(file);
+  const detected = detectIreadyLesson(file.name, rawText, grade);
+  const targetGrade = detected.meta ? detected.grade : grade;
+  document.getElementById("sel-grade").value = targetGrade;
 
-          blocks.forEach((block, idx) => {
-            const qMatch = block.match(/\b(Q[1-4])\b/i);
-            const dayMatch = block.match(/\bDay\s+(\d+)\b/i);
-            const q = (qMatch ? qMatch[1] : selectedQuarter).toUpperCase();
-            const d = Math.min(40, Math.max(1, dayMatch ? parseInt(dayMatch[1], 10) : (startDay + idx)));
-            const key = `G${grade}_${q}_D${d}`;
+  const sessions = buildSessionOnePagers(rawText, detected.meta, file.name);
+  const qBaseIdx = ["Q1", "Q2", "Q3", "Q4"].indexOf(selectedQuarter);
+  const startAbsDay = Math.max(0, qBaseIdx) * 40 + (startDay - 1);
 
-            const parsed = normalizeContent(parseLessonBlock(block));
-            const payload = Object.keys(parsed).length
-              ? parsed
-              : {
-                  what: block.split(/[.!?]/)[0]?.slice(0, 180) || file.name,
-                  ido: block.slice(0, 1200)
-                };
+  sessions.forEach((sessionContent, idx) => {
+    const absDay = Math.min(159, startAbsDay + idx);
+    const q = `Q${Math.floor(absDay / 40) + 1}`;
+    const d = (absDay % 40) + 1;
+    const key = `G${targetGrade}_${q}_D${d}`;
 
-            saved[key] = { ...(saved[key] || {}), ...payload };
-            if (!firstKey) firstKey = key;
-            updatedCount++;
-          });
+    saved[key] = { ...(saved[key] || {}), ...sessionContent };
+    if (!firstKey) firstKey = key;
+    updatedCount++;
+  });
+}
         } else if (lower.endsWith(".json")) {
           const text = await file.text();
           const items = JSON.parse(text);

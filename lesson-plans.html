@@ -42,7 +42,7 @@
     .box-head { font-size: 12px; font-weight: 800; color: #163783; text-transform: uppercase; display: flex; justify-content: space-between; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
     .box.teacher-box .box-head { color: #92400e; }
     .prob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .prob-item { border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px; min-height: 82px; font-size: 13px; }
+   .prob-item { border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px; min-height: 125px; font-size: 13px; display: flex; flex-direction: column; }
     .para-strip { background: #eff6ff; border: 1px dashed #163783; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-top: 10px; }
     .saved-msg { font-size: 12px; font-weight: 700; color: #059669; }
     .helper-note { font-size: 11px; color: #64748b; margin: 4px 0 0; }
@@ -54,7 +54,7 @@
       .sheet.hide-on-print { display: none !important; }
       .sheet:last-of-type { page-break-after: auto; }
       input, textarea { border: none !important; background: transparent !important; padding: 2px 0 !important; resize: none !important; }
-    }
+   .prob-item { min-height: 155px !important;}
   </style>
   <script src="config.js?v=3"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>

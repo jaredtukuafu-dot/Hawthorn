@@ -527,189 +527,242 @@ function detectIreadyLesson(fileName, text, fallbackGrade) {
   return { grade, meta };
 }
 
-function buildSessionOnePagers(rawText, meta, fileName) {
-  const daysCount = Math.max(1, parseInt(meta?.d, 10) || 1);
-  const cleanText = (rawText || "").replace(/\s+/g, " ").trim();
-  const baseParsed = typeof parseLessonBlock === "function" ? parseLessonBlock(rawText) : {};
+function getLessonDays(grade, lessonLabel) {
+  const daysPerQuarter = 40;
+  const flat = [];
+  let idx = 0;
 
-  const chunkSize = Math.max(1, Math.ceil(cleanText.length / daysCount));
-  const chunks = Array.from({ length: daysCount }, (_, i) =>
-    cleanText.slice(i * chunkSize, (i + 1) * chunkSize).trim()
-  );
+  (PACING[grade] || []).forEach(item => {
+    for (let s = 1; s <= item.d; s++) {
+      const qIdx = Math.min(3, Math.floor(idx / daysPerQuarter));
+      const quarter = `Q${qIdx + 1}`;
+      const qDay = (idx % daysPerQuarter) + 1;
+      flat.push({
+        key: `G${grade}_${quarter}_D${qDay}`,
+        quarter,
+        qDay,
+        unit: item.u,
+        lesson: item.l,
+        title: item.t,
+        why: item.why || "",
+        session: s,
+        totalSessions: item.d,
+        manip: item.manip
+      });
+      idx++;
+    }
+  });
 
-  const sessionFocus = [
-    "Explore & Build Concepts (Concept Intro)",
-    "Develop & Model Together (Guided Practice)",
-    "Apply & Compare Strategies (Mixed Practice)",
-    "Refine, Check & Review (Exit Mastery)",
-    "Flex, Reteach & Extension"
+  return flat.filter(d => d.lesson.toLowerCase() === String(lessonLabel || "").toLowerCase());
+}
+
+function downloadCurrentLessonJson() {
+  const grade = document.getElementById("sel-grade").value;
+  const key = document.getElementById("sel-day").value;
+  if (!key) return;
+
+  const flat = buildFlatDays(grade);
+  const current = flat.find(x => x.key === key);
+  if (!current) return;
+
+  const lessonDays = getLessonDays(grade, current.lesson);
+  const saved = getSavedMap();
+  const payload = lessonDays.map(d => ({ ...d, content: saved[d.key] || {} }));
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+  const slug = current.lesson.replace(/\s+/g, "-");
+  a.download = `Grade${grade}-${slug}-OnePagers.json`;
+  a.click();
+}
+
+function cleanPdfBoilerplate(rawText = "") {
+  return String(rawText)
+    .replace(/©Curriculum Associates,?\s*LLC[^.\n]*[.\n]?/gi, " ")
+    .replace(/Copying is not permitted\.?/gi, " ")
+    .replace(/Dear Family,[\s\S]*?(?=(?:Lesson\s+\d+|Session\s+\d+|Practice|Objective|$))/i, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function buildSynthesizedLessonDays(rawText, grade, meta, fileName) {
+  const days = getLessonDays(grade, meta?.l);
+  const count = days.length || Math.max(1, parseInt(meta?.d, 10) || 1);
+  const cleaned = cleanPdfBoilerplate(rawText);
+  const arcs = [
+    { name: "Launch & Concept Intro", bell: "Quick warm-up: identify the starting quantity and units.", exit: "1. Write the setup/rule.\n2. Circle which value is the base." },
+    { name: "Model & Guided Practice", bell: "Fix 1 common sign/unit error from yesterday.", exit: "1. Solve 1 guided check.\n2. Label final units." },
+    { name: "Compare & Apply", bell: "Compare 2 methods on a short real-world check.", exit: "1. Pick the faster strategy.\n2. Explain why in 1 sentence." },
+    { name: "Mastery & Error Analysis", bell: "Spot and fix the mistake in a worked example.", exit: "1. Mastery check problem.\n2. Confidence rating + 1 note." },
+    { name: "Flex, Reteach & Extension", bell: "Choice warm-up: Reteach frame or Extension task.", exit: "1. Show target goal.\n2. Next-step note for para." }
   ];
 
-  return Array.from({ length: daysCount }, (_, idx) => {
-    const sessionNum = idx + 1;
-    const focus = sessionFocus[idx] || `Session ${sessionNum} Practice`;
-    const lessonTitle = meta ? `${meta.l}: ${meta.t}` : fileName;
+  return Array.from({ length: count }, (_, i) => {
+    const slot = days[i] || {};
+    const arc = arcs[i] || arcs[arcs.length - 1];
+    const topic = meta?.t || slot.title || fileName;
+    const manip = meta?.manip || slot.manip || "Dry-erase boards, calculators, visual models";
+    const dayNum = i + 1;
 
     return {
-what: `${lessonTitle} — ${focus} (Day ${sessionNum} of ${daysCount}).`,
-      why: meta?.why || baseParsed.why || "",
-      how: `Score at least 4 out of 5 on You Do and 2 out of 2 on the Exit Ticket for Session ${sessionNum}.`,
-      vocab: baseParsed.vocab || "",
-      bell: idx === 0
-        ? (baseParsed.bell || "Warm-up from prior unit; review key vocabulary.")
-        : `Review Session ${idx} Exit Ticket error & 1 spiral check.`,
-      ido: chunks[idx] ? chunks[idx].slice(0, 450) : (baseParsed.ido || "Model the core example step-by-step."),
-      wedo: chunks[idx] ? chunks[idx].slice(450, 900) : (baseParsed.wedo || "Complete guided example together with para bounce cues."),
-p1: `Session ${sessionNum} Warm Check (${meta?.t || "Core skill"}) — show steps.`,
-      p2: `Session ${sessionNum} Guided-Style Practice — label units.`,
-      p3: `Session ${sessionNum} Sign / Rule Check — verify before solving.`,
-      p4: `Session ${sessionNum} Multi-Step Check — show stacked work.`,
-      p5: `Session ${sessionNum} Error Analysis — spot & fix the mistake.`,
-      exit: `1. Solve 1 ${focus} check.\n2. Circle your confidence (1–5) & write 1 cue.`,
-      manip: meta?.manip || baseParsed.manip || "",
-      tKeyFront: baseParsed.tKeyFront || "",
-      tKeyBack: baseParsed.tKeyBack || "",
-      tErrors: baseParsed.tErrors || "",
-      tPrompts: baseParsed.tPrompts || "",
-tSetup: meta?.manip ? `Pull before class: ${meta.manip}` : (baseParsed.tSetup || "")
-      };
-    });
-  }
-async function uploadLessonsFile(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      const grade = document.getElementById("sel-grade").value;
-      const selectedQuarter = document.getElementById("sel-quarter").value;
-      const startDay = Math.min(40, Math.max(1, parseInt(document.getElementById("upload-start-day").value, 10) || 1));
-      const saved = getSavedMap();
-
-      let updatedCount = 0;
-      let firstKey = "";
-
-const normalizeContent = (raw = {}) => {
-        const out = { ...raw };
-        if (raw.keyFront && !out.tKeyFront) out.tKeyFront = raw.keyFront;
-        if (raw.keyBack && !out.tKeyBack) out.tKeyBack = raw.keyBack;
-        if (raw.errors && !out.tErrors) out.tErrors = raw.errors;
-        if (raw.prompts && !out.tPrompts) out.tPrompts = raw.prompts;
-        if (raw.setup && !out.tSetup) out.tSetup = raw.setup;
-        delete out.quarter;
-        delete out.qDay;
-        delete out.keyFront;
-        delete out.keyBack;
-        delete out.errors;
-        delete out.prompts;
-        delete out.setup;
-        return out;
-      };
-
-      try {
-        const lower = file.name.toLowerCase();
-
-if (lower.endsWith(".pdf")) {
-  if (!window.pdfjsLib) throw new Error("PDF reader didn't load. Check your internet connection.");
-  document.getElementById("save-msg").textContent = "Reading PDF...";
-  const rawText = await extractTextFromLessonPdf(file);
-  const detected = detectIreadyLesson(file.name, rawText, grade);
-  const targetGrade = detected.meta ? detected.grade : grade;
-  document.getElementById("sel-grade").value = targetGrade;
-
-  const sessions = buildSessionOnePagers(rawText, detected.meta, file.name);
-  const qBaseIdx = ["Q1", "Q2", "Q3", "Q4"].indexOf(selectedQuarter);
-  const startAbsDay = Math.max(0, qBaseIdx) * 40 + (startDay - 1);
-
-  sessions.forEach((sessionContent, idx) => {
-    const absDay = Math.min(159, startAbsDay + idx);
-    const q = `Q${Math.floor(absDay / 40) + 1}`;
-    const d = (absDay % 40) + 1;
-    const key = `G${targetGrade}_${q}_D${d}`;
-
-    saved[key] = { ...(saved[key] || {}), ...sessionContent };
-    if (!firstKey) firstKey = key;
-    updatedCount++;
-  });
-        } else if (lower.endsWith(".json")) {
-          const text = await file.text();
-          const items = JSON.parse(text);
-          if (!Array.isArray(items)) throw new Error("JSON must be an array of days.");
-
-          items.forEach((item, idx) => {
-            const q = (item.quarter || selectedQuarter).toUpperCase();
-            const d = Math.min(40, Math.max(1, parseInt(item.qDay, 10) || (startDay + idx)));
-            const key = item.key || `G${grade}_${q}_D${d}`;
-            const rawContent = (item.content && typeof item.content === "object") ? item.content : item;
-            const content = normalizeContent(rawContent);
-
-            saved[key] = { ...(saved[key] || {}), ...content };
-            if (!firstKey) firstKey = key;
-            updatedCount++;
-          });
-        } else {
-          const text = await file.text();
-          const lines = text.split(/\r?\n/).filter(l => l.trim());
-          if (lines.length < 2) throw new Error("CSV needs a header row and at least 1 lesson row.");
-          const headers = parseCsvLine(lines[0]);
-
-          lines.slice(1).forEach((line, idx) => {
-            const cols = parseCsvLine(line);
-            const row = {};
-            headers.forEach((h, i) => { row[h] = cols[i] ?? ""; });
-            const q = (row.quarter || selectedQuarter).toUpperCase();
-            const d = Math.min(40, Math.max(1, parseInt(row.qDay, 10) || (startDay + idx)));
-            const key = `G${grade}_${q}_D${d}`;
-            const content = normalizeContent(row);
-
-            saved[key] = { ...(saved[key] || {}), ...content };
-            if (!firstKey) firstKey = key;
-            updatedCount++;
-          });
-        }
-
-        localStorage.setItem(STORE_KEY, JSON.stringify(saved));
-        populateQuarterDays();
-
-        if (firstKey) {
-          const match = firstKey.match(/^G\d+_(Q[1-4])_D(\d+)$/);
-          if (match) {
-            document.getElementById("sel-quarter").value = match[1];
-            populateQuarterDays();
-            const selDay = document.getElementById("sel-day");
-            if (Array.from(selDay.options).some(o => o.value === firstKey)) {
-              selDay.value = firstKey;
-              loadDay();
-            }
-          }
-        }
-
-        document.getElementById("save-msg").textContent = `Uploaded ${updatedCount} lesson(s)!`;
-      } catch (err) {
-        alert("Upload failed: " + err.message);
-      } finally {
-        event.target.value = "";
+      key: slot.key || null,
+      quarter: slot.quarter || null,
+      content: {
+        what: `${meta?.l || "Lesson"}: ${topic} — ${arc.name} (Day ${dayNum} of ${count}).`,
+        why: meta?.why || slot.why || `Applies ${topic} to real-world budgeting, rates, and verification.`,
+        how: `Score at least 4/5 on You Do and 2/2 on the Exit Ticket for Day ${dayNum}.`,
+        bell: arc.bell,
+        exit: arc.exit,
+        ido: `Model (${arc.name}): highlight key quantities, write the formula/setup, and verify units.\nExcerpt: ${cleaned.slice(i * 180, i * 180 + 180)}`,
+        wedo: `Guided bounce with students: co-write the first step before computing.`,
+        p1: `Day ${dayNum} Practice 1 (${topic}) — show setup & units.`,
+        p2: `Day ${dayNum} Practice 2 — solve & check reasonableness.`,
+        p3: `Day ${dayNum} Practice 3 — multi-step application.`,
+        p4: `Day ${dayNum} Practice 4 — compare two values/rates.`,
+        p5: `Day ${dayNum} Error Analysis — find & correct the mistake.`,
+        manip: `Manipulatives: ${manip}`,
+        tKeyFront: `Bell & Exit Key: Verify units, direction/sign, and 2/2 mastery check.`,
+        tKeyBack: `I Do / We Do / You Do Key: Check setup before calculation; target 4/5.`,
+        tErrors: `• Flipping numerator/denominator or dropping negative signs.\n• Skipping intermediate steps.`,
+        tPrompts: `• "What is the starting amount?"\n• "Show me your fraction before using a calculator."`,
+        tSetup: `Pull before class: ${manip}`
       }
-    }
-    function buildFlatDays(grade) {
-      const list = [];
-      const daysPerQuarter = 40;
-      let idx = 0;
-      PACING[grade].forEach(item => {
-        for (let s = 1; s <= item.d; s++) {
-          const qIdx = Math.min(3, Math.floor(idx / daysPerQuarter));
-          const quarter = `Q${qIdx + 1}`;
-          const qDay = (idx % daysPerQuarter) + 1;
-          list.push({
-            key: `G${grade}_${quarter}_D${qDay}`,
-            quarter, qDay,
-            unit: item.u, lesson: item.l, title: item.t,
-            session: s, totalSessions: item.d, manip: item.manip, why: item.why
-          });
-          idx++;
+    };
+  });
+}
+
+async function uploadLessonsFile(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const gradeSel = document.getElementById("sel-grade");
+  const quarterSel = document.getElementById("sel-quarter");
+  const daySel = document.getElementById("sel-day");
+  const grade = gradeSel.value;
+  const selectedQuarter = quarterSel.value;
+  const startDay = Math.min(40, Math.max(1, parseInt(document.getElementById("upload-start-day").value, 10) || 1));
+  const saved = getSavedMap();
+
+  const normalizeContent = (raw = {}) => {
+    const out = { ...raw };
+    if (raw.keyFront && !out.tKeyFront) out.tKeyFront = raw.keyFront;
+    if (raw.keyBack && !out.tKeyBack) out.tKeyBack = raw.keyBack;
+    if (raw.errors && !out.tErrors) out.tErrors = raw.errors;
+    if (raw.prompts && !out.tPrompts) out.tPrompts = raw.prompts;
+    if (raw.setup && !out.tSetup) out.tSetup = raw.setup;
+    delete out.quarter;
+    delete out.qDay;
+    delete out.keyFront;
+    delete out.keyBack;
+    delete out.errors;
+    delete out.prompts;
+    delete out.setup;
+    return out;
+  };
+
+  let updatedCount = 0;
+  let targetGrade = grade;
+  let targetQuarter = selectedQuarter;
+  let firstKey = "";
+
+  try {
+    const lower = file.name.toLowerCase();
+
+    if (lower.endsWith(".pdf")) {
+      if (!window.pdfjsLib) throw new Error("PDF reader didn't load.");
+      document.getElementById("save-msg").textContent = "Reading PDF...";
+      const rawText = await extractTextFromLessonPdf(file);
+      const detected = typeof detectIreadyLesson === "function"
+        ? detectIreadyLesson(file.name, rawText, grade)
+        : { grade, meta: null };
+      targetGrade = detected.meta ? detected.grade : grade;
+
+      const generated = buildSynthesizedLessonDays(rawText, targetGrade, detected.meta, file.name);
+      const qBase = ["Q1", "Q2", "Q3", "Q4"].indexOf(selectedQuarter);
+
+generated.forEach((entry, idx) => {
+        const absDay = Math.min(159, Math.max(0, qBase) * 40 + (startDay - 1) + idx);
+        const fallbackQ = `Q${Math.floor(absDay / 40) + 1}`;
+        const fallbackD = (absDay % 40) + 1;
+        const key = entry.key || `G${targetGrade}_${fallbackQ}_D${fallbackD}`;
+        const q = entry.quarter || fallbackQ;
+
+        saved[key] = { ...(saved[key] || {}), ...entry.content };
+        if (!firstKey) {
+          firstKey = key;
+          targetQuarter = q;
         }
+        updatedCount++;
       });
-      return list;
+    } else if (lower.endsWith(".json")) {
+      const items = JSON.parse(await file.text());
+      if (!Array.isArray(items)) throw new Error("JSON must be an array of days.");
+      items.forEach((item, idx) => {
+        const q = (item.quarter || selectedQuarter).toUpperCase();
+        const d = Math.min(40, Math.max(1, parseInt(item.qDay, 10) || (startDay + idx)));
+        const key = item.key || `G${grade}_${q}_D${d}`;
+        const rawContent = (item.content && typeof item.content === "object") ? item.content : item;
+        const content = normalizeContent(rawContent);
+        saved[key] = { ...(saved[key] || {}), ...content };
+        if (!firstKey) { firstKey = key; targetQuarter = q; }
+        updatedCount++;
+      });
+    } else {
+      const lines = (await file.text()).split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) throw new Error("CSV needs a header row and at least 1 row.");
+      const headers = parseCsvLine(lines[0]);
+      lines.slice(1).forEach((line, idx) => {
+        const cols = parseCsvLine(line);
+        const row = {};
+        headers.forEach((h, i) => { row[h] = cols[i] ?? ""; });
+        const q = (row.quarter || selectedQuarter).toUpperCase();
+        const d = Math.min(40, Math.max(1, parseInt(row.qDay, 10) || (startDay + idx)));
+        const key = `G${grade}_${q}_D${d}`;
+        const content = normalizeContent(row);
+        saved[key] = { ...(saved[key] || {}), ...content };
+        if (!firstKey) { firstKey = key; targetQuarter = q; }
+        updatedCount++;
+      });
     }
 
+    localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+    gradeSel.value = targetGrade;
+    quarterSel.value = targetQuarter;
+    populateQuarterDays();
+
+    if (firstKey && Array.from(daySel.options).some(o => o.value === firstKey)) {
+      daySel.value = firstKey;
+      loadDay();
+    }
+
+    document.getElementById("save-msg").textContent = `Generated ${updatedCount} day one-pager(s) → ${targetQuarter}!`;
+  } catch (err) {
+    alert("Upload failed: " + err.message);
+  } finally {
+    event.target.value = "";
+  }
+}
+
+function buildFlatDays(grade) {
+  const list = [];
+  const daysPerQuarter = 40;
+  let idx = 0;
+  PACING[grade].forEach(item => {
+    for (let s = 1; s <= item.d; s++) {
+      const qIdx = Math.min(3, Math.floor(idx / daysPerQuarter));
+      const quarter = `Q${qIdx + 1}`;
+      const qDay = (idx % daysPerQuarter) + 1;
+      list.push({
+        key: `G${grade}_${quarter}_D${qDay}`,
+        quarter, qDay,
+        unit: item.u, lesson: item.l, title: item.t,
+        session: s, totalSessions: item.d, manip: item.manip, why: item.why
+      });
+      idx++;
+    }
+  });
+  return list;
+}
     function populateQuarterDays() {
       const grade = document.getElementById("sel-grade").value;
       const quarter = document.getElementById("sel-quarter").value;

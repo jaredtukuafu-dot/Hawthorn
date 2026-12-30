@@ -572,6 +572,7 @@ exit: `1. Core check (${focus})\n 2. Explain one step in your own words.`,
       tErrors: baseParsed.tErrors || "",
       tPrompts: baseParsed.tPrompts || "",
 tSetup: meta?.manip ? `Pull before class: ${meta.manip}` : (baseParsed.tSetup || "")
+      };
     });
   }
 async function uploadLessonsFile(event) {

@@ -368,3 +368,10 @@ function mountGlobalStudentSwitcher() {
   wrap.appendChild(select);
 
   if (badge) {
+badge.replaceWith(wrap);
+  } else if (header) {
+    header.appendChild(wrap);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", mountGlobalStudentSwitcher);

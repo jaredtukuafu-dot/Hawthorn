@@ -84,33 +84,35 @@
   <div class="container">
     <div class="card no-print">
       <h2>
-        <span>Select Grade, Quarter &amp; Day (Hawthorn 2026–2027 Calendar)</span>
+<span>Select Grade, Quarter &amp; Day</span>
         <span style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <label style="font-size:12px; font-weight:600; color:#334155;">
             <input type="checkbox" id="toggle-teacher-sheet" checked onchange="toggleTeacherPrint()" /> Print Page 3 (Teacher/Para Key)
           </label>
-          <button type="button" class="btn btn-gold btn-sm" onclick="saveCurrentDay()">&#9733; Save Customizations</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print Packet</button>
+<button type="button" class="btn btn-gold btn-sm" onclick="saveCurrentDay()">&#9733; Save Day</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print Day</button>
+          <button type="button" class="btn btn-sm" style="background:#0f172a; color:#fff;" onclick="downloadQuarterJson()">Download Quarter (.json)</button>
         </span>
       </h2>
       <div class="form-row">
         <label><strong>Grade:</strong>
-          <select id="sel-grade" onchange="populateQuarterDays()">
+<select id="sel-grade" onchange="populateQuarterDays()">
             <option value="7">7th Grade Resource Math</option>
             <option value="8">8th Grade Resource Math</option>
           </select>
         </label>
         <label><strong>Quarter:</strong>
           <select id="sel-quarter" onchange="populateQuarterDays()">
-            <option value="Q1">Q1 (Aug 19 – Oct 26)</option>
-            <option value="Q2">Q2 (Oct 27 – Jan 15)</option>
-            <option value="Q3">Q3 (Jan 19 – Mar 19)</option>
-            <option value="Q4">Q4 (Mar 23 – May 28)</option>
+            <option value="Q1">Quarter 1</option>
+            <option value="Q2">Quarter 2</option>
+            <option value="Q3">Quarter 3</option>
+            <option value="Q4">Quarter 4</option>
           </select>
         </label>
         <label style="flex:1; min-width:260px;"><strong>Day:</strong>
           <select id="sel-day" onchange="loadDay()" style="width:100%; max-width:520px;"></select>
         </label>
+        <button type="button" class="btn btn-sm" style="background:#fee2e2; color:#991b1b;" onclick="toggleSkipCurrentDay()">Skip / Flex Day</button>
         <span id="save-msg" class="saved-msg"></span>
       </div>
     </div>
@@ -248,43 +250,6 @@
   </footer>
 
   <script>
-    // Exact Hawthorn Academy 2026–2027 No-School Dates
-    const NO_SCHOOL_2627 = new Set([
-      "2026-09-07", "2026-10-02", "2026-10-19", "2026-10-20", "2026-10-30",
-      "2026-11-25", "2026-11-26", "2026-11-27",
-      "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25",
-      "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01",
-      "2027-01-11", "2027-01-18", "2027-02-15", "2027-02-26", "2027-03-22",
-      "2027-04-05", "2027-04-06", "2027-04-07", "2027-04-08", "2027-04-09"
-    ]);
-
-    const QUARTERS_2627 = [
-      { id: "Q1", start: "2026-08-19", end: "2026-10-26" },
-      { id: "Q2", start: "2026-10-27", end: "2027-01-15" },
-      { id: "Q3", start: "2027-01-19", end: "2027-03-19" },
-      { id: "Q4", start: "2027-03-23", end: "2027-05-28" }
-    ];
-
-    function getQuarterDates() {
-      const all = [];
-      QUARTERS_2627.forEach(q => {
-        let cur = new Date(q.start + "T12:00:00");
-        const end = new Date(q.end + "T12:00:00");
-        let qDay = 1;
-        while (cur <= end) {
-          const dow = cur.getDay();
-          const iso = cur.toISOString().split("T")[0];
-          if (dow !== 0 && dow !== 6 && !NO_SCHOOL_2627.has(iso)) {
-            all.push({ quarter: q.id, qDay, iso, label: cur.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) });
-            qDay++;
-          }
-          cur.setDate(cur.getDate() + 1);
-        }
-      });
-      return all;
-    }
-
-    const ALL_DATES = getQuarterDates();
 
     // Rich defaults including real SpEd error patterns & para prompts
     const LESSON_DEFAULTS = {
@@ -390,20 +355,52 @@
 
     const STORE_KEY = "hawthorn_onepagers_v3";
 
-    function toggleTeacherPrint() {
+function toggleTeacherPrint() {
       const checked = document.getElementById("toggle-teacher-sheet").checked;
       document.getElementById("teacher-sheet").classList.toggle("hide-on-print", !checked);
     }
 
+    const SKIP_KEY = "hawthorn_skipped_days_v1";
+
+    function getSkippedSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(SKIP_KEY) || "[]")); } catch { return new Set(); }
+    }
+
+    function toggleSkipCurrentDay() {
+      const key = document.getElementById("sel-day").value;
+      if (!key) return;
+      const skipped = getSkippedSet();
+      if (skipped.has(key)) skipped.delete(key);
+      else skipped.add(key);
+      localStorage.setItem(SKIP_KEY, JSON.stringify([...skipped]));
+      populateQuarterDays();
+      document.getElementById("save-msg").textContent = skipped.has(key) ? "Marked as Flex/Skip!" : "Restored!";
+    }
+
+    function downloadQuarterJson() {
+      const grade = document.getElementById("sel-grade").value;
+      const quarter = document.getElementById("sel-quarter").value;
+      const days = buildFlatDays(grade).filter(x => x.quarter === quarter);
+      const saved = getSavedMap();
+      const payload = days.map(d => ({ ...d, content: saved[d.key] || {} }));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      a.download = `Grade${grade}-${quarter}-OnePagers.json`;
+      a.click();
+    }
+
     function buildFlatDays(grade) {
       const list = [];
+      const daysPerQuarter = 40;
       let idx = 0;
       PACING[grade].forEach(item => {
         for (let s = 1; s <= item.d; s++) {
-          const cal = ALL_DATES[idx] || { quarter: "Q4", qDay: idx + 1, label: "Flex Day" };
+          const qIdx = Math.min(3, Math.floor(idx / daysPerQuarter));
+          const quarter = `Q${qIdx + 1}`;
+          const qDay = (idx % daysPerQuarter) + 1;
           list.push({
-            key: `G${grade}_${cal.quarter}_D${cal.qDay}`,
-            quarter: cal.quarter, qDay: cal.qDay, dateLabel: cal.label,
+            key: `G${grade}_${quarter}_D${qDay}`,
+            quarter, qDay,
             unit: item.u, lesson: item.l, title: item.t,
             session: s, totalSessions: item.d, manip: item.manip
           });
@@ -411,16 +408,18 @@
         }
       });
       return list;
-    }
+}
 
     function populateQuarterDays() {
       const grade = document.getElementById("sel-grade").value;
       const quarter = document.getElementById("sel-quarter").value;
       const days = buildFlatDays(grade).filter(x => x.quarter === quarter);
+      const skipped = getSkippedSet();
       const sel = document.getElementById("sel-day");
-      sel.innerHTML = days.map(d =>
-        `<option value="${d.key}">${d.quarter} Day ${d.qDay} (${d.dateLabel}) — ${d.lesson} (${d.session}/${d.totalSessions}): ${d.title}</option>`
-      ).join("");
+      sel.innerHTML = days.map(d => {
+        const tag = skipped.has(d.key) ? " [SKIP/FLEX]" : "";
+        return `<option value="${d.key}">${d.quarter} Day ${d.qDay}${tag} — ${d.lesson} (${d.session}/${d.totalSessions}): ${d.title}</option>`;
+      }).join("");
       loadDay();
     }
 
@@ -437,9 +436,9 @@
       const preset = LESSON_DEFAULTS[`${grade}_${meta.lesson}`] || {};
 
       document.getElementById("display-title").textContent = `${meta.quarter} · Day ${meta.qDay} — ${meta.lesson} (Session ${meta.session}/${meta.totalSessions}): ${meta.title}`;
-      document.getElementById("display-date").textContent = meta.dateLabel;
-      document.getElementById("display-title-back").textContent = `${meta.quarter} · Day ${meta.qDay} (${meta.dateLabel}) — ${meta.title}`;
-      document.getElementById("display-title-teacher").textContent = `${meta.quarter} · Day ${meta.qDay} (${meta.dateLabel}) — Teacher / Para Guide & Answer Key`;
+document.getElementById("display-date").textContent = "______________";
+      document.getElementById("display-title-back").textContent = `${meta.quarter} · Day ${meta.qDay} — ${meta.title}`;
+      document.getElementById("display-title-teacher").textContent = `${meta.quarter} · Day ${meta.qDay} — Teacher / Para Guide & Answer Key`;
       document.getElementById("display-meta").textContent = `${grade}th Grade · ${meta.unit} · FRONT SIDE (Page 1 of 2)`;
 
       document.getElementById("f-what").value = saved.what || preset.what || `Understand and apply ${meta.title} (${meta.lesson}, Day ${meta.session} of ${meta.totalSessions}).`;

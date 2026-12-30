@@ -21,7 +21,7 @@
     .card h2 { margin: 0 0 12px; font-size: 17px; color: #163783; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
     input, select, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; font-family: inherit; background: #fff; color: #0f172a; box-sizing: border-box; }
-    textarea { width: 100%; min-height: 62px; resize: vertical; }
+    textarea { width: 100%; min-height: 62px; resize: vertical; line-height: 1.45; }
     .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
     .btn-primary { background: #163783; color: #fff; }
     .btn-gold { background: #F59E0B; color: #0f172a; }
@@ -45,6 +45,7 @@
     .prob-item { border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px; min-height: 82px; font-size: 13px; }
     .para-strip { background: #eff6ff; border: 1px dashed #163783; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-top: 10px; }
     .saved-msg { font-size: 12px; font-weight: 700; color: #059669; }
+    .helper-note { font-size: 11px; color: #64748b; margin: 4px 0 0; }
     @media print {
       header, nav, .no-print, footer { display: none !important; }
       body { background: #fff; }
@@ -56,6 +57,12 @@
     }
   </style>
   <script src="config.js?v=3"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+  </script>
 </head>
 <body>
   <header>
@@ -84,19 +91,19 @@
   <div class="container">
     <div class="card no-print">
       <h2>
-<span>Select Grade, Quarter &amp; Day</span>
+        <span>Select Grade, Quarter &amp; Day</span>
         <span style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <label style="font-size:12px; font-weight:600; color:#334155;">
             <input type="checkbox" id="toggle-teacher-sheet" checked onchange="toggleTeacherPrint()" /> Print Page 3 (Teacher/Para Key)
           </label>
-<button type="button" class="btn btn-gold btn-sm" onclick="saveCurrentDay()">&#9733; Save Day</button>
+          <button type="button" class="btn btn-gold btn-sm" onclick="saveCurrentDay()">&#9733; Save Day</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print Day</button>
-          <button type="button" class="btn btn-sm" style="background:#0f172a; color:#fff;" onclick="downloadQuarterJson()">Download Quarter (.json)</button>
+          <button type="button" class="btn btn-sm" style="background:#0f172a; color:#fff;" onclick="downloadQuarterJson()" title="Saves a backup file of all 40 days in this quarter so you can restore or share it later.">Backup Quarter (.json)</button>
         </span>
       </h2>
       <div class="form-row">
         <label><strong>Grade:</strong>
-<select id="sel-grade" onchange="populateQuarterDays()">
+          <select id="sel-grade" onchange="populateQuarterDays()">
             <option value="7">7th Grade Resource Math</option>
             <option value="8">8th Grade Resource Math</option>
           </select>
@@ -109,21 +116,23 @@
             <option value="Q4">Quarter 4</option>
           </select>
         </label>
-        <label style="flex:1; min-width:260px;"><strong>Day:</strong>
-          <select id="sel-day" onchange="loadDay()" style="width:100%; max-width:520px;"></select>
+        <label style="flex:1; min-width:300px; display:flex; align-items:center; gap:8px;">
+          <strong style="white-space:nowrap;">Day:</strong>
+          <select id="sel-day" onchange="loadDay()" style="flex:1; width:100%; min-width:220px; max-width:100%;"></select>
         </label>
-<button type="button" class="btn btn-sm" style="background:#fee2e2; color:#991b1b;" onclick="toggleSkipCurrentDay()">Skip / Flex Day</button>
+        <button type="button" class="btn btn-sm" style="background:#fee2e2; color:#991b1b;" onclick="toggleSkipCurrentDay()">Skip / Flex Day</button>
         <span id="save-msg" class="saved-msg"></span>
       </div>
       <div class="form-row" style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1; align-items:center;">
-        <label style="font-size:12px;"><strong>Upload Week / Quarter (.json or .csv):</strong>
-          <input type="file" id="upload-lessons-file" accept=".json,.csv" onchange="uploadLessonsFile(event)" style="font-size:12px; margin-left:4px;" />
+        <label style="font-size:12px;"><strong>Upload Week / Quarter (.pdf, .json, or .csv):</strong>
+          <input type="file" id="upload-lessons-file" accept=".pdf,.json,.csv" onchange="uploadLessonsFile(event)" style="font-size:12px; margin-left:4px;" />
         </label>
         <label style="font-size:12px;"><strong>Start at Day:</strong>
           <input type="number" id="upload-start-day" min="1" max="40" value="1" style="width:62px; padding:4px 6px;" title="For weekly uploads without Day numbers, start placing lessons on this Quarter Day." />
         </label>
         <button type="button" class="btn btn-sm" style="background:#e2e8f0; color:#0f172a;" onclick="downloadCsvTemplate()">Download CSV Template</button>
       </div>
+      <p class="helper-note"><strong>Tip:</strong> <em>Backup Quarter (.json)</em> saves all 40 days from this browser so you can restore or share them on another computer. For PDFs, labeled sections (e.g., <em>Objective:</em>, <em>Bell Starter:</em>, <em>I Do:</em>, <em>We Do:</em>, <em>Exit Ticket:</em>) auto-fill directly into the matching boxes.</p>
     </div>
 
     <!-- FRONT SIDE: PAGE 1 OF 2 -->
@@ -259,7 +268,6 @@
   </footer>
 
   <script>
-
     // Rich defaults including real SpEd error patterns & para prompts
     const LESSON_DEFAULTS = {
       "7_Lesson 7": {
@@ -290,86 +298,85 @@
 
     const PACING = {
       "7": [
-        { u: "Unit 1", l: "Lesson 0", t: "First Five Days (Routines & Math Talk)", d: 5, manip: "Whiteboards, dry-erase markers, place-value charts" },
-        { u: "Unit 1", l: "Lesson 1", t: "Solve Problems Involving Scale", d: 5, manip: "Rulers, grid paper, color tiles" },
-        { u: "Unit 1", l: "Lesson 2", t: "Find Unit Rates Involving Ratios of Fractions", d: 3, manip: "Fraction strips, double number line mats" },
-        { u: "Unit 1", l: "Lesson 3", t: "Understand Proportional Relationships", d: 3, manip: "Ratio tables, color counters" },
-        { u: "Unit 1", l: "Lesson 4", t: "Represent Proportional Relationships", d: 4, manip: "Coordinate plane dry-erase mats, rulers" },
-        { u: "Unit 1", l: "Lesson 5", t: "Solve Proportional Relationship Problems", d: 3, manip: "Percent bars, calculators" },
-        { u: "Unit 1", l: "Lesson 6", t: "Area and Circumference of Circles", d: 4, manip: "String, rulers, circular lids, formula sheet" },
-        { u: "Unit 2", l: "Lesson 7", t: "Understand Addition with Negative Integers", d: 3, manip: "Two-color integer chips, laminated number lines" },
-        { u: "Unit 2", l: "Lesson 8", t: "Add with Negative Integers", d: 4, manip: "Two-color integer chips, horizontal/vertical number lines" },
-        { u: "Unit 2", l: "Lesson 9", t: "Understand Subtraction with Negative Integers", d: 3, manip: "Two-color integer chips, Keep-Change-Flip cards" },
-        { u: "Unit 2", l: "Lesson 10", t: "Add & Subtract Positive and Negative Numbers", d: 4, manip: "Integer chips, number line slider" },
-        { u: "Unit 3", l: "Lesson 11", t: "Understand Multiplication with Negative Integers", d: 3, manip: "Two-color chips, sign-rule desk card" },
-        { u: "Unit 3", l: "Lesson 12", t: "Multiply & Divide with Negative Numbers", d: 4, manip: "Sign-rule card, multiplication chart, calculator" },
-        { u: "Unit 3", l: "Lesson 13", t: "Terminating & Repeating Decimals", d: 4, manip: "Long-division templates, calculators" },
-        { u: "Unit 3", l: "Lesson 14", t: "Four Operations with Negative Numbers", d: 3, manip: "Color-coded PEMDAS cards, number line" },
-        { u: "Unit 4", l: "Lesson 15", t: "Write Equivalent Expressions", d: 4, manip: "Algebra tiles, highlighters for like terms" },
-        { u: "Unit 4", l: "Lesson 16", t: "Understand Reasons for Rewriting Expressions", d: 3, manip: "Algebra tiles, percent discount strips" },
-        { u: "Unit 4", l: "Lesson 17", t: "Understand Multi-Step Equations", d: 4, manip: "Balance scale mat, algebra tiles" },
-        { u: "Unit 4", l: "Lesson 18", t: "Write and Solve Multi-Step Equations", d: 4, manip: "Step-by-step equation mat, algebra tiles" },
-        { u: "Unit 4", l: "Lesson 19", t: "Write and Solve Inequalities", d: 5, manip: "Open/closed dot number line cards, Negative Flip card" },
-        { u: "Unit 5", l: "Lesson 20", t: "Solve Problems Involving Percents", d: 4, manip: "10x10 percent grids, calculators, tip/tax cards" },
-        { u: "Unit 5", l: "Lesson 21", t: "Percent Change and Percent Error", d: 4, manip: "Double number lines, calculators" },
-        { u: "Unit 5", l: "Lesson 22", t: "Understand Random Sampling", d: 3, manip: "Color cubes in opaque bag, sampling mats" },
-        { u: "Unit 5", l: "Lesson 23", t: "Reason About Random Samples", d: 4, manip: "Spinner, tally charts, calculators" },
-        { u: "Unit 5", l: "Lesson 24", t: "Compare Populations", d: 4, manip: "Dot plot strips, box plot templates" },
-        { u: "Unit 6", l: "Lesson 25", t: "Area and Surface Area", d: 5, manip: "3D folding nets, unit square tiles, rulers" },
-        { u: "Unit 6", l: "Lesson 26", t: "Solve Problems Involving Volume", d: 4, manip: "Unit cubes, 3D prism models, formula sheet" },
-        { u: "Unit 6", l: "Lesson 27", t: "Plane Sections of 3D Figures", d: 3, manip: "Play-Doh + plastic knife, 3D geometric solids" },
-        { u: "Unit 6", l: "Lesson 28", t: "Find Unknown Angle Measures", d: 4, manip: "Protractors, patty paper, angle-pair cards" },
-        { u: "Unit 6", l: "Lesson 29", t: "Draw Plane Figures with Given Conditions", d: 5, manip: "Rulers, protractors, straws/pipe cleaners" },
-        { u: "Unit 7", l: "Lesson 30", t: "Understand Probability", d: 3, manip: "Spinners, dice, two-color chips" },
-        { u: "Unit 7", l: "Lesson 31", t: "Experimental Probability", d: 4, manip: "Dice, coins, tally recording mats" },
-        { u: "Unit 7", l: "Lesson 32", t: "Probability Models", d: 4, manip: "Fraction strips, spinners, probability line" },
-        { u: "Unit 7", l: "Lesson 33", t: "Compound Events", d: 5, manip: "Tree-diagram templates, two-color counters, dice" }
+        { u: "Unit 1", l: "Lesson 0", t: "First Five Days (Routines & Math Talk)", d: 5, manip: "Whiteboards, dry-erase markers, place-value charts", why: "Setting up how we check answers, explain our thinking, and use tools helps you work faster and more independently all year—just like learning the layout of a new job or sport." },
+        { u: "Unit 1", l: "Lesson 1", t: "Solve Problems Involving Scale", d: 5, manip: "Rulers, grid paper, color tiles", why: "Reading a Google Maps distance (1 inch = 2 miles), resizing a photo for social media, or building from a blueprint all depend on keeping scale factors exact." },
+        { u: "Unit 1", l: "Lesson 2", t: "Find Unit Rates Involving Ratios of Fractions", d: 3, manip: "Fraction strips, double number line mats", why: "Comparing cereal prices per ounce, checking how many miles you get per gallon of gas, or calculating your hourly pay when you work 1/2-hour shifts uses unit rates." },
+        { u: "Unit 1", l: "Lesson 3", t: "Understand Proportional Relationships", d: 3, manip: "Ratio tables, color counters", why: "Doubling a cookie recipe, converting dollars to another currency, or knowing if a streaming plan charges the same price per month tells you if a relationship is truly fair and proportional." },
+        { u: "Unit 1", l: "Lesson 4", t: "Represent Proportional Relationships", d: 4, manip: "Coordinate plane dry-erase mats, rulers", why: "Graphs and tables let you instantly spot whether a savings account or road trip is moving at a steady pace—without having to guess." },
+        { u: "Unit 1", l: "Lesson 5", t: "Solve Proportional Relationship Problems", d: 3, manip: "Percent bars, calculators", why: "Finding a 20% tip at a restaurant, estimating how much paint covers a whole bedroom wall, or scaling a recipe from 4 servings to 12 uses proportional problem-solving." },
+        { u: "Unit 1", l: "Lesson 6", t: "Area and Circumference of Circles", d: 4, manip: "String, rulers, circular lids, formula sheet", why: "Comparing a 12-inch vs. 16-inch pizza for the best deal (area), measuring fencing around a round trampoline (circumference), or calculating bike tire rotation distance all use circle formulas." },
+        { u: "Unit 2", l: "Lesson 7", t: "Understand Addition with Negative Integers", d: 3, manip: "Two-color integer chips, laminated number lines", why: "Tracking basketball plus-minus stats, a Utah temperature swing (-8°F + 15°F), football yardage (+5 yards, -7 yards), or paying back borrowed money all use positive and negative integers." },
+        { u: "Unit 2", l: "Lesson 8", t: "Add with Negative Integers", d: 4, manip: "Two-color integer chips, horizontal/vertical number lines", why: "Adding a refund to an overdrawn bank balance or finding your final elevation after hiking down into a canyon and back up requires combining negative and positive amounts." },
+        { u: "Unit 2", l: "Lesson 9", t: "Understand Subtraction with Negative Integers", d: 3, manip: "Two-color integer chips, Keep-Change-Flip cards", why: "Finding the temperature difference between a morning low of -5°F and an afternoon high of 18°F—or how many points behind a team is—requires subtracting negatives accurately." },
+        { u: "Unit 2", l: "Lesson 10", t: "Add & Subtract Positive and Negative Numbers", d: 4, manip: "Integer chips, number line slider", why: "Keeping track of a real bank account with deposits (+) and withdrawals/charges (-)—including decimals and fractions—keeps you from accidentally overdrawing." },
+        { u: "Unit 3", l: "Lesson 11", t: "Understand Multiplication with Negative Integers", d: 3, manip: "Two-color chips, sign-rule desk card", why: "If a subscription withdraws $12 every month for 4 months (4 × -$12 = -$48), multiplying negatives shows the exact total drop in your balance." },
+        { u: "Unit 3", l: "Lesson 12", t: "Multiply & Divide with Negative Numbers", d: 4, manip: "Sign-rule card, multiplication chart, calculator", why: "Splitting a group debt equally among 3 friends or calculating how fast an airplane loses altitude per minute uses signed multiplication and division." },
+        { u: "Unit 3", l: "Lesson 13", t: "Terminating & Repeating Decimals", d: 4, manip: "Long-division templates, calculators", why: "Splitting a $10 bill three ways ($3.333...) vs. four ways ($2.50) shows why some fractions turn into clean decimals and others repeat forever." },
+        { u: "Unit 3", l: "Lesson 14", t: "Four Operations with Negative Numbers", d: 3, manip: "Color-coded PEMDAS cards, number line", why: "Real-world budgets and science labs combine deposits, fees, and splitting costs in a single step—order of operations with negatives makes sure the final total is actually right." },
+        { u: "Unit 4", l: "Lesson 15", t: "Write Equivalent Expressions", d: 4, manip: "Algebra tiles, highlighters for like terms", why: "Grouping similar items in a shopping cart (3 hoodies + 2 hoodies = 5 hoodies) or simplifying a checkout discount makes messy calculations fast and error-free." },
+        { u: "Unit 4", l: "Lesson 16", t: "Understand Reasons for Rewriting Expressions", d: 3, manip: "Algebra tiles, percent discount strips", why: "Seeing that a 15% discount means paying 85% (x - 0.15x = 0.85x) lets you calculate sale prices in one quick step right in the store." },
+        { u: "Unit 4", l: "Lesson 17", t: "Understand Multi-Step Equations", d: 4, manip: "Balance scale mat, algebra tiles", why: "Balancing both sides of an equation is like keeping a receipt total accurate when you figure out an unknown price after a flat delivery fee or coupon." },
+        { u: "Unit 4", l: "Lesson 18", t: "Write and Solve Multi-Step Equations", d: 4, manip: "Step-by-step equation mat, algebra tiles", why: "Figuring out how many hours you need to work at $15/hour—after a $40 bonus—to buy a $250 pair of shoes uses a two-step equation." },
+        { u: "Unit 4", l: "Lesson 19", t: "Write and Solve Inequalities", d: 5, manip: "Open/closed dot number line cards, Negative Flip card", why: "Staying under a $50 gift card limit, meeting a minimum height requirement at Lagoon, or spending down a party budget uses inequalities to show every amount that still works." },
+        { u: "Unit 5", l: "Lesson 20", t: "Solve Problems Involving Percents", d: 4, manip: "10x10 percent grids, calculators, tip/tax cards", why: "Calculating Utah sales tax at checkout, leaving a 15–20% restaurant tip, or figuring out how much you save during a 30% off sale uses percents every single week." },
+        { u: "Unit 5", l: "Lesson 21", t: "Percent Change and Percent Error", d: 4, manip: "Double number lines, calculators", why: "Seeing how much gas prices jumped this month (percent increase) or how far off a weather forecast was (percent error) helps you read news and prices critically." },
+        { u: "Unit 5", l: "Lesson 22", t: "Understand Random Sampling", d: 3, manip: "Color cubes in opaque bag, sampling mats", why: "Companies don't taste every single chip in a factory—they test a fair random sample. A biased sample (like only asking your best friends) gives misleading results." },
+        { u: "Unit 5", l: "Lesson 23", t: "Reason About Random Samples", d: 4, manip: "Spinner, tally charts, calculators", why: "Using a survey of 50 students to predict how many lunches a 600-student school needs saves food, money, and time." },
+        { u: "Unit 5", l: "Lesson 24", t: "Compare Populations", d: 4, manip: "Dot plot strips, box plot templates", why: "Comparing two basketball players' scores or average temperatures between Taylorsville and Miami helps you see which option is actually higher and more consistent." },
+        { u: "Unit 6", l: "Lesson 25", t: "Area and Surface Area", d: 5, manip: "3D folding nets, unit square tiles, rulers", why: "Knowing how much wrapping paper covers a gift box, how much paint covers a room, or how much cardboard makes a shipping box requires finding surface area." },
+        { u: "Unit 6", l: "Lesson 26", t: "Solve Problems Involving Volume", d: 4, manip: "Unit cubes, 3D prism models, formula sheet", why: "Figuring out how much soil fills a raised garden bed, how much water fits in a fish tank, or whether your gear fits in a moving box uses volume." },
+        { u: "Unit 6", l: "Lesson 27", t: "Plane Sections of 3D Figures", d: 3, manip: "Play-Doh + plastic knife, 3D geometric solids", why: "Visualizing what shape you get when you slice a loaf of bread, a carrot, or a 3D print layer helps architects, doctors reading MRIs, and designers." },
+        { u: "Unit 6", l: "Lesson 28", t: "Find Unknown Angle Measures", d: 4, manip: "Protractors, patty paper, angle-pair cards", why: "Carpenters cutting trim corners, engineers building bridge trusses, and pool players banking a shot all rely on angle relationships adding up to 90°, 180°, or 360°." },
+        { u: "Unit 6", l: "Lesson 29", t: "Draw Plane Figures with Given Conditions", d: 5, manip: "Rulers, protractors, straws/pipe cleaners", why: "Checking whether three wood boards can actually form a sturdy triangle—or drafting a custom logo—depends on exact side and angle measurements." },
+        { u: "Unit 7", l: "Lesson 30", t: "Understand Probability", d: 3, manip: "Spinners, dice, two-color chips", why: "Reading a 70% chance of rain, deciding whether a carnival game is fair, or estimating odds in board games all use probability from 0 to 1." },
+        { u: "Unit 7", l: "Lesson 31", t: "Experimental Probability", d: 4, manip: "Dice, coins, tally recording mats", why: "Using a player's actual free-throw percentage from the last 20 games predicts what will probably happen next far better than guessing." },
+        { u: "Unit 7", l: "Lesson 32", t: "Probability Models", d: 4, manip: "Fraction strips, spinners, probability line", why: "Comparing theoretical odds (what should happen) against real outcomes helps you spot loaded games, lucky streaks, and smart risks." },
+        { u: "Unit 7", l: "Lesson 33", t: "Compound Events", d: 5, manip: "Tree-diagram templates, two-color counters, dice", why: "Figuring out how many outfit combinations you have—or the odds of both flipping heads and rolling a 6—uses tree diagrams and compound probability." }
       ],
       "8": [
-        { u: "Unit 1", l: "Lesson 0", t: "First Five Days (Routines & Math Talk)", d: 5, manip: "Whiteboards, coordinate grids, dry-erase markers" },
-        { u: "Unit 1", l: "Lesson 1", t: "Rigid Transformations & Properties", d: 3, manip: "Patty paper / tracing paper, transparencies" },
-        { u: "Unit 1", l: "Lesson 2", t: "Single Rigid Transformations (Coord Plane)", d: 5, manip: "Laminated coordinate plane, rulers, patty paper" },
-        { u: "Unit 1", l: "Lesson 3", t: "Sequences of Transformations & Congruence", d: 4, manip: "Patty paper, colored pencils, graph mats" },
-        { u: "Unit 2", l: "Lesson 4", t: "Understand Dilations and Similarity", d: 3, manip: "Rulers, grid paper, scale-factor strips" },
-        { u: "Unit 2", l: "Lesson 5", t: "Transformations Involving Dilations", d: 4, manip: "Coordinate plane mats, rulers, highlighters" },
-        { u: "Unit 2", l: "Lesson 6", t: "Describe Angle Relationships", d: 4, manip: "Protractors, patty paper, highlighters" },
-        { u: "Unit 2", l: "Lesson 7", t: "Angle Relationships in Triangles", d: 4, manip: "Paper triangles (tear corners to show 180°), protractors" },
-        { u: "Unit 3", l: "Lesson 8", t: "Graph Proportional Relationships & Slope", d: 4, manip: "Slope triangles (cardstock), coordinate mats, rulers" },
-        { u: "Unit 3", l: "Lesson 9", t: "Derive and Graph y = mx + b", d: 5, manip: "Graph mats, color-coded y=mx+b cards, rulers" },
-        { u: "Unit 3", l: "Lesson 10", t: "Solve Linear Equations in One Variable", d: 4, manip: "Algebra tiles, balance scale mat" },
-        { u: "Unit 3", l: "Lesson 11", t: "Number of Solutions to Equations", d: 4, manip: "Algebra tiles, One/None/Infinite sorting cards" },
-        { u: "Unit 3", l: "Lesson 12", t: "Understand Systems of Linear Equations", d: 3, manip: "Graph mats, two colored rulers" },
-        { u: "Unit 3", l: "Lesson 13", t: "Solve Systems Algebraically", d: 5, manip: "Substitution/elimination step cards, highlighters" },
-        { u: "Unit 3", l: "Lesson 14", t: "Real-World Problems with Systems", d: 4, manip: "Graphic organizer, calculators" },
-        { u: "Unit 4", l: "Lesson 15", t: "Understand Functions", d: 3, manip: "Mapping cards, vertical-line test clear strip" },
-        { u: "Unit 4", l: "Lesson 16", t: "Use Functions to Model Linear Relationships", d: 5, manip: "Input/output tables, coordinate grids" },
-        { u: "Unit 4", l: "Lesson 17", t: "Compare Different Representations of Functions", d: 4, manip: "Card-sort (table, graph, equation, story)" },
-        { u: "Unit 4", l: "Lesson 18", t: "Analyze Functional Relationships Qualitatively", d: 4, manip: "Story-to-graph matching cards" },
-        { u: "Unit 5", l: "Lesson 19", t: "Exponent Properties (Positive Integer)", d: 4, manip: "Expanded-form desk strips, color tiles" },
-        { u: "Unit 5", l: "Lesson 20", t: "Exponent Properties (All Integer)", d: 4, manip: "Exponent rule foldables, calculators" },
-        { u: "Unit 5", l: "Lesson 21", t: "Integer Powers of 10", d: 4, manip: "Place-value slider mat" },
-        { u: "Unit 5", l: "Lesson 22", t: "Work with Scientific Notation", d: 5, manip: "Decimal-shift arrow cards, scientific calculators" },
-        { u: "Unit 6", l: "Lesson 23", t: "Square Roots and Cube Roots", d: 4, manip: "Square tiles / unit cubes, root chart" },
-        { u: "Unit 6", l: "Lesson 24", t: "Rational Numbers as Fractions & Decimals", d: 4, manip: "Number line cards, calculators" },
-        { u: "Unit 6", l: "Lesson 25", t: "Rational Approximations of Irrationals", d: 4, manip: "Laminated number lines, perfect-square reference card" },
-        { u: "Unit 6", l: "Lesson 26", t: "Pythagorean Theorem & Converse", d: 3, manip: "Square tile cutouts for a² + b² = c²" },
-        { u: "Unit 6", l: "Lesson 27", t: "Apply the Pythagorean Theorem", d: 4, manip: "Grid paper, rulers, scientific calculators" },
-        { u: "Unit 6", l: "Lesson 28", t: "Volumes of Cylinders, Cones & Spheres", d: 4, manip: "3D geometric volume models, rice/water demo, formula sheet" },
-        { u: "Unit 7", l: "Lesson 29", t: "Analyze Scatter Plots & Fit Linear Model", d: 4, manip: "Clear pasta/ruler line-of-best-fit tool, graph mats" },
-        { u: "Unit 7", l: "Lesson 30", t: "Equation for Fitting a Linear Model", d: 4, manip: "Rulers, slope triangle cards, calculators" },
-        { u: "Unit 7", l: "Lesson 31", t: "Understand Two-Way Tables", d: 3, manip: "Color-coded two-way frequency mats" },
-        { u: "Unit 7", l: "Lesson 32", t: "Construct & Interpret Two-Way Tables", d: 4, manip: "Calculators, highlighters for row/column totals" }
+        { u: "Unit 1", l: "Lesson 0", t: "First Five Days (Routines & Math Talk)", d: 5, manip: "Whiteboards, coordinate grids, dry-erase markers", why: "Building daily habits for explaining steps, checking signs, and using tools sets you up to move faster through 8th-grade algebra and RISE prep." },
+        { u: "Unit 1", l: "Lesson 1", t: "Rigid Transformations & Properties", d: 3, manip: "Patty paper / tracing paper, transparencies", why: "Sliding furniture across a room (translation), flipping a photo (reflection), or rotating a character in a video game keeps the shape the exact same size." },
+        { u: "Unit 1", l: "Lesson 2", t: "Single Rigid Transformations (Coord Plane)", d: 5, manip: "Laminated coordinate plane, rulers, patty paper", why: "Game developers and animators move characters on an (x, y) coordinate grid using exact slide, flip, and turn rules." },
+        { u: "Unit 1", l: "Lesson 3", t: "Sequences of Transformations & Congruence", d: 4, manip: "Patty paper, colored pencils, graph mats", why: "Quality-control checks in manufacturing—and putting together puzzle pieces or robotics paths—prove two parts are identical by moving one onto the other." },
+        { u: "Unit 2", l: "Lesson 4", t: "Understand Dilations and Similarity", d: 3, manip: "Rulers, grid paper, scale-factor strips", why: "Pinch-zooming a phone photo or shrinking a blueprint from wall size to paper size keeps the same shape while changing the size proportionally." },
+        { u: "Unit 2", l: "Lesson 5", t: "Transformations Involving Dilations", d: 4, manip: "Coordinate plane mats, rulers, highlighters", why: "Logos on a tiny app icon vs. a highway billboard stay sharp and undistorted because their coordinates scale by the exact same factor." },
+        { u: "Unit 2", l: "Lesson 6", t: "Describe Angle Relationships", d: 4, manip: "Protractors, patty paper, highlighters", why: "Parallel railroad tracks, staircase handrails, and roof rafters use alternate and corresponding angles so everything stays level and safe." },
+        { u: "Unit 2", l: "Lesson 7", t: "Angle Relationships in Triangles", d: 4, manip: "Paper triangles (tear corners to show 180°), protractors", why: "Builders calculate missing truss angles automatically using the 180° triangle rule—saving materials and preventing crooked walls." },
+        { u: "Unit 3", l: "Lesson 8", t: "Graph Proportional Relationships & Slope", d: 4, manip: "Slope triangles (cardstock), coordinate mats, rulers", why: "Slope measures steepness—like wheelchair ramp safety codes, mountain ski runs, or how fast your bank account grows per hour worked." },
+        { u: "Unit 3", l: "Lesson 9", t: "Derive and Graph y = mx + b", d: 5, manip: "Graph mats, color-coded y=mx+b cards, rulers", why: "Going forward (equation → graph) and backward (graph → equation) models cell phone plans with a flat fee plus monthly rate, savings goals, and RISE benchmarks." },
+        { u: "Unit 3", l: "Lesson 10", t: "Solve Linear Equations in One Variable", d: 4, manip: "Algebra tiles, balance scale mat", why: "Figuring out when two different gym memberships or phone plans cost the exact same amount requires solving equations with variables on both sides." },
+        { u: "Unit 3", l: "Lesson 11", t: "Number of Solutions to Equations", d: 4, manip: "Algebra tiles, One/None/Infinite sorting cards", why: "Recognizing whether a math problem has one answer, no possible answer (a broken deal), or infinite answers saves you from chasing impossible solutions." },
+        { u: "Unit 3", l: "Lesson 12", t: "Understand Systems of Linear Equations", d: 3, manip: "Graph mats, two colored rulers", why: "Finding the exact spot where two lines cross shows the 'break-even point'—like when a cheaper phone plan becomes more expensive than another." },
+        { u: "Unit 3", l: "Lesson 13", t: "Solve Systems Algebraically", d: 5, manip: "Substitution/elimination step cards, highlighters", why: "Businesses use substitution and elimination to find exact ticket prices (adult vs. student) or how many hours of two jobs hit a savings goal." },
+        { u: "Unit 3", l: "Lesson 14", t: "Real-World Problems with Systems", d: 4, manip: "Graphic organizer, calculators", why: "Comparing rideshare apps, party venues, or bulk pricing with two equations at once guarantees you pick the cheapest option for your exact situation." },
+        { u: "Unit 4", l: "Lesson 15", t: "Understand Functions", d: 3, manip: "Mapping cards, vertical-line test clear strip", why: "A vending machine is a real-world function: pressing button B4 should always drop the exact same snack—never two random different items." },
+        { u: "Unit 4", l: "Lesson 16", t: "Use Functions to Model Linear Relationships", d: 5, manip: "Input/output tables, coordinate grids", why: "Predicting your total paycheck from hours worked, or your phone battery drain per hour of streaming, uses a linear input-output rule." },
+        { u: "Unit 4", l: "Lesson 17", t: "Compare Different Representations of Functions", d: 4, manip: "Card-sort (table, graph, equation, story)", why: "One job ad might give a pay table, another a graph, and a third an equation—comparing them fairly lets you spot which one actually pays more." },
+        { u: "Unit 4", l: "Lesson 18", t: "Analyze Functional Relationships Qualitatively", d: 4, manip: "Story-to-graph matching cards", why: "Reading a speed-vs-time graph or a heart-rate chart during a workout lets you tell the story of what happened at a single glance." },
+        { u: "Unit 5", l: "Lesson 19", t: "Exponent Properties (Positive Integer)", d: 4, manip: "Expanded-form desk strips, color tiles", why: "Computer storage (MB, GB, TB) and viral social-media views multiply rapidly—exponent rules let you compute huge powers without typing out dozens of multiplications." },
+        { u: "Unit 5", l: "Lesson 20", t: "Exponent Properties (All Integer)", d: 4, manip: "Exponent rule foldables, calculators", why: "Negative exponents describe microscopic measurements like computer chip sizes, bacteria, and medicine dosages in fractions of a millimeter." },
+        { u: "Unit 5", l: "Lesson 21", t: "Integer Powers of 10", d: 4, manip: "Place-value slider mat", why: "Powers of 10 are how you quickly jump between meters, kilometers, and millimeters—or read millions and billions in national budgets." },
+        { u: "Unit 5", l: "Lesson 22", t: "Work with Scientific Notation", d: 5, manip: "Decimal-shift arrow cards, scientific calculators", why: "Astronomers measuring distances between planets and scientists measuring cells write ultra-huge and ultra-tiny numbers cleanly in scientific notation." },
+        { u: "Unit 6", l: "Lesson 23", t: "Square Roots and Cube Roots", d: 4, manip: "Square tiles / unit cubes, root chart", why: "Finding the side length of a square rug when you know its area—or the edge of a shipping cube from its volume—uses square and cube roots." },
+        { u: "Unit 6", l: "Lesson 24", t: "Rational Numbers as Fractions & Decimals", d: 4, manip: "Number line cards, calculators", why: "Switching cleanly between repeating decimals (0.666...) and fractions (2/3) keeps tape-measure readings and recipe adjustments accurate." },
+        { u: "Unit 6", l: "Lesson 25", t: "Rational Approximations of Irrationals", d: 4, manip: "Laminated number lines, perfect-square reference card", why: "Estimating √50 is just over 7 lets you quickly check diagonal screen sizes or wood lengths without getting stuck on endless decimal digits." },
+        { u: "Unit 6", l: "Lesson 26", t: "Pythagorean Theorem & Converse", d: 3, manip: "Square tile cutouts for a² + b² = c²", why: "Carpenters use the 3-4-5 right triangle rule to make sure deck frames, fences, and house walls have true 90° square corners." },
+        { u: "Unit 6", l: "Lesson 27", t: "Apply the Pythagorean Theorem", d: 4, manip: "Grid paper, rulers, scientific calculators", why: "TV screen sizes (e.g., 65-inch diagonal), ladder safety heights against a house, and shortest-path walking shortcuts across a park all use a² + b² = c²." },
+        { u: "Unit 6", l: "Lesson 28", t: "Volumes of Cylinders, Cones & Spheres", d: 4, manip: "3D geometric volume models, rice/water demo, formula sheet", why: "Comparing how much fits inside a soda can (cylinder), an ice-cream cone, or a basketball (sphere) is how food packaging and sports gear are designed." },
+        { u: "Unit 7", l: "Lesson 29", t: "Analyze Scatter Plots & Fit Linear Model", d: 4, manip: "Clear pasta/ruler line-of-best-fit tool, graph mats", why: "Spotting whether more study time links to higher test scores—or whether older cars have lower resale prices—starts with reading a scatter plot trend line." },
+        { u: "Unit 7", l: "Lesson 30", t: "Equation for Fitting a Linear Model", d: 4, manip: "Rulers, slope triangle cards, calculators", why: "Turning a scatter plot trend line into y = mx + b lets businesses forecast next month's sales or estimate energy bills based on outdoor temperature." },
+        { u: "Unit 7", l: "Lesson 31", t: "Understand Two-Way Tables", d: 3, manip: "Color-coded two-way frequency mats", why: "Organizing survey results into rows and columns (like grade level vs. favorite lunch option) reveals patterns you'd miss in a messy list." },
+        { u: "Unit 7", l: "Lesson 32", t: "Construct & Interpret Two-Way Tables", d: 4, manip: "Calculators, highlighters for row/column totals", why: "Calculating relative frequencies from a two-way table helps you tell whether an app feature, medication, or school policy actually works differently for different groups." }
       ]
     };
 
     const STORE_KEY = "hawthorn_onepagers_v3";
+    const SKIP_KEY = "hawthorn_skipped_days_v1";
 
-function toggleTeacherPrint() {
+    function toggleTeacherPrint() {
       const checked = document.getElementById("toggle-teacher-sheet").checked;
       document.getElementById("teacher-sheet").classList.toggle("hide-on-print", !checked);
     }
-
-    const SKIP_KEY = "hawthorn_skipped_days_v1";
 
     function getSkippedSet() {
       try { return new Set(JSON.parse(localStorage.getItem(SKIP_KEY) || "[]")); } catch { return new Set(); }
@@ -397,11 +404,12 @@ function toggleTeacherPrint() {
       a.download = `Grade${grade}-${quarter}-OnePagers.json`;
       a.click();
     }
-function downloadCsvTemplate() {
+
+    function downloadCsvTemplate() {
       const headers = [
         "quarter","qDay","what","why","how","vocab",
         "bell","exit","ido","wedo","p1","p2","p3","p4","p5",
-        "manip","keyFront","keyBack","errors","prompts"
+        "manip","tKeyFront","tKeyBack","tErrors","tPrompts","tSetup"
       ];
       const sampleRow = [
         "Q1","1",
@@ -418,7 +426,8 @@ function downloadCsvTemplate() {
         "Bell: 4, 14 | Exit: 4, 3",
         "I Do: 4 | We Do: 5 | 1) 4 2) 5 3) 4 4) 4 5) 4",
         "Forgetting to do the inverse to both sides.",
-        "Point to the constant term—what undoes it?"
+        "Point to the constant term—what undoes it?",
+        "Pull algebra tiles and dry-erase boards before class."
       ];
       const esc = v => `"${String(v).replace(/"/g, '""')}"`;
       const csv = [headers.join(","), sampleRow.map(esc).join(",")].join("\n");
@@ -446,6 +455,59 @@ function downloadCsvTemplate() {
       return result;
     }
 
+    async function extractTextFromLessonPdf(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = "";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(item => item.str).join(" ");
+        fullText += pageText + "\n";
+      }
+      return fullText;
+    }
+
+    function parseLessonBlock(blockText) {
+      const grab = (labels) => {
+        const pattern = new RegExp(
+          `(?:${labels})\\s*[:\\-–]\\s*([\\s\\S]*?)(?=(?:objective|what we are learning|why we are learning|real[- ]world|success criteria|how i will know|vocab|vocabulary|bell starter|warm[- ]?up|exit ticket|i do|teacher model|we do|you do|independent practice|manipulatives|answer key|common errors|sticking points|para prompts|bounce prompts|setup checklist)\\s*[:\\-–]|$)`,
+          "i"
+        );
+        const m = blockText.match(pattern);
+        return m ? m[1].replace(/\s+/g, " ").trim() : "";
+      };
+
+      const content = {};
+      const map = {
+        what: "what we are learning|objective|daily objective",
+        why: "why we are learning|real[- ]world|finance connection",
+        how: "how i will know|success criteria|measurable goal",
+        vocab: "vocab(?: bank)?|vocabulary",
+        bell: "bell starter|warm[- ]?up",
+        exit: "exit ticket",
+        ido: "i do|teacher model",
+        wedo: "we do|guided practice",
+        manip: "manipulatives|materials",
+        tKeyFront: "answer key:?\\s*bell|quick check key",
+        tKeyBack: "answer key:?\\s*i do|back side key|answer key",
+        tErrors: "common errors|sticking points|watch for",
+        tPrompts: "para prompts|bounce prompts|verbal cues",
+        tSetup: "setup checklist"
+      };
+      for (const [k, labels] of Object.entries(map)) {
+        const val = grab(labels);
+        if (val) content[k] = val;
+      }
+
+      const youDoText = grab("you do|independent practice");
+      if (youDoText) {
+        const parts = youDoText.split(/(?=(?:^|\s)[1-5][.)]\s)/).map(s => s.replace(/^[1-5][.)]\s*/, "").trim()).filter(Boolean);
+        parts.slice(0, 5).forEach((p, idx) => { content[`p${idx + 1}`] = p; });
+      }
+      return content;
+    }
+
     async function uploadLessonsFile(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -456,8 +518,24 @@ function downloadCsvTemplate() {
       let updatedCount = 0;
 
       try {
-        const text = await file.text();
-        if (file.name.toLowerCase().endsWith(".json")) {
+        if (file.name.toLowerCase().endsWith(".pdf")) {
+          if (!window.pdfjsLib) throw new Error("PDF reader didn't load. Check your internet connection.");
+          document.getElementById("save-msg").textContent = "Reading PDF...";
+          const rawText = await extractTextFromLessonPdf(file);
+          const dayChunks = rawText.split(/(?=\b(?:Q[1-4]\s*·?\s*)?Day\s+\d+\b)/i).filter(c => c.trim().length > 20);
+          const blocks = dayChunks.length ? dayChunks : [rawText];
+
+          blocks.forEach((block, idx) => {
+            const parsed = parseLessonBlock(block);
+            if (!Object.keys(parsed).length) return;
+            const dayMatch = block.match(/\bDay\s+(\d+)\b/i);
+            const d = dayMatch ? parseInt(dayMatch[1], 10) : (startDay + idx);
+            const key = `G${grade}_${selectedQuarter}_D${d}`;
+            saved[key] = { ...(saved[key] || {}), ...parsed };
+            updatedCount++;
+          });
+        } else if (file.name.toLowerCase().endsWith(".json")) {
+          const text = await file.text();
           const items = JSON.parse(text);
           if (!Array.isArray(items)) throw new Error("JSON must be an array of days.");
           items.forEach((item, idx) => {
@@ -470,6 +548,7 @@ function downloadCsvTemplate() {
             }
           });
         } else {
+          const text = await file.text();
           const lines = text.split(/\r?\n/).filter(l => l.trim());
           if (lines.length < 2) throw new Error("CSV needs a header row and at least 1 lesson row.");
           const headers = parseCsvLine(lines[0]);
@@ -480,7 +559,11 @@ function downloadCsvTemplate() {
             const q = row.quarter || selectedQuarter;
             const d = parseInt(row.qDay, 10) || (startDay + idx);
             const key = `G${grade}_${q}_D${d}`;
-            const { quarter, qDay, ...content } = row;
+            const { quarter, qDay, keyFront, keyBack, errors, prompts, ...content } = row;
+            if (keyFront) content.tKeyFront = keyFront;
+            if (keyBack) content.tKeyBack = keyBack;
+            if (errors) content.tErrors = errors;
+            if (prompts) content.tPrompts = prompts;
             saved[key] = { ...(saved[key] || {}), ...content };
             updatedCount++;
           });
@@ -495,6 +578,7 @@ function downloadCsvTemplate() {
         event.target.value = "";
       }
     }
+
     function buildFlatDays(grade) {
       const list = [];
       const daysPerQuarter = 40;
@@ -508,13 +592,13 @@ function downloadCsvTemplate() {
             key: `G${grade}_${quarter}_D${qDay}`,
             quarter, qDay,
             unit: item.u, lesson: item.l, title: item.t,
-            session: s, totalSessions: item.d, manip: item.manip
+            session: s, totalSessions: item.d, manip: item.manip, why: item.why
           });
           idx++;
         }
       });
       return list;
-}
+    }
 
     function populateQuarterDays() {
       const grade = document.getElementById("sel-grade").value;
@@ -542,13 +626,13 @@ function downloadCsvTemplate() {
       const preset = LESSON_DEFAULTS[`${grade}_${meta.lesson}`] || {};
 
       document.getElementById("display-title").textContent = `${meta.quarter} · Day ${meta.qDay} — ${meta.lesson} (Session ${meta.session}/${meta.totalSessions}): ${meta.title}`;
-document.getElementById("display-date").textContent = "______________";
+      document.getElementById("display-date").textContent = "______________";
       document.getElementById("display-title-back").textContent = `${meta.quarter} · Day ${meta.qDay} — ${meta.title}`;
       document.getElementById("display-title-teacher").textContent = `${meta.quarter} · Day ${meta.qDay} — Teacher / Para Guide & Answer Key`;
       document.getElementById("display-meta").textContent = `${grade}th Grade · ${meta.unit} · FRONT SIDE (Page 1 of 2)`;
 
       document.getElementById("f-what").value = saved.what || preset.what || `Understand and apply ${meta.title} (${meta.lesson}, Day ${meta.session} of ${meta.totalSessions}).`;
-      document.getElementById("f-why").value = saved.why || preset.why || `Connects directly to real-world budgeting, shopping rates, schedules, and everyday decision-making using ${meta.title}.`;
+      document.getElementById("f-why").value = saved.why || meta.why || preset.why || `See how ${meta.title} is used in real-world problem solving.`;
       document.getElementById("f-how").value = saved.how || `I can correctly solve at least 4 out of 5 independent practice problems and score 2 out of 2 on my Exit Ticket.`;
       document.getElementById("f-vocab").value = saved.vocab || preset.vocab || "";
       document.getElementById("f-bell").value = saved.bell || "Problem A (from yesterday):\n\nProblem B (from yesterday):";

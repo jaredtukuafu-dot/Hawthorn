@@ -3,31 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hawthorn Academy — Staff Hub</title>
+  <title>Teacher Built · Hawthorn Academy — Staff Hub</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M18 18c13-1 26 2 42 11 16-9 29-12 42-11v52c-13-1-26 2-42 11-16-9-29-12-42-11V18z' fill='%23fff' stroke='%23163783' stroke-width='6' stroke-linejoin='round'/%3E%3Cpolygon points='34,62 60,75 60,67 34,54' fill='%23F59E0B'/%3E%3Cpolygon points='60,75 86,62 86,54 60,67' fill='%23163783'/%3E%3Cpolygon points='39,52 60,63 60,55 39,44' fill='%23163783'/%3E%3Cpolygon points='60,63 81,52 81,44 60,55' fill='%23F59E0B'/%3E%3C/svg%3E">
   <style>
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
-    header { background: #4c1d95; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 18px; }
-    nav { background: #3b0764; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
-    nav a { color: #e9d5ff; text-decoration: none; font-weight: 600; }
-    nav a:hover, nav a.active { color: #fff; text-decoration: underline; }
+    header { background: #ffffff; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .tb-brand { display: flex; align-items: center; gap: 12px; }
+    .tb-logo { height: 42px; width: auto; flex-shrink: 0; object-fit: contain; }
+    .tb-pill { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #163783; background: #fef3c7; border: 1px solid #fcd34d; padding: 2px 8px; border-radius: 999px; }
+    .tb-sub { font-size: 11px; color: #64748b; font-weight: 500; margin-left: 6px; }
+    header h1 { margin: 2px 0 0; font-size: 18px; color: #0f172a; }
+    nav { background: #163783; padding: 8px 24px; display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
+    nav a { color: #e2e8f0; text-decoration: none; font-weight: 600; }
+    nav a:hover, nav a.active { color: #F59E0B; text-decoration: underline; }
+    .section-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #163783; margin: 14px 0 8px; display: block; }
+    .tool-link.coming-soon { opacity: 0.72; border-style: dashed; }
     .container { max-width: 1000px; margin: 20px auto; padding: 0 16px 48px; display: grid; gap: 18px; }
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
     .card h2 { margin-top: 0; font-size: 17px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
     .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .tool-link { display: block; text-decoration: none; color: inherit; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; transition: border-color 0.15s, box-shadow 0.15s; }
-    .tool-link:hover { border-color: #4c1d95; box-shadow: 0 2px 6px rgba(76,29,149,0.12); }
-    .tool-link h3 { margin: 0 0 6px; font-size: 15px; color: #4c1d95; }
+    .tool-link:hover { border-color: #163783; box-shadow: 0 2px 6px rgba(22,55,131,0.12); }
+    .tool-link h3 { margin: 0 0 6px; font-size: 15px; color: #163783; }
     .tool-link p { margin: 0; font-size: 12px; color: #475569; line-height: 1.4; }
     .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     input, select, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; font-family: inherit; background: #fff; color: #0f172a; }
     .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; }
-    .btn-primary { background: #4c1d95; color: #fff; }
+    .btn-primary { background: #163783; color: #fff; }
     .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
     .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-    .roster-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; background: #fff; }
-    .student-name-btn { background: none; border: none; padding: 0; font-size: 15px; font-weight: 700; color: #4c1d95; cursor: pointer; text-decoration: underline; font-family: inherit; }
-    .student-name-btn:hover { color: #3b0764; }
+.roster-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; background: #fff; }
+.student-name-btn { background: none; border: none; padding: 0; font-size: 15px; font-weight: 700; color: #163783; cursor: pointer; text-decoration: underline; font-family: inherit; }
+.student-name-btn:hover { color: #1e3a8a; }
     .goal-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .goal-pill { background: #e2e8f0; color: #1e293b; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
     .csv-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -54,8 +61,17 @@
 </head>
 <body>
 
-  <header id="page-header">
-    <h1 id="page-title">Hawthorn Academy — Staff Hub</h1>
+<header id="page-header">
+    <div class="tb-brand">
+      <img src="TBlogo.webp" alt="Teacher Built logo" class="tb-logo" />
+      <div>
+        <div>
+          <span class="tb-pill">Teacher Built</span>
+          <span class="tb-sub">By Educators &bull; For Educators</span>
+        </div>
+        <h1 id="page-title">Hawthorn Academy — Staff Hub</h1>
+      </div>
+    </div>
   </header>
 
   <nav id="page-nav">
@@ -63,25 +79,43 @@
     <a href="index.html">Room Dibs</a>
     <a href="iep-builder.html">IEP Builder</a>
     <a href="scan.html">Progress Center</a>
+    <a href="lesson-plans.html">Lesson Plans</a>
+    <a href="service-minutes.html">Service Minutes</a>
   </nav>
 
   <div class="container">
-
     <!-- QUICK LAUNCH TOOLS -->
     <div class="card">
       <h2>Quick Launch</h2>
+
+      <span class="section-tag">All-Staff Tools (Gen Ed &amp; SpEd)</span>
       <div class="tool-grid">
         <a class="tool-link" href="index.html">
-          <h3>Room Dibs</h3>
-          <p>View classroom availability, reserve rooms, and send invites.</p>
+          <h3 style="color:#163783;">Room Dibs</h3>
+          <p>Live classroom &amp; nook availability, silent-testing overlaps, and Google Calendar invites for all staff.</p>
         </a>
+      </div>
+
+      <span class="section-tag">SpEd Suite</span>
+      <div class="tool-grid">
         <a class="tool-link" href="iep-builder.html">
-          <h3>IEP Builder</h3>
-          <p>Draft goals, accommodations, and testing participation details.</p>
+          <h3 style="color:#163783;">IEP Builder</h3>
+          <p>Draft goals, present levels, accommodations, and testing participation details.</p>
         </a>
         <a class="tool-link" href="scan.html">
-          <h3>Progress Center</h3>
+          <h3 style="color:#163783;">Progress Center</h3>
           <p>Online auto-graded checks, printable worksheets, QR photo upload, and Gmail notices.</p>
+        </a>
+        <a class="tool-link coming-soon" href="lesson-plans.html">
+          <h3 style="color:#163783;">Lesson Plans (Coming Next)</h3>
+          <p>&ldquo;I Do &ndash; We Do &ndash; You Do&rdquo; resource math builder with para rotation blocks.</p>
+        </a>
+        <a class="tool-link coming-soon" href="service-minutes.html">
+          <h3 style="color:#163783;">Service Minutes (Coming Next)</h3>
+          <p>Daily/weekly IEP service-minute logging and compliance totals.</p>
+        </a>
+      </div>
+    </div>
         </a>
       </div>
     </div>
@@ -499,7 +533,22 @@
           }
         })
         .catch(() => {});
-    }
+ }
   </script>
+
+  <footer style="margin-top:48px; background:#ffffff; border-top:1px solid #e2e8f0;">
+    <div style="max-width:1000px; margin:0 auto; padding:20px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="TBlogo.webp" alt="Teacher Built" style="height:28px; width:auto; object-fit:contain;" />
+        <div style="line-height:1.2;">
+          <span style="font-size:12px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#163783;">Teacher Built</span>
+          <span style="font-size:11px; color:#94a3b8; display:block;">By Educators &bull; For Educators</span>
+        </div>
+      </div>
+      <p style="font-size:11px; color:#64748b; margin:0;">
+        Hawthorn Academy Suite &bull; Built for real classrooms &bull; &copy; 2026 Teacher Built
+      </p>
+    </div>
+  </footer>
 </body>
 </html>

@@ -349,4 +349,151 @@
         { u: "Unit 7", l: "Lesson 30", t: "Understand Probability", d: 3, manip: "Spinners, dice, two-color chips" },
         { u: "Unit 7", l: "Lesson 31", t: "Experimental Probability", d: 4, manip: "Dice, coins, tally recording mats" },
         { u: "Unit 7", l: "Lesson 32", t: "Probability Models", d: 4, manip: "Fraction strips, spinners, probability line" },
-        { u:
+        { u: "Unit 7", l: "Lesson 33", t: "Compound Events", d: 5, manip: "Tree-diagram templates, two-color counters, dice" }
+      ],
+      "8": [
+        { u: "Unit 1", l: "Lesson 0", t: "First Five Days (Routines & Math Talk)", d: 5, manip: "Whiteboards, coordinate grids, dry-erase markers" },
+        { u: "Unit 1", l: "Lesson 1", t: "Rigid Transformations & Properties", d: 3, manip: "Patty paper / tracing paper, transparencies" },
+        { u: "Unit 1", l: "Lesson 2", t: "Single Rigid Transformations (Coord Plane)", d: 5, manip: "Laminated coordinate plane, rulers, patty paper" },
+        { u: "Unit 1", l: "Lesson 3", t: "Sequences of Transformations & Congruence", d: 4, manip: "Patty paper, colored pencils, graph mats" },
+        { u: "Unit 2", l: "Lesson 4", t: "Understand Dilations and Similarity", d: 3, manip: "Rulers, grid paper, scale-factor strips" },
+        { u: "Unit 2", l: "Lesson 5", t: "Transformations Involving Dilations", d: 4, manip: "Coordinate plane mats, rulers, highlighters" },
+        { u: "Unit 2", l: "Lesson 6", t: "Describe Angle Relationships", d: 4, manip: "Protractors, patty paper, highlighters" },
+        { u: "Unit 2", l: "Lesson 7", t: "Angle Relationships in Triangles", d: 4, manip: "Paper triangles (tear corners to show 180°), protractors" },
+        { u: "Unit 3", l: "Lesson 8", t: "Graph Proportional Relationships & Slope", d: 4, manip: "Slope triangles (cardstock), coordinate mats, rulers" },
+        { u: "Unit 3", l: "Lesson 9", t: "Derive and Graph y = mx + b", d: 5, manip: "Graph mats, color-coded y=mx+b cards, rulers" },
+        { u: "Unit 3", l: "Lesson 10", t: "Solve Linear Equations in One Variable", d: 4, manip: "Algebra tiles, balance scale mat" },
+        { u: "Unit 3", l: "Lesson 11", t: "Number of Solutions to Equations", d: 4, manip: "Algebra tiles, One/None/Infinite sorting cards" },
+        { u: "Unit 3", l: "Lesson 12", t: "Understand Systems of Linear Equations", d: 3, manip: "Graph mats, two colored rulers" },
+        { u: "Unit 3", l: "Lesson 13", t: "Solve Systems Algebraically", d: 5, manip: "Substitution/elimination step cards, highlighters" },
+        { u: "Unit 3", l: "Lesson 14", t: "Real-World Problems with Systems", d: 4, manip: "Graphic organizer, calculators" },
+        { u: "Unit 4", l: "Lesson 15", t: "Understand Functions", d: 3, manip: "Mapping cards, vertical-line test clear strip" },
+        { u: "Unit 4", l: "Lesson 16", t: "Use Functions to Model Linear Relationships", d: 5, manip: "Input/output tables, coordinate grids" },
+        { u: "Unit 4", l: "Lesson 17", t: "Compare Different Representations of Functions", d: 4, manip: "Card-sort (table, graph, equation, story)" },
+        { u: "Unit 4", l: "Lesson 18", t: "Analyze Functional Relationships Qualitatively", d: 4, manip: "Story-to-graph matching cards" },
+        { u: "Unit 5", l: "Lesson 19", t: "Exponent Properties (Positive Integer)", d: 4, manip: "Expanded-form desk strips, color tiles" },
+        { u: "Unit 5", l: "Lesson 20", t: "Exponent Properties (All Integer)", d: 4, manip: "Exponent rule foldables, calculators" },
+        { u: "Unit 5", l: "Lesson 21", t: "Integer Powers of 10", d: 4, manip: "Place-value slider mat" },
+        { u: "Unit 5", l: "Lesson 22", t: "Work with Scientific Notation", d: 5, manip: "Decimal-shift arrow cards, scientific calculators" },
+        { u: "Unit 6", l: "Lesson 23", t: "Square Roots and Cube Roots", d: 4, manip: "Square tiles / unit cubes, root chart" },
+        { u: "Unit 6", l: "Lesson 24", t: "Rational Numbers as Fractions & Decimals", d: 4, manip: "Number line cards, calculators" },
+        { u: "Unit 6", l: "Lesson 25", t: "Rational Approximations of Irrationals", d: 4, manip: "Laminated number lines, perfect-square reference card" },
+        { u: "Unit 6", l: "Lesson 26", t: "Pythagorean Theorem & Converse", d: 3, manip: "Square tile cutouts for a² + b² = c²" },
+        { u: "Unit 6", l: "Lesson 27", t: "Apply the Pythagorean Theorem", d: 4, manip: "Grid paper, rulers, scientific calculators" },
+        { u: "Unit 6", l: "Lesson 28", t: "Volumes of Cylinders, Cones & Spheres", d: 4, manip: "3D geometric volume models, rice/water demo, formula sheet" },
+        { u: "Unit 7", l: "Lesson 29", t: "Analyze Scatter Plots & Fit Linear Model", d: 4, manip: "Clear pasta/ruler line-of-best-fit tool, graph mats" },
+        { u: "Unit 7", l: "Lesson 30", t: "Equation for Fitting a Linear Model", d: 4, manip: "Rulers, slope triangle cards, calculators" },
+        { u: "Unit 7", l: "Lesson 31", t: "Understand Two-Way Tables", d: 3, manip: "Color-coded two-way frequency mats" },
+        { u: "Unit 7", l: "Lesson 32", t: "Construct & Interpret Two-Way Tables", d: 4, manip: "Calculators, highlighters for row/column totals" }
+      ]
+    };
+
+    const STORE_KEY = "hawthorn_onepagers_v3";
+
+    function toggleTeacherPrint() {
+      const checked = document.getElementById("toggle-teacher-sheet").checked;
+      document.getElementById("teacher-sheet").classList.toggle("hide-on-print", !checked);
+    }
+
+    function buildFlatDays(grade) {
+      const list = [];
+      let idx = 0;
+      PACING[grade].forEach(item => {
+        for (let s = 1; s <= item.d; s++) {
+          const cal = ALL_DATES[idx] || { quarter: "Q4", qDay: idx + 1, label: "Flex Day" };
+          list.push({
+            key: `G${grade}_${cal.quarter}_D${cal.qDay}`,
+            quarter: cal.quarter, qDay: cal.qDay, dateLabel: cal.label,
+            unit: item.u, lesson: item.l, title: item.t,
+            session: s, totalSessions: item.d, manip: item.manip
+          });
+          idx++;
+        }
+      });
+      return list;
+    }
+
+    function populateQuarterDays() {
+      const grade = document.getElementById("sel-grade").value;
+      const quarter = document.getElementById("sel-quarter").value;
+      const days = buildFlatDays(grade).filter(x => x.quarter === quarter);
+      const sel = document.getElementById("sel-day");
+      sel.innerHTML = days.map(d =>
+        `<option value="${d.key}">${d.quarter} Day ${d.qDay} (${d.dateLabel}) — ${d.lesson} (${d.session}/${d.totalSessions}): ${d.title}</option>`
+      ).join("");
+      loadDay();
+    }
+
+    function getSavedMap() {
+      try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { return {}; }
+    }
+
+    function loadDay() {
+      const grade = document.getElementById("sel-grade").value;
+      const key = document.getElementById("sel-day").value;
+      if (!key) return;
+      const meta = buildFlatDays(grade).find(x => x.key === key);
+      const saved = getSavedMap()[key] || {};
+      const preset = LESSON_DEFAULTS[`${grade}_${meta.lesson}`] || {};
+
+      document.getElementById("display-title").textContent = `${meta.quarter} · Day ${meta.qDay} — ${meta.lesson} (Session ${meta.session}/${meta.totalSessions}): ${meta.title}`;
+      document.getElementById("display-date").textContent = meta.dateLabel;
+      document.getElementById("display-title-back").textContent = `${meta.quarter} · Day ${meta.qDay} (${meta.dateLabel}) — ${meta.title}`;
+      document.getElementById("display-title-teacher").textContent = `${meta.quarter} · Day ${meta.qDay} (${meta.dateLabel}) — Teacher / Para Guide & Answer Key`;
+      document.getElementById("display-meta").textContent = `${grade}th Grade · ${meta.unit} · FRONT SIDE (Page 1 of 2)`;
+
+      document.getElementById("f-what").value = saved.what || preset.what || `Understand and apply ${meta.title} (${meta.lesson}, Day ${meta.session} of ${meta.totalSessions}).`;
+      document.getElementById("f-why").value = saved.why || preset.why || `Connects directly to real-world budgeting, shopping rates, schedules, and everyday decision-making using ${meta.title}.`;
+      document.getElementById("f-how").value = saved.how || `I can correctly solve at least 4 out of 5 independent practice problems and score 2 out of 2 on my Exit Ticket.`;
+      document.getElementById("f-vocab").value = saved.vocab || preset.vocab || "";
+      document.getElementById("f-bell").value = saved.bell || "Problem A (from yesterday):\n\nProblem B (from yesterday):";
+      document.getElementById("f-exit").value = saved.exit || "1. \n\n2. ";
+      document.getElementById("b-ido").value = saved.ido || "Start:\n\nStep 1:\n\nStep 2:\n\nAnswer:";
+      document.getElementById("b-wedo").value = saved.wedo || "Start:\n\nStep 1:\n\nStep 2:\n\nAnswer:";
+      document.getElementById("b-p1").value = saved.p1 || "";
+      document.getElementById("b-p2").value = saved.p2 || "";
+      document.getElementById("b-p3").value = saved.p3 || "";
+      document.getElementById("b-p4").value = saved.p4 || "";
+      document.getElementById("b-p5").value = saved.p5 || "";
+      document.getElementById("b-manip").value = saved.manip || `Recommended SpEd Manipulatives: ${preset.manip || meta.manip} | Para Bounce: circulate during 25-min You Do block for individualized check-ins.`;
+
+      document.getElementById("t-key-front").value = saved.tKeyFront || "";
+      document.getElementById("t-key-back").value = saved.tKeyBack || "";
+      document.getElementById("t-errors").value = saved.tErrors || preset.errors || "• Check signs carefully.\n• Show stacked steps line-by-line rather than doing math mentally.";
+      document.getElementById("t-prompts").value = saved.tPrompts || preset.prompts || "• 'Point to the first step in the Cheat Sheet box.'\n• 'What happens on the left side when you undo on the right?'";
+      document.getElementById("t-setup").value = saved.tSetup || `Pull before class: ${preset.manip || meta.manip}`;
+      document.getElementById("save-msg").textContent = "";
+    }
+
+    function saveCurrentDay() {
+      const key = document.getElementById("sel-day").value;
+      const map = getSavedMap();
+      map[key] = {
+        what: document.getElementById("f-what").value,
+        why: document.getElementById("f-why").value,
+        how: document.getElementById("f-how").value,
+        vocab: document.getElementById("f-vocab").value,
+        bell: document.getElementById("f-bell").value,
+        exit: document.getElementById("f-exit").value,
+        ido: document.getElementById("b-ido").value,
+        wedo: document.getElementById("b-wedo").value,
+        p1: document.getElementById("b-p1").value,
+        p2: document.getElementById("b-p2").value,
+        p3: document.getElementById("b-p3").value,
+        p4: document.getElementById("b-p4").value,
+        p5: document.getElementById("b-p5").value,
+        manip: document.getElementById("b-manip").value,
+        tKeyFront: document.getElementById("t-key-front").value,
+        tKeyBack: document.getElementById("t-key-back").value,
+        tErrors: document.getElementById("t-errors").value,
+        tPrompts: document.getElementById("t-prompts").value,
+        tSetup: document.getElementById("t-setup").value
+      };
+      localStorage.setItem(STORE_KEY, JSON.stringify(map));
+      document.getElementById("save-msg").textContent = "Saved!";
+    }
+
+    populateQuarterDays();
+  </script>
+</body>
+</html>

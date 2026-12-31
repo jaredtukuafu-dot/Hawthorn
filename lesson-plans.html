@@ -1179,6 +1179,57 @@ document.getElementById("f-exit").value = addWorkSpace(saved.exit || "1. \n\n2. 
     }
 
     populateQuarterDays();
-  </script>
+  </script><script>
+  window.closeLessonReview = function () {
+    const modal = document.getElementById("lesson-review-modal");
+    if (!modal) return;
+    modal.style.display = "none";
+    modal.classList.add("hidden");
+  };
+  window.jumpToReviewedDay = function (key) {
+    const sel = document.getElementById("sel-day");
+    if (sel && key) {
+      sel.value = key;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    window.closeLessonReview();
+  };
+  window.openLessonReview = function () {
+    const modal = document.getElementById("lesson-review-modal");
+    if (!modal) {
+      alert("Review modal HTML is missing from lesson-plans.html.");
+      return;
+    }
+    try {
+      const grade = document.getElementById("sel-grade")?.value || "7";
+      const key = document.getElementById("sel-day")?.value || "";
+      const days = typeof buildFlatDays === "function" ? buildFlatDays(grade) : [];
+      const norm = typeof normKey === "function" ? normKey : (v => String(v || "").replace(/\s+/g, ""));
+      const cur = days.find(d => norm(d.key) === norm(key)) || days[0];
+      const lessonDays = cur ? days.filter(d => d.lesson === cur.lesson && d.quarter === cur.quarter) : days.slice(0, 4);
+      const savedMap = typeof getSavedMap === "function" ? getSavedMap() : {};
+      const incKey = Boolean(document.getElementById("toggle-teacher-sheet")?.checked);
+      const sub = document.getElementById("lr-sub");
+      if (sub && cur) {
+        sub.textContent = `${grade}th · ${cur.quarter} · ${cur.lesson} (${lessonDays.length} day(s), ~${lessonDays.length * (incKey ? 3 : 2)} pages)`;
+      }
+      const grid = modal.querySelector(".lr-grid");
+      if (grid) {
+        const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        grid.innerHTML = lessonDays.map(d => {
+          const s = savedMap[d.key] || savedMap[norm(d.key)] || {};
+          const bell = (s.bell || "").trim();
+          const hasYouDo = [s.p1, s.p2, s.p3, s.p4, s.p5].some(v => (v || "").trim());
+          const hasKey = Boolean((s.tKeyFront || s.tKeyBack || "").trim());
+          return `<div class="lr-card"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>Day ${d.qDay} · ${esc(d.title)}</strong><button type="button" class="btn btn-sm" style="background:#163783;color:#fff;" onclick="jumpToReviewedDay('${esc(d.key)}')">Edit</button></div><div class="lr-pages"><div class="lr-chip"><b>P1 Front</b><br>${bell ? "✓ Bell" : "⚠ Bell"}</div><div class="lr-chip"><b>P2 Back</b><br>${hasYouDo ? "✓ You Do" : "⚠ Check"}</div><div class="lr-chip"><b>P3 Key</b><br>${incKey ? (hasKey ? "✓ Key" : "⚠ Blank") : "Off"}</div></div></div>`;
+        }).join("");
+      }
+    } catch (err) {
+      console.error("Review modal render fallback:", err);
+    }
+    modal.style.display = "flex";
+    modal.classList.remove("hidden");
+  };
+</script>
 </body>
 </html>

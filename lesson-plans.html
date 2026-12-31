@@ -1005,11 +1005,62 @@ function addWorkSpace(text = "") {
     .replace(/\s*(?=(?:[A-Z]\.|[1-5][.)]\s))/g, "\n\n\n\n")
     .trimStart();
 }
-    function loadDay() {
+    const STALE_BELL_RE = /^(a\.\s*review prior skill:|quick warm-up:|problem a \(from yesterday\):)/i;
+
+const LESSON_BRIDGES = {
+  "Lesson 0->Lesson 1": "Connect classroom routines to reading scale ratios and units.",
+  "Lesson 1->Lesson 2": "Identify the starting value and units before writing a unit rate.",
+  "Lesson 2->Lesson 3": "Compare unit rates to test whether ratios stay proportional.",
+  "Lesson 3->Lesson 4": "Use the constant ratio from a table/equation to plot and label a proportional graph.",
+  "Lesson 4->Lesson 5": "Set up a proportion with matching units to solve for a missing value.",
+  "Lesson 5->Lesson 6": "Apply proportional reasoning to circle measurements and pi relationships."
+};
+
+const normKey = k => String(k || "").replace(/\s+/g, "");
+
+function getPreviousNonFlexDay(grade, currentKey, lookback = 5) {
+  const days = buildFlatDays(grade);
+  const target = normKey(currentKey);
+  const idx = days.findIndex(d => normKey(d.key) === target);
+  if (idx <= 0) return null;
+  const skipped = new Set([...getSkippedSet()].map(normKey));
+  const savedMap = getSavedMap();
+  for (let i = idx - 1; i >= 0 && i >= idx - lookback; i--) {
+    const d = days[i];
+    if (!d || skipped.has(normKey(d.key))) continue;
+    const saved = savedMap[d.key] || savedMap[normKey(d.key)] || {};
+    if (saved.exit || saved.objective || saved.bell || d.title) {
+      return { ...d, saved };
+    }
+  }
+  return null;
+}
+
+function resolveBellStarter(grade, meta, saved) {
+  const current = (saved.bell || "").trim();
+  if (current && !STALE_BELL_RE.test(current)) return current;
+
+  const prev = getPreviousNonFlexDay(grade, meta.key);
+const bridgeKey = prev ? `${prev.lesson}->${meta.lesson}` : "";
+  const bridge = LESSON_BRIDGES[bridgeKey] || `Identify the setup rule and units for ${meta.title}.`;
+
+  if (prev && prev.lesson === meta.lesson && prev.saved.exit) {
+    return `A. Spiral check (${prev.quarter} Day ${prev.qDay} Exit): ${prev.saved.exit}\nB. Setup for today: ${bridge}`;
+  }
+  if (prev && prev.saved.exit) {
+    return `A. Prior-lesson anchor (${prev.quarter} Day ${prev.qDay} · ${prev.lesson}): ${prev.saved.exit}\nB. Bridge to ${meta.lesson}: ${bridge}`;
+  }
+  if (prev) {
+    return `A. Prior-lesson recall (${prev.lesson}: ${prev.title})\nB. Bridge to ${meta.lesson}: ${bridge}`;
+  }
+  return `A. Warm-up setup: ${bridge}\nB. Vocabulary / units check:`;
+}
+ function loadDay() {
       const grade = document.getElementById("sel-grade").value;
       const key = document.getElementById("sel-day").value;
       if (!key) return;
-      const meta = buildFlatDays(grade).find(x => x.key === key);
+const meta = buildFlatDays(grade).find(x => normKey(x.key) === normKey(key));
+if (!meta) return;
       const saved = getSavedMap()[key] || {};
       const preset = LESSON_DEFAULTS[`${grade}_${meta.lesson}`] || {};
 
@@ -1023,9 +1074,7 @@ function addWorkSpace(text = "") {
       document.getElementById("f-why").value = saved.why || meta.why || preset.why || `See how ${meta.title} is used in real-world problem solving.`;
       document.getElementById("f-how").value = saved.how || `I can correctly solve at least 4 out of 5 independent practice problems and score 2 out of 2 on my Exit Ticket.`;
       document.getElementById("f-vocab").value = saved.vocab || preset.vocab || "";
-const bellText = saved.bell && !/Quick warm-up:/i.test(saved.bell)
-  ? saved.bell
-  : "A. Review prior skill:\nB. Vocabulary / setup check:";
+      const bellText = resolveBellStarter(grade, meta, saved);
 document.getElementById("f-bell").value = addWorkSpace(bellText);
 document.getElementById("f-exit").value = addWorkSpace(saved.exit || "1. \n\n2. ");
       document.getElementById("b-ido").value = saved.ido || "Start:\n\nStep 1:\n\nStep 2:\n\nAnswer:";

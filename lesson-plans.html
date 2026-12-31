@@ -125,7 +125,7 @@
 <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print Day</button>
           <button type="button" class="btn btn-sm" style="background:#0f172a; color:#fff;" onclick="downloadQuarterJson()" title="Saves a backup file of all 40 days in this quarter so you can restore or share it later.">Backup Quarter (.json)</button>
           <button type="button" class="btn btn-sm" style="background:#1e3a8a; color:#fff;" onclick="downloadCurrentLessonJson()">Download Lesson (.json)</button>
-          <button type="button" class="btn btn-sm" style="background:#0f766e; color:#fff;" onclick="printAllLessonDays()">Print All Lesson Days</button>
+          <button type="button" class="btn btn-sm" style="background:#0f766e; color:#fff;" onclick="printAllLessonDays()">Print All Lesson Days</button><button type="button" class="btn btn-sm" style="background:#334155; color:#fff;" onclick="openLessonReview()">Review Lesson</button>
         </span>
       </h2>
       <div class="form-row">
@@ -293,6 +293,34 @@
       <p style="font-size:11px; color:#64748b; margin:0;">Hawthorn Academy Suite &bull; Built for real classrooms &bull; &copy; 2026 Teacher Built</p>
     </div>
   </footer>
+  <style>
+  #lesson-review-modal.hidden { display: none; }
+  #lesson-review-modal { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+  .lr-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); }
+  .lr-panel { position: relative; z-index: 1; width: min(1060px, 94vw); max-height: 85vh; overflow: auto; background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+  .lr-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .lr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .lr-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+  .lr-pages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 11px; }
+  .lr-chip { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px; }
+  @media print { #lesson-review-modal { display: none !important; } }
+</style>
+<div id="lesson-review-modal" class="hidden" role="dialog" aria-modal="true">
+  <div class="lr-backdrop" onclick="closeLessonReview()"></div>
+  <div class="lr-panel">
+    <div class="lr-head">
+      <div>
+        <h3 style="margin:0; color:#163783;">Lesson Page Review</h3>
+        <div id="lr-sub" style="font-size:12px; color:#475569;"></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeLessonReview(); printAllLessonDays();">Print All Lesson Days</button>
+        <button type="button" class="btn btn-sm" style="background:#e2e8f0; color:#0f172a;" onclick="closeLessonReview()">Close</button>
+      </div>
+    </div>
+    <div class="lr-grid"></div>
+  </div>
+</div>
 
   <script>
     // Rich defaults including real SpEd error patterns & para prompts

@@ -51,15 +51,20 @@
   header, nav, .no-print, footer { display: none !important; }
   body { background: #fff; margin: 0; }
   .container { max-width: 100%; margin: 0; padding: 0; display: block; }
-  .sheet {
-    border: 1.25px solid #0f172a;
-    border-radius: 0;
-    margin: 0;
-    padding: 12px 14px;
-    break-inside: avoid;
-    page-break-inside: avoid;
-    page-break-after: always;
-  }
+ .sheet {
+  border: 1.25px solid #0f172a;
+  border-radius: 0;
+  margin: 0;
+  padding: 12px 14px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  page-break-after: always;
+}
+#f-bell, #f-exit, .prob-item {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
   .sheet.hide-on-print { display: none !important; }
   .sheet:last-of-type { page-break-after: auto; }
   #back-sheet .para-strip { display: none !important; }

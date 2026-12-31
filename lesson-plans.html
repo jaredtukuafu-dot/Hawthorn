@@ -41,21 +41,45 @@
     .box.gold { border-left: 4px solid #F59E0B; background: #fffbeb; }
     .box-head { font-size: 12px; font-weight: 800; color: #163783; text-transform: uppercase; display: flex; justify-content: space-between; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
     .box.teacher-box .box-head { color: #92400e; }
-    .prob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-   .prob-item { border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px; min-height: 125px; font-size: 13px; display: flex; flex-direction: column; }
+   .prob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+  .prob-item { border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px; min-height: 92px; font-size: 13px; display: flex; flex-direction: column; justify-content: flex-start; }
     .para-strip { background: #eff6ff; border: 1px dashed #163783; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-top: 10px; }
     .saved-msg { font-size: 12px; font-weight: 700; color: #059669; }
     .helper-note { font-size: 11px; color: #64748b; margin: 4px 0 0; }
-    @media print {
-      header, nav, .no-print, footer { display: none !important; }
-      body { background: #fff; }
-      .container { max-width: 100%; margin: 0; padding: 0; }
-      .sheet { border: 1.5px solid #0f172a; border-radius: 0; margin: 0; page-break-after: always; }
-      .sheet.hide-on-print { display: none !important; }
-      .sheet:last-of-type { page-break-after: auto; }
-      input, textarea { border: none !important; background: transparent !important; padding: 2px 0 !important; resize: none !important; }
-   .prob-item { min-height: 155px !important; }
-      #f-bell, #f-exit { min-height: 185px !important; line-height: 1.8 !important; }
+   @media print {
+  @page { size: letter portrait; margin: 0.4in; }
+  header, nav, .no-print, footer { display: none !important; }
+  body { background: #fff; margin: 0; }
+  .container { max-width: 100%; margin: 0; padding: 0; display: block; }
+  .sheet {
+    border: 1.25px solid #0f172a;
+    border-radius: 0;
+    margin: 0;
+    padding: 12px 14px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    page-break-after: always;
+  }
+  .sheet.hide-on-print { display: none !important; }
+  .sheet:last-of-type { page-break-after: auto; }
+  #back-sheet .para-strip { display: none !important; }
+.clarity-box, .box, .two-col, .prob-item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.prob-grid {
+  break-inside: auto;
+  page-break-inside: auto;
+}
+  input, textarea {
+    border: none !important;
+    background: transparent !important;
+    padding: 2px 0 !important;
+    resize: none !important;
+  }
+.prob-item { min-height: 78px !important; box-sizing: border-box; }
+  #f-bell, #f-exit { min-height: 115px !important; line-height: 1.55 !important; box-sizing: border-box; }
+}
   </style>
   <script src="config.js?v=3"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>

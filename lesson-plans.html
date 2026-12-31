@@ -444,6 +444,34 @@
       if (skipped.has(key)) skipped.delete(key);
       else skipped.add(key);
       localStorage.setItem(SKIP_KEY, JSON.stringify([...skipped]));
+      const escLr = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+function openLessonReview() {
+  const grade = document.getElementById("sel-grade").value;
+  const key = document.getElementById("sel-day").value;
+  const days = buildFlatDays(grade);
+  const cur = days.find(d => normKey(d.key) === normKey(key)) || days[0];
+  if (!cur) return;
+  const lessonDays = days.filter(d => d.lesson === cur.lesson && d.quarter === cur.quarter);
+  const savedMap = getSavedMap();
+  const incKey = Boolean(document.getElementById("toggle-teacher-sheet")?.checked);
+  document.getElementById("lr-sub").textContent = `${grade}th · ${cur.quarter} · ${cur.lesson} (${lessonDays.length} day(s), ~${lessonDays.length * (incKey ? 3 : 2)} pages)`;
+  const modal = document.getElementById("lesson-review-modal");
+  modal.querySelector(".lr-grid").innerHTML = lessonDays.map(d => {
+    const s = savedMap[d.key] || savedMap[normKey(d.key)] || {};
+    const bell = (s.bell || "").trim();
+    const badBell = !bell || (typeof STALE_BELL_RE !== "undefined" && STALE_BELL_RE.test(bell));
+    const hasYouDo = [s.p1, s.p2, s.p3, s.p4, s.p5].some(v => (v || "").trim());
+    const hasKey = Boolean((s.tKeyFront || s.tKeyBack || "").trim());
+    return `<div class="lr-card"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>Day ${d.qDay} · ${escLr(d.title)}</strong><button type="button" class="btn btn-sm" style="background:#163783;color:#fff;" onclick="jumpToReviewedDay('${escLr(d.key)}')">Edit</button></div><div class="lr-pages"><div class="lr-chip"><b>P1 Front</b><br>${badBell ? "⚠ Bell" : "✓ Bell"}</div><div class="lr-chip"><b>P2 Back</b><br>${hasYouDo ? "✓ You Do" : "⚠ Check"}</div><div class="lr-chip"><b>P3 Key</b><br>${incKey ? (hasKey ? "✓ Key" : "⚠ Blank") : "Off"}</div></div><div><b>Bell:</b> ${escLr(bell.slice(0,90) || "(bridge/default)")}</div><div><b>I Do:</b> ${escLr((s.ido || "").slice(0,90) || "(default)")}</div></div>`;
+  }).join("");
+  modal.classList.remove("hidden");
+}
+function closeLessonReview() { document.getElementById("lesson-review-modal")?.classList.add("hidden"); }
+function jumpToReviewedDay(k) {
+  const d = buildFlatDays(document.getElementById("sel-grade").value).find(x => normKey(x.key) === normKey(k));
+  if (d) { document.getElementById("sel-quarter").value = d.quarter; populateQuarterDays(); document.getElementById("sel-day").value = d.key; loadDay(); }
+  closeLessonReview();
+}
       populateQuarterDays();
       document.getElementById("save-msg").textContent = skipped.has(key) ? "Marked as Flex/Skip!" : "Restored!";
     }
